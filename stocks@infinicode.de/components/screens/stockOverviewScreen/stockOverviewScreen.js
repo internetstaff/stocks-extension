@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter'
 import GObject from 'gi://GObject'
 import St from 'gi://St'
+import { boxOrientation } from '../../../helpers/compat.js'
 import { isNullOrEmpty, removeCache } from '../../../helpers/data.js'
 
 import { SettingsHandler, STOCKS_PORTFOLIOS, STOCKS_SELECTED_PORTFOLIO, STOCKS_SYMBOL_PAIRS, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES } from '../../../helpers/settings.js'
@@ -27,7 +28,7 @@ export const StockOverviewScreen = GObject.registerClass({
   _init ({ mainEventHandler, settings, extensionObject }) {
     super._init({
       style_class: 'screen stock-overview-screen',
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     this._mainEventHandler = mainEventHandler

@@ -8,6 +8,7 @@
 - Prices in the overview and ticker now show the currency symbol before the amount, and overview rows use thousands separators
 
 ### Fixed
+- Extension fails to load on GNOME 46 and 47 with "No property orientation" (`St.BoxLayout.orientation` only exists since GNOME 48)
 - Currency symbol is derived from the currency code when Yahoo doesn't provide one; pence (`GBp`) and similar subunit currencies are no longer shown as pounds
 - Quotes are now matched case-insensitively, so lowercase symbols work in the ticker
 

@@ -3,6 +3,7 @@ import Gio from 'gi://Gio'
 import GObject from 'gi://GObject'
 import Pango from 'gi://Pango'
 import St from 'gi://St'
+import { boxOrientation } from '../../helpers/compat.js'
 
 import { currencyPrefix } from '../../helpers/quoteRow.js'
 import { getStockColorStyleClass, isNullOrEmpty, roundOrDefault } from '../../helpers/data.js'
@@ -142,7 +143,7 @@ export const MenuStockTicker = GObject.registerClass({
 
     const stockInfoBox = new St.BoxLayout({
       style_class: 'stock-info-box compact',
-      orientation: Clutter.Orientation.HORIZONTAL,
+      ...boxOrientation(Clutter.Orientation.HORIZONTAL),
       y_align: Clutter.ActorAlign.CENTER,
       y_expand: true
     })
@@ -187,7 +188,7 @@ export const MenuStockTicker = GObject.registerClass({
 
     const stockInfoBox = new St.BoxLayout({
       style_class: `stock-info-box ${regular ? 'regular' : 'tremendous'}`,
-      orientation: regular ? Clutter.Orientation.HORIZONTAL : Clutter.Orientation.VERTICAL,
+      ...boxOrientation(regular ? Clutter.Orientation.HORIZONTAL : Clutter.Orientation.VERTICAL),
       y_align: regular ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START
     })
 
@@ -238,7 +239,7 @@ export const MenuStockTicker = GObject.registerClass({
 
     const stockInfoBox = new St.BoxLayout({
       style_class: 'stock-info-box compact',
-      orientation: Clutter.Orientation.HORIZONTAL,
+      ...boxOrientation(Clutter.Orientation.HORIZONTAL),
       y_align: Clutter.ActorAlign.CENTER,
       y_expand: true
     })

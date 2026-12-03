@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter'
 import GObject from 'gi://GObject'
 import St from 'gi://St'
+import { boxOrientation } from '../../../helpers/compat.js'
 import Gio from 'gi://Gio'
 
 import { ButtonGroup } from '../../buttons/buttonGroup.js'
@@ -18,7 +19,7 @@ export const StockNewsListScreen = GObject.registerClass({
   _init ({ quoteSummary, portfolioId, mainEventHandler, settings }) {
     super._init({
       style_class: 'screen stock-details-screen',
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     this._mainEventHandler = mainEventHandler

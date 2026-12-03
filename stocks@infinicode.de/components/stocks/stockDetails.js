@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter'
 import GObject from 'gi://GObject'
 import St from 'gi://St'
+import { boxOrientation } from '../../helpers/compat.js'
 
 import { fallbackIfNaN, roundOrDefault, getStockColorStyleClass, toLocalDateFormat } from '../../helpers/data.js'
 import { Translations } from '../../helpers/translations.js'
@@ -14,7 +15,7 @@ export const StockDetails = GObject.registerClass({
       style_class: 'stock-details',
       x_expand: true,
       y_expand: true,
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     this._sync({ quoteSummary })
@@ -133,7 +134,7 @@ export const StockDetails = GObject.registerClass({
       style_class: 'stock-left-details-box',
       x_expand: true,
       y_expand: false,
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     leftDetailBox.add_child(this._createDetailItem(
@@ -183,7 +184,7 @@ export const StockDetails = GObject.registerClass({
       style_class: 'stock-details-box',
       x_expand: true,
       y_expand: false,
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     rightDetailBox.add_child(this._createDetailItem(

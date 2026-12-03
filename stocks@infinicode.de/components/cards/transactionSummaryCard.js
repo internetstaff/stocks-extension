@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter'
 import GObject from 'gi://GObject'
 import St from 'gi://St'
+import { boxOrientation } from '../../helpers/compat.js'
 
 import { roundOrDefault, getStockColorStyleClass } from '../../helpers/data.js'
 import { Translations } from '../../helpers/translations.js'
@@ -20,7 +21,7 @@ export const TransactionSummaryCard = GObject.registerClass({
     this._transaction = transactionResult
 
     const vContentBox = new St.BoxLayout({
-      orientation: Clutter.Orientation.VERTICAL,
+      ...boxOrientation(Clutter.Orientation.VERTICAL),
       x_expand: true
     })
     this.set_child(vContentBox)
@@ -55,7 +56,7 @@ export const TransactionSummaryCard = GObject.registerClass({
     const stockInformationBox = new St.BoxLayout({
       style_class: 'stock-information-box',
       x_expand: true,
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     const quoteLabel = new St.Label({
@@ -71,7 +72,7 @@ export const TransactionSummaryCard = GObject.registerClass({
   _createQuoteInfo () {
     const quoteInformationBox = new St.BoxLayout({
       style_class: 'quote-information-box',
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     const quoteInformationPriceBox = this._createRegularAdditionalInformationBox()
@@ -149,7 +150,7 @@ export const TransactionSummaryCard = GObject.registerClass({
       style_class: 'stock-left-details-box',
       x_expand: true,
       y_expand: false,
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     leftDetailBox.add_child(this._createDetailItem(
@@ -175,7 +176,7 @@ export const TransactionSummaryCard = GObject.registerClass({
       style_class: 'stock-details-box',
       x_expand: true,
       y_expand: false,
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     rightDetailBox.add_child(this._createDetailItem(
