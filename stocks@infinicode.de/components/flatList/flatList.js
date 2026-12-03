@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter'
 import GObject from 'gi://GObject'
 import St from 'gi://St'
+import { boxOrientation } from '../../helpers/compat.js'
 import Graphene from 'gi://Graphene'
 
 import { ScaleLayout } from '../scaleLayout/scaleLayout.js'
@@ -34,7 +35,7 @@ export const FlatList = GObject.registerClass({
 
     this._content = new St.BoxLayout({
       style_class: 'flatlist',
-      orientation: Clutter.Orientation.VERTICAL,
+      ...boxOrientation(Clutter.Orientation.VERTICAL),
       x_expand: true,
       y_expand: true
     })

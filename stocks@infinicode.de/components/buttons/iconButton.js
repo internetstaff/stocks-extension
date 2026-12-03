@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter'
 import GObject from 'gi://GObject'
 import St from 'gi://St'
+import { boxOrientation } from '../../helpers/compat.js'
 
 import * as ComponentsHelper from '../../helpers/components.js'
 
@@ -21,7 +22,7 @@ export const IconButton = GObject.registerClass({
     })
 
     const hContentBox = new St.BoxLayout({
-      orientation: Clutter.Orientation.HORIZONTAL,
+      ...boxOrientation(Clutter.Orientation.HORIZONTAL),
       x_expand: true,
       y_expand: true,
       y_align: Clutter.ActorAlign.CENTER

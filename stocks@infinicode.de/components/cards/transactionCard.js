@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter'
 import GObject from 'gi://GObject'
 import St from 'gi://St'
+import { boxOrientation } from '../../helpers/compat.js'
 
 import { IconButton } from '../buttons/iconButton.js'
 import { roundOrDefault, getStockColorStyleClass } from '../../helpers/data.js'
@@ -26,7 +27,7 @@ export const TransactionCard = GObject.registerClass({
     this._settings = settings
 
     const vContentBox = new St.BoxLayout({
-      orientation: Clutter.Orientation.VERTICAL,
+      ...boxOrientation(Clutter.Orientation.VERTICAL),
       x_expand: true
     })
     this.set_child(vContentBox)
@@ -66,7 +67,7 @@ export const TransactionCard = GObject.registerClass({
       x_expand: true,
       y_expand: true,
       y_align: Clutter.ActorAlign.CENTER,
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     const quoteLabel = new St.Label({
@@ -137,7 +138,7 @@ export const TransactionCard = GObject.registerClass({
       style_class: 'stock-left-details-box',
       x_expand: true,
       y_expand: false,
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     leftDetailBox.add_child(this._createDetailItem(
@@ -163,7 +164,7 @@ export const TransactionCard = GObject.registerClass({
       style_class: 'stock-details-box',
       x_expand: true,
       y_expand: false,
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     rightDetailBox.add_child(this._createDetailItem(

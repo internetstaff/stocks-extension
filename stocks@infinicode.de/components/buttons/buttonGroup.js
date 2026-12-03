@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter'
 import GObject from 'gi://GObject'
 import St from 'gi://St'
+import { boxOrientation } from '../../helpers/compat.js'
 import Pango from 'gi://Pango'
 
 export const ButtonGroup = GObject.registerClass({
@@ -38,7 +39,7 @@ export const ButtonGroup = GObject.registerClass({
     })
 
     const innerContentBox = new St.BoxLayout({
-      orientation: Clutter.Orientation.VERTICAL,
+      ...boxOrientation(Clutter.Orientation.VERTICAL),
       x_align: Clutter.ActorAlign.CENTER,
       y_align: Clutter.ActorAlign.CENTER,
       y_expand,

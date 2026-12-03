@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter'
 import GObject from 'gi://GObject'
 import St from 'gi://St'
+import { boxOrientation } from '../../../helpers/compat.js'
 
 import { ButtonGroup } from '../../buttons/buttonGroup.js'
 import { SearchBar } from '../../searchBar/searchBar.js'
@@ -14,7 +15,7 @@ export const EditTransactionScreen = GObject.registerClass({
   _init ({ portfolioId, quoteSummary, transaction, mainEventHandler, settings }) {
     super._init({
       style_class: 'screen edit-screen edit-transaction-screen',
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     this._mainEventHandler = mainEventHandler
@@ -137,7 +138,7 @@ export const EditTransactionScreen = GObject.registerClass({
   _createFormElement ({ text, placeholder, dataField, customFormElement }) {
     const formElementbox = new St.BoxLayout({
       style_class: 'form-element-box',
-      orientation: Clutter.Orientation.VERTICAL
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     const label = new St.Label({
