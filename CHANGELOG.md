@@ -1,10 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [40] - 2026-12-05
 
 ### Changed
 - Redesigned the stock overview as a compact table (name, price, change, percent); volume, timestamp and transaction totals are now only shown on the detail screen
 - Minor UI tweaks
+- Ticker text in the panel is now the same size as the clock (the two-line layout stays smaller to fit)
 - Prices in the overview and ticker now show the currency symbol before the amount
 - Numbers are formatted for the system locale, with thousands separators and the local decimal separator
 - The "Show pre/post-market prices" setting (formerly "Show off-market prices in Ticker") now also applies to the stock overview

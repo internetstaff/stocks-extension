@@ -60,15 +60,14 @@
     margin-left: 0;
 }
 
-.stocks-extension .menu-stock-ticker .ticker-stock-name-label,
-.stocks-extension .menu-stock-ticker .ticker-stock-quote-change-label {
-    font-size: .8em;
-}
-
 .stocks-extension .menu-stock-ticker .ticker-stock-quote-label {
-    font-size: .9em;
     text-align: left;
     margin-right: 6px;
+}
+
+/* the two-line layout has to fit the panel height, so it stays small */
+.stocks-extension .menu-stock-ticker .stock-info-box.tremendous .ticker-stock-name-label {
+    font-size: .8em;
 }
 
 .stocks-extension .menu-stock-ticker .stock-info-box.tremendous .ticker-stock-quote-change-label,
