@@ -4,6 +4,7 @@
 
 ### Changed
 - README screenshots updated
+- `make` no longer rewrites the translation template when only its creation date would change
 
 ## [40] - 2026-12-05
 

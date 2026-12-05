@@ -56,7 +56,13 @@ $(PO_DIR):
 	mkdir -p $@
 
 $(POT_FILE): $(TOLOCALIZE) | $(PO_DIR)
-	xgettext --from-code=UTF-8 --package-name "gnome-shell-extension-$(EXTENSION_NAME)" --msgid-bugs-address=$(AUTHOR_MAIL) -k_ -kN_ -o $(POT_FILE) $(TOLOCALIZE)
+	xgettext --from-code=UTF-8 --package-name "gnome-shell-extension-$(EXTENSION_NAME)" --msgid-bugs-address=$(AUTHOR_MAIL) -k_ -kN_ -o $@.tmp $(TOLOCALIZE)
+	@# Keep the tracked .pot unless something other than its creation date changed
+	@if [ -f $@ ] && diff -q -I '^"POT-Creation-Date:' $@ $@.tmp >/dev/null; then \
+		rm -f $@.tmp; touch $@; \
+	else \
+		mv $@.tmp $@; \
+	fi
 
 $(PO_FILES): $(POT_FILE)
 	msgmerge -U --backup=none $@ $<
