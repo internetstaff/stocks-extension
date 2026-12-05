@@ -6,6 +6,11 @@
 - README screenshots updated
 - `make` no longer rewrites the translation template when only its creation date would change
 
+### Fixed
+- "Object BoxPointer has been already deallocated" warning in the journal after disabling the extension
+- Signal handlers on the panel menu and the internal event bus are now disconnected when the extension is disabled
+- Restoring a list's scroll position no longer runs after the list has been destroyed, and no longer stacks up multiple pending restores
+
 ## [40] - 2026-12-05
 
 ### Changed

@@ -77,15 +77,15 @@ const StocksMenuButton = GObject.registerClass(class StocksMenuButton extends Pa
     bin.add_child(this._screenWrapper)
 
     // Bind events
-    // FIXME: figure out and fix why this triggers
-    // Apr 21 14:31:45 station gnome-shell[2006]: Object .Gjs_ui_boxpointer_BoxPointer (0x55853c5181c0), has been already deallocated — impossible to get any property from it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
-    this._mainEventHandler.connect('hide-panel', () => this.menu.close())
+    this._mainEventHandler.connectObject('hide-panel', () => this.menu.close(), this)
     this._settingsChangedId = this._settings.connect('changed', this._sync.bind(this))
 
-    this.menu.connect('destroy', this._destroyExtension.bind(this))
-    this.menu.connect('open-state-changed', (menu, isOpen) => {
-      this._mainEventHandler.emit('open-state-changed', { isOpen })
-    })
+    this.menu.connectObject(
+      'destroy', this._destroyExtension.bind(this),
+      'open-state-changed', (menu, isOpen) => {
+        this._mainEventHandler.emit('open-state-changed', { isOpen })
+      },
+      this)
 
     this._sync()
   }
@@ -127,6 +127,7 @@ const StocksMenuButton = GObject.registerClass(class StocksMenuButton extends Pa
   _destroyExtension () {
     if (this._settingsChangedId) {
       this._settings.disconnect(this._settingsChangedId)
+      this._settingsChangedId = null
     }
   }
 })

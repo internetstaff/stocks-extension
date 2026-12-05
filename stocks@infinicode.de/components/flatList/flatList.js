@@ -32,6 +32,7 @@ export const FlatList = GObject.registerClass({
     this._id = id
     this._persist_scroll_position = persistScrollPosition
     this._resetScrollPositionTimeoutId = null
+    this._destroyed = false
 
     this._content = new St.BoxLayout({
       style_class: 'flatlist',
@@ -58,7 +59,7 @@ export const FlatList = GObject.registerClass({
   }
 
   enable_persistent_scroll_position () {
-    const cacheKey = `${this._id}_scroll_position`;
+    const cacheKey = `${this._id}_scroll_position`
     this.connect('scroll-event', () => {
       cacheOrDefault(cacheKey, () => this.vadjustment.value, -1)
     })
@@ -66,7 +67,14 @@ export const FlatList = GObject.registerClass({
     this._content.connect('stage-views-changed', async () => {
       const savedScrollPosition = await cacheOrDefault(cacheKey, () => this.vadjustment.value, 365 * 24 * 60 * 60 * 1000)
 
+      // the list may have been destroyed while awaiting
+      if (this._destroyed) {
+        return
+      }
+
+      this._clearResetScrollPositionTimeout()
       this._resetScrollPositionTimeoutId = setTimeout(() => {
+        this._resetScrollPositionTimeoutId = null
         if (this.vadjustment.value !== savedScrollPosition) {
           this.vadjustment.value = savedScrollPosition
         }
@@ -129,9 +137,15 @@ export const FlatList = GObject.registerClass({
     }
   }
 
-  _onDestroy () {
+  _clearResetScrollPositionTimeout () {
     if (this._resetScrollPositionTimeoutId) {
       clearTimeout(this._resetScrollPositionTimeoutId)
+      this._resetScrollPositionTimeoutId = null
     }
+  }
+
+  _onDestroy () {
+    this._destroyed = true
+    this._clearResetScrollPositionTimeout()
   }
 })
