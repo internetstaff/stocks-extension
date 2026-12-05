@@ -4,14 +4,7 @@
 
 Supports GNOME Shell 46–51.
 
-<p align="middle">
-    <img alt="Settings portfolio list and the quote overview for a portfolio" src="images/overview.png" width="700">
-</p>
-
-<p align="middle">
-    <img alt="Stock detail view with key data and price chart" src="images/crayons.png" width="350">
-    <img alt="Transactions view for a stock" src="images/transactions.png" width="350">
-</p>
+<img src="images/overview.png" width="250" alt="Settings portfolio list and the quote overview for a portfolio"> <img src="images/keydata.png" width="250" alt="Stock detail view with key data and price chart"> <img src="images/transactions.png" width="250" alt="Transactions view for a stock">
 
 ----
 

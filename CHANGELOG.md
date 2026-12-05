@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- README screenshots updated
+
 ## [40] - 2026-12-05
 
 ### Changed
