@@ -5,14 +5,14 @@ import Pango from 'gi://Pango'
 import St from 'gi://St'
 import { boxOrientation } from '../../helpers/compat.js'
 
-import { currencyPrefix } from '../../helpers/quoteRow.js'
+import { currencyPrefix, displayQuote } from '../../helpers/quoteRow.js'
 import { getStockColorStyleClass, isNullOrEmpty, roundOrDefault } from '../../helpers/data.js'
 import { STOCKS_PORTFOLIOS, STOCKS_SYMBOL_PAIRS, STOCKS_TICKER_INTERVAL, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES } from '../../helpers/settings.js'
 
 import { Translations } from '../../helpers/translations.js'
 import * as FinanceService from '../../services/financeService.js'
 
-import { FINANCE_PROVIDER, MARKET_STATES } from '../../services/meta/generic.js'
+import { FINANCE_PROVIDER } from '../../services/meta/generic.js'
 
 const TICKER_ITEM_VARIATION = {
   COMPACT: 0,
@@ -136,10 +136,8 @@ export const MenuStockTicker = GObject.registerClass({
   }
 
   _createCompactTickerItemBox (quoteSummary) {
-    let { name, currencySymbol, price, change, changePercent, isOffMarket } = this._generateTickerInformation(quoteSummary)
+    const { name, currencySymbol, price, change, changePercent, marketTag } = this._generateTickerInformation(quoteSummary)
     const quoteColorStyleClass = getStockColorStyleClass(change)
-
-    currencySymbol = currencySymbol || ''
 
     const stockInfoBox = new St.BoxLayout({
       style_class: 'stock-info-box compact',
@@ -166,7 +164,7 @@ export const MenuStockTicker = GObject.registerClass({
       y_align: Clutter.ActorAlign.CENTER,
       y_expand: true,
       style_class: `ticker-stock-quote-change-label fwb ${quoteColorStyleClass}`,
-      text: `${roundOrDefault(change)}  ${roundOrDefault(changePercent)}%${isOffMarket ? '*' : ''}`
+      text: `${roundOrDefault(change)}  ${roundOrDefault(changePercent)}%`
     })
 
     stockNameLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
@@ -176,15 +174,14 @@ export const MenuStockTicker = GObject.registerClass({
     stockInfoBox.add_child(stockNameLabel)
     stockInfoBox.add_child(stockQuoteLabel)
     stockInfoBox.add_child(changeLabel)
+    this._addMarketTag(stockInfoBox, marketTag)
 
     return stockInfoBox
   }
 
   _createTremendousTickerItemBox (quoteSummary, regular) {
-    let { name, currencySymbol, price, change, changePercent, isOffMarket } = this._generateTickerInformation(quoteSummary)
+    const { name, currencySymbol, price, change, changePercent, marketTag } = this._generateTickerInformation(quoteSummary)
     const quoteColorStyleClass = getStockColorStyleClass(change)
-
-    currencySymbol = currencySymbol || ''
 
     const stockInfoBox = new St.BoxLayout({
       style_class: `stock-info-box ${regular ? 'regular' : 'tremendous'}`,
@@ -217,7 +214,7 @@ export const MenuStockTicker = GObject.registerClass({
       y_align: regular ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START,
       y_expand: true,
       style_class: `ticker-stock-quote-change-label fwb ${quoteColorStyleClass}`,
-      text: `(${currencySymbol}${roundOrDefault(change)} | ${roundOrDefault(changePercent)}%)${isOffMarket ? '*' : ''}`
+      text: `(${currencySymbol}${roundOrDefault(change)} | ${roundOrDefault(changePercent)}%)`
     })
 
     stockQuoteLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
@@ -225,6 +222,7 @@ export const MenuStockTicker = GObject.registerClass({
 
     stockQuoteBox.add_child(stockQuoteLabel)
     stockQuoteBox.add_child(stockQuoteChangeLabel)
+    this._addMarketTag(stockQuoteBox, marketTag)
 
     stockInfoBox.add_child(stockQuoteBox)
 
@@ -232,10 +230,8 @@ export const MenuStockTicker = GObject.registerClass({
   }
 
   _createMinimalTickerItemBox (quoteSummary) {
-    let { symbol, currencySymbol, price, change } = this._generateTickerInformation(quoteSummary)
+    const { symbol, currencySymbol, price, change, marketTag } = this._generateTickerInformation(quoteSummary)
     const quoteColorStyleClass = getStockColorStyleClass(change)
-
-    currencySymbol = currencySymbol || ''
 
     const stockInfoBox = new St.BoxLayout({
       style_class: 'stock-info-box compact',
@@ -263,6 +259,7 @@ export const MenuStockTicker = GObject.registerClass({
 
     stockInfoBox.add_child(stockNameLabel)
     stockInfoBox.add_child(stockQuoteLabel)
+    this._addMarketTag(stockInfoBox, marketTag)
 
     return stockInfoBox
   }
@@ -352,33 +349,32 @@ export const MenuStockTicker = GObject.registerClass({
   }
 
   _generateTickerInformation (quoteSummary) {
-    const stockInfoDetails = {
+    const { price, change, changePercent, marketTag } = displayQuote(quoteSummary, this._settings.show_ticker_off_market_prices)
+
+    return {
       name: quoteSummary.FullName,
       currencySymbol: currencyPrefix(quoteSummary.CurrencySymbol),
-      price: quoteSummary.Close,
-      change: quoteSummary.Change,
-      changePercent: quoteSummary.ChangePercent,
-      isOffMarket: false,
+      price,
+      change,
+      changePercent,
+      marketTag,
       symbol: quoteSummary.Symbol
     }
+  }
 
-    if (this._settings.show_ticker_off_market_prices) {
-      if (quoteSummary.MarketState === MARKET_STATES.PRE) {
-        stockInfoDetails.price = quoteSummary.PreMarketPrice
-        stockInfoDetails.change = quoteSummary.PreMarketChange
-        stockInfoDetails.changePercent = quoteSummary.PreMarketChangePercent
-        stockInfoDetails.isOffMarket = true
-      }
-
-      if (quoteSummary.MarketState === MARKET_STATES.POST) {
-        stockInfoDetails.price = quoteSummary.PostMarketPrice
-        stockInfoDetails.change = quoteSummary.PostMarketChange
-        stockInfoDetails.changePercent = quoteSummary.PostMarketChangePercent
-        stockInfoDetails.isOffMarket = true
-      }
+  _addMarketTag (box, marketTag) {
+    if (!marketTag) {
+      return
     }
 
-    return stockInfoDetails
+    const tagLabel = new St.Label({
+      y_align: Clutter.ActorAlign.CENTER,
+      style_class: 'ticker-market-tag',
+      text: marketTag
+    })
+    tagLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
+
+    box.add_child(tagLabel)
   }
 
   _getBatch (items, index, amount) {

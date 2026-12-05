@@ -94,10 +94,11 @@ export const StockDetails = GObject.registerClass({
 
       const preMarketQuoteLabel = new St.Label({
         style_class: `quote-label pre-market ${preMarketQuoteColorStyleClass}`,
-        text: `${roundOrDefault(quoteSummary.PreMarketPrice)}${quoteSummary.CurrencySymbol ? ` ${quoteSummary.CurrencySymbol}` : ''}*`
+        text: `${roundOrDefault(quoteSummary.PreMarketPrice)}${quoteSummary.CurrencySymbol ? ` ${quoteSummary.CurrencySymbol}` : ''}`
       })
 
       quoteInformationBox.add_child(preMarketQuoteLabel)
+      quoteInformationBox.add_child(new St.Label({ style_class: 'quote-market-tag', text: 'PRE', y_align: Clutter.ActorAlign.CENTER }))
     }
 
     if (quoteSummary.MarketState === MARKET_STATES.POST) {
@@ -107,7 +108,7 @@ export const StockDetails = GObject.registerClass({
 
       const postMarketQuoteLabel = new St.Label({
         style_class: `quote-label post-market ${postMarketQuoteColorStyleClass}`,
-        text: `${roundOrDefault(quoteSummary.PostMarketPrice)}${quoteSummary.CurrencySymbol ? ` ${quoteSummary.CurrencySymbol}` : ''}*`
+        text: `${roundOrDefault(quoteSummary.PostMarketPrice)}${quoteSummary.CurrencySymbol ? ` ${quoteSummary.CurrencySymbol}` : ''}`
       })
 
       quoteInformationBox.add_child(postMarketQuoteLabel)

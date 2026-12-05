@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-shell-extension-stocks\n"
 "Report-Msgid-Bugs-To: fh@infinicode.de\n"
-"POT-Creation-Date: 2026-10-11 11:34-0700\n"
+"POT-Creation-Date: 2026-11-14 16:25-0500\n"
 "PO-Revision-Date: 2023-01-02 22:05+0100\n"
 "Last-Translator: Heimen Stoffels <vistausss@fastmail.com>\n"
 "Language-Team: Dutch <vistausss@fastmail.com>\n"
@@ -213,8 +213,8 @@ msgid "Data Refresh Interval in Minutes"
 msgstr ""
 
 #: stocks@infinicode.de/helpers/translations.js:59
-msgid "Show off-market prices in Ticker"
-msgstr "Prijzen buiten de markt tonen op ticker"
+msgid "Show pre/post-market prices"
+msgstr "Voor-/nabeursprijzen tonen"
 
 #: stocks@infinicode.de/helpers/translations.js:60
 msgid "Use instrument names from provider"

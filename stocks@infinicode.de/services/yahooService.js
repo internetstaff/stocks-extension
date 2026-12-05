@@ -20,8 +20,6 @@ const defaultQueryParameters = {
   crumb: '',
 }
 
-// const createQuoteSummaryFromYahooData = createQuoteSummaryFromYahooDataV6;
-
 const ensurePrerequisites = async (settings, cancellable) => {
   const cachedMeta = settings.yahoo_meta || {}
   let expiration = settings?.yahoo_meta?.expiration || 0

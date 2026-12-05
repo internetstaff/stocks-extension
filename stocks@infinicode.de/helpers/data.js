@@ -111,4 +111,14 @@ export const getComplementaryColor = (hex, bw = true) => {
   return '#' + padZero(r) + padZero(g) + padZero(b)
 }
 
-export const roundOrDefault = (number, defaultValue = '--') => isNullOrUndefined(number) ? defaultValue : (Math.round((number + Number.EPSILON) * 100) / 100).toFixed(2)
+// Display-only: rounds to 2 decimals and adds locale thousands separators, so never parse the result back into a number
+export const roundOrDefault = (number, defaultValue = '--') => {
+  if (isNullOrUndefined(number) || !Number.isFinite(Number(number))) {
+    return defaultValue
+  }
+
+  // `|| 0` folds -0 into 0 so tiny negative values don't print as "-0.00"
+  const rounded = (Math.round((Number(number) + Number.EPSILON) * 100) / 100) || 0
+
+  return rounded.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}

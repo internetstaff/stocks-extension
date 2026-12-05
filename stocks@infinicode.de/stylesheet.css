@@ -77,6 +77,16 @@
 }
 
 
+.stocks-extension .menu-stock-ticker .ticker-market-tag {
+    margin-left: 6px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background-color: rgba(245, 166, 35, 0.9);
+    color: #1e1e1e;
+    font-size: .65em;
+    font-weight: bold;
+}
+
 .stocks-extension .menu-stock-ticker .stock-info-box.compact .ticker-stock-name-label,
 .stocks-extension .menu-stock-ticker .stock-info-box.regular .ticker-stock-name-label {
     margin-right: 10px;
@@ -247,12 +257,15 @@
     font-size: .85em;
 }
 
-.stocks-extension .stock-row-tag {
+.stocks-extension .stock-row-tag,
+.stocks-extension .quote-market-tag {
     margin-left: 6px;
     padding: 0 5px;
     border-radius: 4px;
-    background-color: rgba(128, 128, 128, 0.25);
+    background-color: rgba(245, 166, 35, 0.9);
+    color: #1e1e1e;
     font-size: .75em;
+    font-weight: bold;
 }
 
 .stocks-extension .stock-row-price {

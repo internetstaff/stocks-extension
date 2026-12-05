@@ -4,7 +4,7 @@ import St from 'gi://St'
 import { boxOrientation } from '../../../helpers/compat.js'
 import { isNullOrEmpty, removeCache } from '../../../helpers/data.js'
 
-import { SettingsHandler, STOCKS_PORTFOLIOS, STOCKS_SELECTED_PORTFOLIO, STOCKS_SYMBOL_PAIRS, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES } from '../../../helpers/settings.js'
+import { SettingsHandler, STOCKS_PORTFOLIOS, STOCKS_SELECTED_PORTFOLIO, STOCKS_SHOW_OFF_MARKET_TICKER_PRICES, STOCKS_SYMBOL_PAIRS, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES } from '../../../helpers/settings.js'
 
 import { Translations } from '../../../helpers/translations.js'
 
@@ -19,7 +19,8 @@ const SETTING_KEYS_TO_REFRESH = [
   STOCKS_SYMBOL_PAIRS,
   STOCKS_SELECTED_PORTFOLIO,
   STOCKS_PORTFOLIOS,
-  STOCKS_USE_PROVIDER_INSTRUMENT_NAMES
+  STOCKS_USE_PROVIDER_INSTRUMENT_NAMES,
+  STOCKS_SHOW_OFF_MARKET_TICKER_PRICES
 ]
 
 export const StockOverviewScreen = GObject.registerClass({
@@ -179,7 +180,7 @@ export const StockOverviewScreen = GObject.registerClass({
         return
       }
 
-      this._list.addItem(new StockRowCard(quoteSummary))
+      this._list.addItem(new StockRowCard(quoteSummary, this._settings.show_ticker_off_market_prices))
     })
 
     this._filter_results(this._searchBar.search_text())

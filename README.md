@@ -1,17 +1,17 @@
-# [stocks-extension](https://extensions.gnome.org/extension/1422/stocks-extension/)
+# [Stocks Extension](https://extensions.gnome.org/extension/1422/stocks-extension/)
 
-A extension to display stock quotes in GNOME Shell Panel
+*Stocks Extension* displays stock quotes in your GNOME Shell panel, with portfolios, charts, and transaction tracking.
+
+Supports GNOME Shell 46–51.
 
 <p align="middle">
-    <img alt="projects" src="images/overview.png" width="700">
+    <img alt="Settings portfolio list and the quote overview for a portfolio" src="images/overview.png" width="700">
 </p>
 
 <p align="middle">
-    <img alt="commits" src="images/crayons.png" width="350">
-    <img alt="commits" src="images/transactions.png" width="350">
+    <img alt="Stock detail view with key data and price chart" src="images/crayons.png" width="350">
+    <img alt="Transactions view for a stock" src="images/transactions.png" width="350">
 </p>
-
-*stocks-extension* integrates stock quotes to your GNOME Shell Panel =)
 
 ----
 
@@ -28,47 +28,21 @@ This extension is available in the [GNOME Shell Extension Directory](https://ext
 
 Clone the repo and run `make install`
 
+## Add Stocks
+
+To add stocks you need the Yahoo Finance symbol, e.g. *AHLA.DE*. You can find symbols with the search on [Yahoo Finance](https://finance.yahoo.com/).
+
+1. Open the extension's Settings and go to the **Portfolios** tab
+2. Select a portfolio, or click **+** at the bottom of the Portfolio List to create one
+3. In the portfolio's symbol list, click **+** at the bottom of the list
+4. Enter the symbol and give it a name
+
 ## Data Provider
+
+Data is provided by [Yahoo Finance](https://finance.yahoo.com/). This is not an official API: quotes may be delayed, and the data source can change or break without notice.
 
 Data is cached for no less than 5 minutes and will reload automatically. Click refresh to force a fresh pull immediately.
 
-Data is provided by [Yahoo Finance](https://finance.yahoo.com/).
+## Contributing
 
-## Add Stocks
-
-To add stocks you need the provider related symbol / identifier. You should be able to get them from yahoo finance pages.
-
-1. Open Settings
-2. Add or Select a Portfolio
-3. Click on the + icon on the bottom of the first tab
-4. Enter Symbol (e.g. *AHLA.DE*) and give it a name
-
-
-### debug
-
-Since GNOME 49, nested sessions use `--devkit`, which needs the Mutter devkit viewer installed
-(e.g. `sudo dnf install mutter-devkit` on Fedora). Without it the shell starts headless and no window appears.
-
-```sh
-make install
-dbus-run-session -- gnome-shell --devkit --wayland
-```
-
-The extension must be enabled (`gnome-extensions enable stocks@infinicode.de`). Re-run `make install` and restart the nested session after each change.
-
-### Releasing
-
-Releases are built and published by GitHub Actions (`.github/workflows/main.yml`) whenever a `v*` tag is pushed.
-
-1. Bump `"version"` in `stocks@infinicode.de/metadata.json` and add a matching entry to `CHANGELOG.md`.
-2. Commit and push to `main`.
-3. Tag the commit with the new version and push the tag:
-
-   ```sh
-   git tag v39
-   git push origin v39
-   ```
-
-The workflow runs `make package` and creates a GitHub Release with auto-generated notes and `stocks-extension.zip` attached.
-
-Publishing to [extensions.gnome.org](https://extensions.gnome.org/extension/1422/stocks-extension/) is a separate manual step: upload the `stocks-extension.zip` from the release (or a local `make package` build in `_build/`).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development, debugging, translation and release instructions.

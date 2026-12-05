@@ -17,7 +17,7 @@ const COLOR_REFERENCE = { up: 1, down: -1, flat: 0 }
 export const StockRowCard = GObject.registerClass({
   GTypeName: 'StockExtension_StockRowCard'
 }, class StockRowCard extends St.Button {
-  _init (quoteSummary) {
+  _init (quoteSummary, useOffMarket = false) {
     super._init({
       style_class: 'stock-row',
       can_focus: true,
@@ -26,7 +26,7 @@ export const StockRowCard = GObject.registerClass({
 
     this.cardItem = quoteSummary
 
-    const model = buildRowModel(quoteSummary)
+    const model = buildRowModel(quoteSummary, useOffMarket)
 
     const row = new St.BoxLayout({
       style_class: 'stock-row-content',

@@ -144,13 +144,13 @@ export const StockDetailsScreen = GObject.registerClass({
         return
       }
 
+      const changePercentage = (this._quoteSummary.Close / y * 100) - 100
       const changeAbsolute = roundOrDefault(this._quoteSummary.Close - y)
-      const changePercentage = roundOrDefault((this._quoteSummary.Close / y * 100) - 100)
 
       const changeColorStyleClass = getStockColorStyleClass(changePercentage)
 
       chartValueLabel.text = `${toLocalDateFormat(x, Translations.FORMATS.DEFAULT_DATE_TIME)} ${roundOrDefault(y)}`
-      chartValueChangeLabel.text = `(${changeAbsolute} / ${changePercentage} %)`
+      chartValueChangeLabel.text = `(${changeAbsolute} / ${roundOrDefault(changePercentage)} %)`
       chartValueChangeLabel.style_class = `chart-hover-change-label ${changeColorStyleClass}`
     })
 

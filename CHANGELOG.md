@@ -5,12 +5,19 @@
 ### Changed
 - Redesigned the stock overview as a compact table (name, price, change, percent); volume, timestamp and transaction totals are now only shown on the detail screen
 - Minor UI tweaks
-- Prices in the overview and ticker now show the currency symbol before the amount, and overview rows use thousands separators
+- Prices in the overview and ticker now show the currency symbol before the amount
+- Numbers are formatted for the system locale, with thousands separators and the local decimal separator
+- The "Show pre/post-market prices" setting (formerly "Show off-market prices in Ticker") now also applies to the stock overview
+- Pre-market prices are marked with a `PRE` tag instead of `*` in the ticker, overview and detail screen; after-hours prices are shown untagged, with the change measured from the previous close so it reflects the whole day's move
+- Project URL now points to github.com/internetstaff/stocks-extension; README reworked, development and release notes moved to the new CONTRIBUTING.md, and CODE_OF_CONDUCT.md added
 
 ### Fixed
 - Extension fails to load on GNOME 46 and 47 with "No property orientation" (`St.BoxLayout.orientation` only exists since GNOME 48)
 - Currency symbol is derived from the currency code when Yahoo doesn't provide one; pence (`GBp`) and similar subunit currencies are no longer shown as pounds
 - Quotes are now matched case-insensitively, so lowercase symbols work in the ticker
+- Old pre/post-market quotes that Yahoo keeps sending for thinly traded symbols (sometimes days old) are now ignored
+- Pre-market sessions without data were treated as post-market
+- A missing pre/post-market change percentage now shows `--` instead of `NaN`, and tiny negative changes no longer show as `-0.00`
 
 ## [39] - 2026-10-11
 
