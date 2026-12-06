@@ -167,6 +167,20 @@ test('buy and sell on the same day are matched', () => {
   equal(result.realized, 10)
 })
 
+test('a buy with a time is matched by a date only sell on the same day', () => {
+  const result = calculateTransactions([buy('b1', '2024-03-01T10:00:00', 10, 100), sell('s1', '2024-03-01', 10, 101)], quote())
+  equal(byId(result, 's1').sold, 10)
+  equal(result.realized, 10)
+})
+
+test('same day buys are ordered before sells regardless of their time', () => {
+  const result = calculateTransactions([sell('s1', '2024-03-01T09:00:00', 10, 101), buy('b1', '2024-03-01T15:00:00', 10, 100)], quote())
+  equal(byId(result, 's1').sold, 10)
+  equal(result.realized, 10)
+  // a buy on a later day is still not available to the sell
+  equal(calculateTransactions([sell('s1', '2024-03-01T09:00:00', 10, 101), buy('b1', '2024-03-02T00:00:00', 10, 100)], quote()).realized, null)
+})
+
 test('sell without any prior buy is unassigned', () => {
   const result = calculateTransactions([sell('s1', '2024-03-01', 5, 130)], quote())
   equal(byId(result, 's1').sold, 0)

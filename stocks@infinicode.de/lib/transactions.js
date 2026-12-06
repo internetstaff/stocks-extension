@@ -16,16 +16,31 @@ export const localDay = timestamp => {
 // (YYYY-MM-DDTHH:MM:SS) or as a plain YYYY-MM-DD, so the day is the leading part.
 const transactionDay = date => String(date).slice(0, 10)
 
+// Chronological by calendar day, buys before sells on the same day (so a sell can use any buy of its day), then by time
+const compareTransactions = (a, b) => {
+  const byDay = transactionDay(a.date).localeCompare(transactionDay(b.date))
+
+  if (byDay) {
+    return byDay
+  }
+
+  if (a.type !== b.type) {
+    return a.type === TRANSACTION_TYPES.BUY ? -1 : b.type === TRANSACTION_TYPES.BUY ? 1 : 0
+  }
+
+  return a.date.localeCompare(b.date)
+}
+
 // Pure calculation, works on a deep copy of the given transactions and never mutates the input
 export const calculateTransactions = (transactions, quoteSummary) => {
-  const transactionsBySymbol = deepCopy(transactions || []).sort((a, b) => a.date.localeCompare(b.date))
+  const transactionsBySymbol = deepCopy(transactions || []).sort(compareTransactions)
   const sellTransactions = transactionsBySymbol.filter(item => item.type === TRANSACTION_TYPES.SELL)
   const buyTransactions = transactionsBySymbol.filter(item => item.type === TRANSACTION_TYPES.BUY)
 
   sellTransactions.every(sell => {
     let totalSellAmount = sell.amount
 
-    buyTransactions.filter(item => item.date <= sell.date).every(buy => {
+    buyTransactions.filter(item => transactionDay(item.date) <= transactionDay(sell.date)).every(buy => {
       const soldNow = Math.min(buy.amount - (buy.soldAmount || 0), totalSellAmount)
 
       buy.soldAmount = (buy.soldAmount || 0) + soldNow
