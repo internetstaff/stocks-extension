@@ -1,0 +1,152 @@
+import { test, equal, ok, approx } from '../harness.js'
+import './setup.js'
+import {
+  annualizedPercent, closest, fallbackIfNaN, formatAmount, formatChange, formatDuration, formatMoney, formatPercent,
+  getComplementaryColor, getStockColorStyleClass, isNullOrEmpty, isNullOrUndefined, roundOrDefault
+} from '../../stocks@infinicode.de/lib/data.js'
+
+// Number formatting depends on the locale: npm test runs with LC_ALL=C.UTF-8 (en-US style separators)
+
+test('isNullOrUndefined / isNullOrEmpty', () => {
+  ok(isNullOrUndefined(null))
+  ok(isNullOrUndefined(undefined))
+  equal(isNullOrUndefined(0), false)
+  equal(isNullOrUndefined(''), false)
+  ok(isNullOrEmpty(''))
+  ok(isNullOrEmpty([]))
+  ok(isNullOrEmpty(null))
+  equal(isNullOrEmpty([0]), false)
+})
+
+test('fallbackIfNaN', () => {
+  equal(fallbackIfNaN(5), 5)
+  equal(fallbackIfNaN(0), 0)
+  equal(fallbackIfNaN(NaN), '--')
+  equal(fallbackIfNaN(null), '--')
+  equal(fallbackIfNaN(undefined, 'x'), 'x')
+  equal(fallbackIfNaN('abc', null), null)
+})
+
+test('closest picks the nearest value, first one on ties', () => {
+  equal(closest([1, 5, 10], 6), 5)
+  equal(closest([1, 5, 10], 8), 10)
+  equal(closest([1, 3], 2), 1)
+  equal(closest([4], 100), 4)
+})
+
+test('roundOrDefault rounds to two decimals with separators', () => {
+  equal(roundOrDefault(1234.567), '1,234.57')
+  equal(roundOrDefault(0), '0.00')
+  equal(roundOrDefault(5), '5.00')
+  equal(roundOrDefault('12.3'), '12.30')
+  equal(roundOrDefault(-1.005), '-1.00')
+})
+
+test('roundOrDefault never prints negative zero', () => {
+  equal(roundOrDefault(-0.001), '0.00')
+  equal(roundOrDefault(-0), '0.00')
+})
+
+test('roundOrDefault falls back for missing and non finite values', () => {
+  equal(roundOrDefault(null), '--')
+  equal(roundOrDefault(undefined), '--')
+  equal(roundOrDefault(NaN), '--')
+  equal(roundOrDefault(Infinity), '--')
+  equal(roundOrDefault('abc', 'n/a'), 'n/a')
+})
+
+test('formatMoney', () => {
+  equal(formatMoney(1234.5, '$'), '$1,234.50')
+  equal(formatMoney(-1234.5, '$'), '-$1,234.50')
+  equal(formatMoney(12, 'CHF'), 'CHF 12.00')
+  equal(formatMoney(12, null), '12.00')
+  equal(formatMoney(0, '$'), '$0.00')
+  equal(formatMoney(-0.001, '$'), '$0.00')
+  equal(formatMoney(null, '$'), '--')
+  equal(formatMoney(NaN, '$', 'n/a'), 'n/a')
+})
+
+test('formatChange has explicit signs and none for zero', () => {
+  equal(formatChange(12400, '$'), '+$12,400.00')
+  equal(formatChange(-3.5, '$'), '−$3.50') // U+2212 minus
+  equal(formatChange(0, '$'), '$0.00')
+  equal(formatChange(0.001, '$'), '$0.00')
+  equal(formatChange(5, 'CHF'), '+CHF 5.00')
+  equal(formatChange(null, '$'), '--')
+  equal(formatChange(undefined, '$', 'x'), 'x')
+})
+
+test('formatPercent', () => {
+  equal(formatPercent(0.333), '+0.33%')
+  equal(formatPercent(-12.5), '−12.50%')
+  equal(formatPercent(0), '0.00%')
+  equal(formatPercent(null), '--')
+  equal(formatPercent(NaN, 'n/a'), 'n/a')
+})
+
+test('formatAmount keeps fractional shares and fixes the grouping', () => {
+  equal(formatAmount(1234), '1,234')
+  equal(formatAmount(1.5), '1.5')
+  equal(formatAmount(0.1234567), '0.123457')
+  equal(formatAmount(null), '--')
+  equal(formatAmount('abc', 'x'), 'x')
+})
+
+test('formatDuration in years and months', () => {
+  const to = new Date('2026-12-06T12:00:00Z')
+  equal(formatDuration('2020-09-06', to), '6y 3mo')
+  equal(formatDuration('2020-12-06', to), '6y')
+})
+
+test('formatDuration in months and days', () => {
+  const to = new Date('2026-12-06T12:00:00Z')
+  equal(formatDuration('2026-05-01', to), '7mo')
+  equal(formatDuration('2026-11-20', to), '16d')
+  equal(formatDuration('2026-12-06', to), '0d')
+})
+
+test('formatDuration does not count a month that is not complete', () => {
+  const to = new Date('2026-12-06T12:00:00Z')
+  equal(formatDuration('2026-11-07', to), '29d')
+  equal(formatDuration('2026-11-06', to), '1mo')
+})
+
+test('formatDuration is null for invalid or future dates', () => {
+  const to = new Date('2026-12-06T12:00:00Z')
+  equal(formatDuration('garbage', to), null)
+  equal(formatDuration('2027-01-01', to), null)
+})
+
+test('annualizedPercent is the compound annual growth rate', () => {
+  const to = new Date('2026-01-01T00:00:00Z')
+  approx(annualizedPercent(121, 100, '2024-01-01T00:00:00Z', to), 10, 0.1) // 366 day span, leap year => approx
+  approx(annualizedPercent(200, 100, '2016-01-01T00:00:00Z', to), (Math.pow(2, 1 / (to - new Date('2016-01-01T00:00:00Z')) * 365.25 * 24 * 3600 * 1000) - 1) * 100, 1e-9)
+})
+
+test('annualizedPercent needs at least a year, positive value and cost', () => {
+  const to = new Date('2026-01-01T00:00:00Z')
+  equal(annualizedPercent(120, 100, '2025-06-01T00:00:00Z', to), null)
+  equal(annualizedPercent(0, 100, '2020-01-01T00:00:00Z', to), null)
+  equal(annualizedPercent(100, 0, '2020-01-01T00:00:00Z', to), null)
+  equal(annualizedPercent(100, 100, 'garbage', to), null)
+})
+
+test('annualizedPercent can be negative', () => {
+  const result = annualizedPercent(50, 100, '2016-01-01T00:00:00Z', new Date('2026-01-01T00:00:00Z'))
+  ok(result < 0 && result > -10)
+})
+
+test('getStockColorStyleClass', () => {
+  equal(getStockColorStyleClass(1), 'quote-positive')
+  equal(getStockColorStyleClass(-0.01), 'quote-negative')
+  equal(getStockColorStyleClass(0), 'quote-neutral')
+  equal(getStockColorStyleClass(null), 'quote-neutral')
+  equal(getStockColorStyleClass(undefined), 'quote-neutral')
+})
+
+test('getComplementaryColor inverts or picks black/white', () => {
+  equal(getComplementaryColor('ffffff', false), '#000000')
+  equal(getComplementaryColor('#102030', false), '#efdfcf')
+  equal(getComplementaryColor('fff', true), '#000000')
+  equal(getComplementaryColor('000000'), '#FFFFFF')
+})

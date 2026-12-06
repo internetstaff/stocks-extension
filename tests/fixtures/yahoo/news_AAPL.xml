@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<rss version="2.0">
+    <channel>
+        <copyright>Copyright (c) 2026 Yahoo Inc. All rights reserved.</copyright>
+        <description>Latest Financial News for AAPL</description>
+        <image>
+            <height>45</height>
+            <link>http://finance.yahoo.com/q/h?s=AAPL</link>
+            <title>Yahoo! Finance: AAPL News</title>
+            <url>https://s.yimg.com/rz/stage/p/yahoo_finance_en-US_h_p_finance_2.png</url>
+            <width>144</width>
+        </image>
+        <item>
+            <description>Key TakeawaysMicrosoft fell on Friday amid a broader tech sell-off and a report that OpenAI’s revenue is running behind its internal target, and it now trades at 21. 7x next-12-months earnings against Apple’s 36.</description>
+            <guid isPermaLink="false">ba65605a-92e9-3784-bb4b-12be80e070c1</guid>
+            <link>https://www.tikr.com/blog/microsoft-trades-at-18x-and-apple-at-33x-bloomberg-intelligence-says-the-delta-is-just-too-wide?ref=yahoofinance&amp;tlnk=yf-261206-wvq3mm9f&amp;.tsrc=rss</link>
+            <pubDate>Sun, 06 Dec 2026 16:36:52 +0000</pubDate>
+            <title>Microsoft Trades at 18x and Apple at 33x. Bloomberg Intelligence Says “the Delta Is Just Too Wide”</title>
+        </item>
+        <item>
+            <description>A split in how FTSE Russell classifies Apple explains why one low-cost Vanguard growth fund still favors Nvidia.</description>
+            <guid isPermaLink="false">c2aaa2fb-7343-3a9a-9faa-04075c476eda</guid>
+            <link>https://www.fool.com/investing/2026/12/06/think-apple-had-no-business-surpassing-nvidia-in-market-cap-consider-this-nvidia-heavy-vanguard-etf/?.tsrc=rss</link>
+            <pubDate>Sun, 06 Dec 2026 16:35:02 +0000</pubDate>
+            <title>Think Apple Had No Business Surpassing Nvidia in Market Cap? Consider This Nvidia-Heavy Vanguard ETF.</title>
+        </item>
+        <item>
+            <description>Apple (NasdaqGS:AAPL) is dealing with repair part shortages and early display cracking on the new iPhone Duo foldable, about six weeks after launch. Authorised service providers report constrained supplies of replacement foldable displays and hinges, extending repair wait times for affected iPhone Duo owners. Customer complaints highlight hairline cracks along the iPhone Duo fold line appearing under normal use, prompting additional diagnostic checks at service centers. These iPhone Duo...</description>
+            <guid isPermaLink="false">6c9fb848-cf27-317c-8a24-fe124fb4b573</guid>
+            <link>https://finance.yahoo.com/markets/stocks/articles/apple-aapl-faces-iphone-duo-150928763.html?.tsrc=rss</link>
+            <pubDate>Sun, 06 Dec 2026 15:09:28 +0000</pubDate>
+            <title>Apple (AAPL) Faces IPhone Duo Repair Part Shortages Six Weeks After Launch</title>
+        </item>
+        <language>en-US</language>
+        <lastBuildDate>Sun, 06 Dec 2026 17:57:33 +0000</lastBuildDate>
+        <link>http://finance.yahoo.com/q/h?s=AAPL</link>
+        <title>Yahoo! Finance: AAPL News</title>
+    </channel>
+</rss>

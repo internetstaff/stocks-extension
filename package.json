@@ -6,7 +6,7 @@
   "scripts": {
     "lint": "eslint stocks@infinicode.de tests",
     "lint:fix": "eslint --fix stocks@infinicode.de tests",
-    "test": "LC_ALL=C.UTF-8 gjs -m tests/run.js"
+    "test": "TZ=UTC LC_ALL=C.UTF-8 gjs -m tests/run.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
