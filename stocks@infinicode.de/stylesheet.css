@@ -297,3 +297,63 @@
 .stocks-extension .date-picker .date-picker-button {
     margin-left: 5px;
 }
+
+/*** transaction cards ***/
+.stocks-extension .transaction-type-badge {
+    padding: 1px 9px;
+    margin-right: 10px;
+    border-radius: 9px;
+    font-size: .75em;
+    font-weight: bold;
+}
+
+.stocks-extension .transaction-type-badge.buy {
+    background-color: rgba(24, 160, 71, 0.22);
+    color: #18a047;
+}
+
+.stocks-extension .transaction-type-badge.sell {
+    background-color: rgba(244, 78, 63, 0.22);
+    color: #F44E3F;
+}
+
+.stocks-extension .transaction-title {
+    font-size: 1.05em;
+}
+
+.stocks-extension .transaction-meta {
+    margin-top: 2px;
+}
+
+.stocks-extension .transaction-figures {
+    margin-top: 8px;
+}
+
+.stocks-extension .transaction-figures-columns {
+    spacing: 10px;
+}
+
+.stocks-extension .transaction-figure-value {
+    font-size: 1.05em;
+    font-feature-settings: "tnum";
+}
+
+.stocks-extension .transaction-figure-subtext,
+.stocks-extension .transaction-footer-value {
+    font-feature-settings: "tnum";
+}
+
+.stocks-extension .transaction-figures-footer {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.stocks-extension .transaction-footer-item {
+    spacing: 8px;
+}
+
+.stocks-extension .transaction-delete-button {
+    color: #F44E3F;
+    font-weight: bold;
+}

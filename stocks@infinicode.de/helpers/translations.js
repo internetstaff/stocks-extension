@@ -22,7 +22,12 @@ export const initTranslations = (_) => {
       INVALID_DATE: _('Date could not be parsed'),
       TITLE_TRANSACTION_TYPE: _('Transaction Type'),
       NO_TRANSACTIONS_ERROR: _('No transactions, use the + Icon in the Search Bar to add transactions.'),
-      UNSOLD_ITEMS: _('%d of this transactions could not be assigned, check if your transactions are correct')
+      UNSOLD_ITEMS: _('%d of this transactions could not be assigned, check if your transactions are correct'),
+      HELD: _('held %s'),
+      PER_YEAR: _('%s/yr'),
+      DURATION_YEARS: _('%dy'),
+      DURATION_MONTHS: _('%dmo'),
+      DURATION_DAYS: _('%dd')
     },
     SETTINGS: {
       ADD_SYMBOL: _('Add Symbol'),
@@ -77,6 +82,7 @@ export const initTranslations = (_) => {
       PRE_MARKET: _('Pre Market*'),
       POST_MARKET: _('Post Market*'),
       REALIZED: _('Realized'),
+      GAIN: _('Gain'),
       VALUE: _('Value'),
       COST: _('Cost'),
       PRICE: _('Price'),
@@ -86,13 +92,13 @@ export const initTranslations = (_) => {
       }
     },
     CHART: {
+      NO_DATA: _('No chart data available'),
       RANGES: {
         INTRADAY: _('1D'),
         WEEK: _('5D'),
         MONTH: _('1M'),
         HALF_YEAR: _('6M'),
         YEAR_TO_DATE: _('YTD'),
-      NO_DATA: _('No chart data available'),
         YEAR: _('1Y'),
         FIVE_YEARS: _('5Y'),
         MAX: _('Max'),
@@ -107,6 +113,8 @@ export const initTranslations = (_) => {
     },
     MISC: {
       SAVE: _('Save'),
+      DELETE: _('Delete'),
+      CANCEL: _('Cancel'),
       DATE: _('Date'),
       ALLTIME: _('Alltime'),
       TOTAL: _('Total'),

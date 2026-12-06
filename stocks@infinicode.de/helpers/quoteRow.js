@@ -51,7 +51,7 @@ export const displayQuote = (quote, useOffMarket) => {
 // Symbols like $ attach directly; alphabetic ones (CHF, GBp) need a space
 export const currencyPrefix = symbol => !symbol ? '' : /[A-Za-z]$/.test(symbol) ? `${symbol} ` : symbol
 
-const signOf = number => number > 0 ? '+' : number < 0 ? '−' : ''
+export const signOf = number => number > 0 ? '+' : number < 0 ? '−' : ''
 
 export const pillTint = changePercent => {
   const percent = toNumber(changePercent)

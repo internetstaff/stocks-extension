@@ -3,8 +3,9 @@ import GObject from 'gi://GObject'
 import St from 'gi://St'
 import { boxOrientation } from '../../helpers/compat.js'
 
-import { roundOrDefault, getStockColorStyleClass } from '../../helpers/data.js'
+import { formatMoney, roundOrDefault, getStockColorStyleClass } from '../../helpers/data.js'
 import { Translations } from '../../helpers/translations.js'
+import { TransactionFigures } from './transactionFigures.js'
 
 
 export const TransactionSummaryCard = GObject.registerClass({
@@ -94,12 +95,12 @@ export const TransactionSummaryCard = GObject.registerClass({
 
     const regularQuoteLabel = new St.Label({
       style_class: `quote-label ${quoteColorStyleClass}`,
-      text: `${roundOrDefault(this.cardItem.Close)}${this.cardItem.CurrencySymbol ? ` ${this.cardItem.CurrencySymbol}` : ''}`
+      text: formatMoney(this.cardItem.Close, this.cardItem.CurrencySymbol)
     })
 
     const quoteChangeLabel = new St.Label({
       style_class: `fwb ${quoteColorStyleClass}`,
-      text: `${roundOrDefault(this.cardItem.Change)}${this.cardItem.CurrencySymbol ? ` ${this.cardItem.CurrencySymbol}` : ''}`
+      text: formatMoney(this.cardItem.Change, this.cardItem.CurrencySymbol)
     })
 
     const quoteChangePercentLabel = new St.Label({
@@ -133,126 +134,18 @@ export const TransactionSummaryCard = GObject.registerClass({
   }
 
   _createDetailBox ({ quoteSummary, transactionResult }) {
-    const detailBox = new St.BoxLayout({
-      style_class: 'stock-details-box',
-      x_expand: true,
-      y_expand: false
+    return new TransactionFigures({
+      currencySymbol: quoteSummary.CurrencySymbol,
+      cost: transactionResult.unrealizedCost,
+      value: transactionResult.value,
+      gain: transactionResult.total,
+      gainPercent: transactionResult.totalPercent,
+      secondary: [
+        { label: Translations.MISC.TODAY, change: transactionResult.today, percent: transactionResult.todayPercent },
+        { label: Translations.MISC.ALLTIME, change: transactionResult.alltime, percent: transactionResult.alltimePercent },
+        { label: Translations.STOCKS.REALIZED, change: transactionResult.realized, percent: transactionResult.realizedPercent }
+      ]
     })
-
-    detailBox.add_child(this._createLeftDetailBox({ quoteSummary, transactionResult }))
-    detailBox.add_child(this._createRightDetailBox({ quoteSummary, transactionResult }))
-
-    return detailBox
-  }
-
-  _createLeftDetailBox ({ quoteSummary, transactionResult }) {
-    const leftDetailBox = new St.BoxLayout({
-      style_class: 'stock-left-details-box',
-      x_expand: true,
-      y_expand: false,
-      ...boxOrientation(Clutter.Orientation.VERTICAL)
-    })
-
-    leftDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.MISC.TODAY),
-        this._createDetailItemValueForChange(transactionResult.today, quoteSummary.CurrencySymbol, transactionResult.todayPercent)
-    ))
-
-    leftDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.VALUE),
-        this._createDetailItemValue(`${roundOrDefault(transactionResult.value, '--')} ${quoteSummary.CurrencySymbol}`)
-    ))
-
-    leftDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.MISC.ALLTIME),
-        this._createDetailItemValueForChange(transactionResult.alltime, quoteSummary.CurrencySymbol, transactionResult.alltimePercent)
-    ))
-
-    return leftDetailBox
-  }
-
-  _createRightDetailBox ({ quoteSummary, transactionResult }) {
-    const rightDetailBox = new St.BoxLayout({
-      style_class: 'stock-details-box',
-      x_expand: true,
-      y_expand: false,
-      ...boxOrientation(Clutter.Orientation.VERTICAL)
-    })
-
-    rightDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.MISC.TOTAL),
-        this._createDetailItemValueForChange(transactionResult.total, quoteSummary.CurrencySymbol, transactionResult.totalPercent)
-    ))
-
-    rightDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.COST),
-        this._createDetailItemValue(`${roundOrDefault(transactionResult.unrealizedCost, '--')} ${quoteSummary.CurrencySymbol}`)
-    ))
-
-    rightDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.REALIZED),
-        this._createDetailItemValueForChange(transactionResult.realized, quoteSummary.CurrencySymbol, transactionResult.realizedPercent)
-    ))
-
-    return rightDetailBox
-  }
-
-  _createDetailItem (label, value) {
-    const detailItem = new St.BoxLayout({
-      style_class: 'detail-item-bin',
-      x_expand: true,
-      y_expand: false
-    })
-
-    detailItem.add_child(label)
-    detailItem.add_child(value)
-
-    return detailItem
-  }
-
-  _createDetailItemLabel (text) {
-    const detailItemLabel = new St.Bin({
-      style_class: 'detail-item-label-bin',
-      x_expand: true,
-      y_expand: false,
-      x_align: Clutter.ActorAlign.START,
-      child: new St.Label({ style_class: 'detail-item-label', text })
-    })
-
-    return detailItemLabel
-  }
-
-  _createDetailItemValue (text, additionalStyleClass) {
-    const detailItemValue = new St.Bin({
-      style_class: 'detail-item-value-bin',
-      x_expand: true,
-      y_expand: false,
-      x_align: Clutter.ActorAlign.END,
-      child: new St.Label({ style_class: `detail-item-value tar ${additionalStyleClass || ''}`, text: text.toString() })
-    })
-
-    return detailItemValue
-  }
-
-  _createDetailItemValueForChange (change, currency, changePercent) {
-    const detailItem = new St.BoxLayout({
-      style_class: 'detail-item-value-box change',
-      x_expand: false,
-      y_expand: false,
-      x_align: Clutter.ActorAlign.END
-    })
-
-    const quoteColorStyleClass = getStockColorStyleClass(change)
-
-    const changeLabel = new St.Label({ style_class: `detail-item-value change tar ${quoteColorStyleClass}`, text: `${roundOrDefault(change)}${currency ? ` ${currency}` : ''}` })
-    detailItem.add_child(changeLabel)
-
-    detailItem.add_child(new St.Label({ style_class: 'detail-item-value tar', text: ' / ' }))
-
-    const changePercentLabel = new St.Label({ style_class: `detail-item-value change tar ${quoteColorStyleClass}`, text: `${roundOrDefault(changePercent)} %` })
-    detailItem.add_child(changePercentLabel)
-
-    return detailItem
   }
 
   _sync () {

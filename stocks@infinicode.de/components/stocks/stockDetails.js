@@ -3,7 +3,7 @@ import GObject from 'gi://GObject'
 import St from 'gi://St'
 import { boxOrientation } from '../../helpers/compat.js'
 
-import { fallbackIfNaN, roundOrDefault, getStockColorStyleClass, toLocalDateFormat } from '../../helpers/data.js'
+import { fallbackIfNaN, formatMoney, roundOrDefault, getStockColorStyleClass, toLocalDateFormat } from '../../helpers/data.js'
 import { Translations } from '../../helpers/translations.js'
 import { MARKET_STATES } from '../../services/meta/generic.js'
 
@@ -82,7 +82,7 @@ export const StockDetails = GObject.registerClass({
 
     const regularQuoteLabel = new St.Label({
       style_class: `quote-label ${quoteColorStyleClass}`,
-      text: `${roundOrDefault(quoteSummary.Close)}${quoteSummary.CurrencySymbol ? ` ${quoteSummary.CurrencySymbol}` : ''}`
+      text: formatMoney(quoteSummary.Close, quoteSummary.CurrencySymbol)
     })
 
     quoteInformationBox.add_child(regularQuoteLabel)
@@ -94,7 +94,7 @@ export const StockDetails = GObject.registerClass({
 
       const preMarketQuoteLabel = new St.Label({
         style_class: `quote-label pre-market ${preMarketQuoteColorStyleClass}`,
-        text: `${roundOrDefault(quoteSummary.PreMarketPrice)}${quoteSummary.CurrencySymbol ? ` ${quoteSummary.CurrencySymbol}` : ''}`
+        text: formatMoney(quoteSummary.PreMarketPrice, quoteSummary.CurrencySymbol)
       })
 
       quoteInformationBox.add_child(preMarketQuoteLabel)
@@ -108,7 +108,7 @@ export const StockDetails = GObject.registerClass({
 
       const postMarketQuoteLabel = new St.Label({
         style_class: `quote-label post-market ${postMarketQuoteColorStyleClass}`,
-        text: `${roundOrDefault(quoteSummary.PostMarketPrice)}${quoteSummary.CurrencySymbol ? ` ${quoteSummary.CurrencySymbol}` : ''}`
+        text: formatMoney(quoteSummary.PostMarketPrice, quoteSummary.CurrencySymbol)
       })
 
       quoteInformationBox.add_child(postMarketQuoteLabel)
@@ -277,7 +277,7 @@ export const StockDetails = GObject.registerClass({
 
     const quoteColorStyleClass = getStockColorStyleClass(change)
 
-    const changeLabel = new St.Label({ style_class: `detail-item-value change tar ${quoteColorStyleClass}`, text: `${roundOrDefault(change)}${currency ? ` ${currency}` : ''}` })
+    const changeLabel = new St.Label({ style_class: `detail-item-value change tar ${quoteColorStyleClass}`, text: formatMoney(change, currency) })
     detailItem.add_child(changeLabel)
 
     detailItem.add_child(new St.Label({ style_class: 'detail-item-value tar', text: ' / ' }))

@@ -4,7 +4,8 @@ import St from 'gi://St'
 import { boxOrientation } from '../../helpers/compat.js'
 
 import { IconButton } from '../buttons/iconButton.js'
-import { roundOrDefault, getStockColorStyleClass } from '../../helpers/data.js'
+import { TransactionFigures } from './transactionFigures.js'
+import { annualizedPercent, formatAmount, formatDate, formatDuration, formatMoney } from '../../helpers/data.js'
 import { Translations } from '../../helpers/translations.js'
 import { TRANSACTION_TYPES } from '../../services/meta/generic.js'
 
@@ -70,12 +71,29 @@ export const TransactionCard = GObject.registerClass({
       ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
-    const quoteLabel = new St.Label({
-      style_class: 'stock-full-name',
-      text: `${this.cardItem.amount} @ ${this.cardItem.price} (${this.cardItem.type} | ${this.cardItem.date})`
+    const titleBox = new St.BoxLayout({ y_align: Clutter.ActorAlign.CENTER })
+
+    titleBox.add_child(new St.Label({
+      style_class: `transaction-type-badge ${this.cardItem.type}`,
+      text: this._transactionTypeLabel(),
+      y_align: Clutter.ActorAlign.CENTER
+    }))
+
+    titleBox.add_child(new St.Label({
+      style_class: 'transaction-title fwb',
+      text: `${formatAmount(this.cardItem.amount)} @ ${formatMoney(this.cardItem.price, this._quoteSummary.CurrencySymbol)}`,
+      y_align: Clutter.ActorAlign.CENTER
+    }))
+
+    stockInformationBox.add_child(titleBox)
+
+    const metaLabel = new St.Label({
+      style_class: 'transaction-meta small-text',
+      text: this._metaText(),
+      opacity: 170
     })
 
-    stockInformationBox.add_child(quoteLabel)
+    stockInformationBox.add_child(metaLabel)
 
     if (this.cardItem.type === TRANSACTION_TYPES.SELL && this.cardItem.sold !== this.cardItem.amount) {
       const additionalInformationLabel = new St.Label({
@@ -90,6 +108,21 @@ export const TransactionCard = GObject.registerClass({
     return stockInformationBox
   }
 
+  _transactionTypeLabel () {
+    const typeKey = Object.keys(TRANSACTION_TYPES).find(key => TRANSACTION_TYPES[key] === this.cardItem.type)
+
+    return typeKey ? Translations.STOCKS.TRANSACTION_TYPE[typeKey] : this.cardItem.type
+  }
+
+  // "Aug 15, 1971", plus how long the position has been held while it is still open
+  _metaText () {
+    const date = formatDate(this.cardItem.date)
+    const isOpenBuy = this.cardItem.type === TRANSACTION_TYPES.BUY && this.cardItem.amount - (this.cardItem.soldAmount || 0) > 0
+    const duration = isOpenBuy ? formatDuration(this.cardItem.date) : null
+
+    return duration ? `${date} · ${Translations.TRANSACTIONS.HELD.format(duration)}` : date
+  }
+
   _createQuickIconBox () {
     const quickIconBox = new St.BoxLayout({
       style_class: 'content-box',
@@ -97,145 +130,75 @@ export const TransactionCard = GObject.registerClass({
       y_align: Clutter.ActorAlign.CENTER
     })
 
-    const startTaskIconButton = new IconButton({
+    this._actionsBox = new St.BoxLayout({ y_align: Clutter.ActorAlign.CENTER })
+
+    this._actionsBox.add_child(new IconButton({
       isCustomIcon: false,
       icon_name: 'user-trash-symbolic',
       style_class: 'button quick-action',
       icon_size: 14,
-      onClick: () => this._removeItem()
-    })
+      onClick: () => this._setConfirmingDelete(true)
+    }))
 
-    quickIconBox.add_child(startTaskIconButton)
-
-    const editTaskIconButton = new IconButton({
+    this._actionsBox.add_child(new IconButton({
       isCustomIcon: false,
       icon_name: 'document-edit-symbolic',
       style_class: 'button quick-action',
       icon_size: 14,
       onClick: () => this._editItem()
+    }))
+
+    // destroying a button from inside its own click handler is fragile, so swap visibility instead
+    this._confirmBox = new St.BoxLayout({ y_align: Clutter.ActorAlign.CENTER, visible: false })
+
+    const cancelButton = new St.Button({
+      style_class: 'button quick-action transaction-cancel-button',
+      label: Translations.MISC.CANCEL,
+      can_focus: true,
+      y_align: Clutter.ActorAlign.CENTER
     })
 
-    quickIconBox.add_child(editTaskIconButton)
+    cancelButton.connect('clicked', () => this._setConfirmingDelete(false))
+
+    const deleteButton = new St.Button({
+      style_class: 'button quick-action transaction-delete-button',
+      label: Translations.MISC.DELETE,
+      can_focus: true,
+      y_align: Clutter.ActorAlign.CENTER
+    })
+
+    deleteButton.connect('clicked', () => this._removeItem())
+
+    this._confirmBox.add_child(cancelButton)
+    this._confirmBox.add_child(deleteButton)
+
+    quickIconBox.add_child(this._actionsBox)
+    quickIconBox.add_child(this._confirmBox)
 
     return quickIconBox
   }
 
+  _setConfirmingDelete (confirming) {
+    this._actionsBox.visible = !confirming
+    this._confirmBox.visible = confirming
+  }
+
   _createDetailBox ({ transaction, quoteSummary }) {
-    const detailBox = new St.BoxLayout({
-      style_class: 'stock-details-box',
-      x_expand: true,
-      y_expand: false
+    const remainingAmount = transaction.amount - (transaction.soldAmount || 0)
+    const isOpen = remainingAmount > 0
+
+    return new TransactionFigures({
+      currencySymbol: quoteSummary.CurrencySymbol,
+      cost: transaction.cost,
+      value: isOpen ? transaction.value : null,
+      gain: isOpen ? transaction.total : null,
+      gainPercent: isOpen && transaction.unrealizedCost > 0 ? (transaction.total / transaction.unrealizedCost) * 100 : transaction.totalPercent,
+      annualizedPercent: isOpen ? annualizedPercent(transaction.value, transaction.unrealizedCost, transaction.date) : null,
+      secondary: [
+        { label: Translations.MISC.TODAY, change: isOpen ? transaction.today : null, percent: transaction.todayPercent },
+        { label: Translations.STOCKS.REALIZED, change: transaction.realized, percent: transaction.realizedPercent }
+      ]
     })
-
-    detailBox.add_child(this._createLeftDetailBox({ transaction, quoteSummary }))
-    detailBox.add_child(this._createRightDetailBox({ transaction, quoteSummary }))
-
-    return detailBox
-  }
-
-  _createLeftDetailBox ({ transaction, quoteSummary }) {
-    const leftDetailBox = new St.BoxLayout({
-      style_class: 'stock-left-details-box',
-      x_expand: true,
-      y_expand: false,
-      ...boxOrientation(Clutter.Orientation.VERTICAL)
-    })
-
-    leftDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.MISC.TODAY),
-        this._createDetailItemValueForChange(transaction.today, quoteSummary.CurrencySymbol, transaction.todayPercent)
-    ))
-
-    leftDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.VALUE),
-        this._createDetailItemValue(`${roundOrDefault(transaction.value, '--')} ${quoteSummary.CurrencySymbol}`)
-    ))
-
-    leftDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.REALIZED),
-        this._createDetailItemValueForChange(transaction.realized, quoteSummary.CurrencySymbol, transaction.realizedPercent)
-    ))
-
-    return leftDetailBox
-  }
-
-  _createRightDetailBox ({ transaction, quoteSummary }) {
-    const rightDetailBox = new St.BoxLayout({
-      style_class: 'stock-details-box',
-      x_expand: true,
-      y_expand: false,
-      ...boxOrientation(Clutter.Orientation.VERTICAL)
-    })
-
-    rightDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.MISC.TOTAL),
-        this._createDetailItemValueForChange(transaction.total, quoteSummary.CurrencySymbol, transaction.totalPercent)
-    ))
-
-    rightDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.COST),
-        this._createDetailItemValue(`${roundOrDefault(transaction.cost, '--')} ${quoteSummary.CurrencySymbol}`)
-    ))
-
-    return rightDetailBox
-  }
-
-  _createDetailItem (label, value) {
-    const detailItem = new St.BoxLayout({
-      style_class: 'detail-item-bin',
-      x_expand: true,
-      y_expand: false
-    })
-
-    detailItem.add_child(label)
-    detailItem.add_child(value)
-
-    return detailItem
-  }
-
-  _createDetailItemLabel (text) {
-    const detailItemLabel = new St.Bin({
-      style_class: 'detail-item-label-bin',
-      x_expand: true,
-      y_expand: false,
-      x_align: Clutter.ActorAlign.START,
-      child: new St.Label({ style_class: 'detail-item-label', text })
-    })
-
-    return detailItemLabel
-  }
-
-  _createDetailItemValue (text, additionalStyleClass) {
-    const detailItemValue = new St.Bin({
-      style_class: 'detail-item-value-bin',
-      x_expand: true,
-      y_expand: false,
-      x_align: Clutter.ActorAlign.END,
-      child: new St.Label({ style_class: `detail-item-value tar ${additionalStyleClass || ''}`, text: text.toString() })
-    })
-
-    return detailItemValue
-  }
-
-  _createDetailItemValueForChange (change, currency, changePercent) {
-    const detailItem = new St.BoxLayout({
-      style_class: 'detail-item-value-box change',
-      x_expand: false,
-      y_expand: false,
-      x_align: Clutter.ActorAlign.END
-    })
-
-    const quoteColorStyleClass = getStockColorStyleClass(change)
-
-    const changeLabel = new St.Label({ style_class: `detail-item-value change tar ${quoteColorStyleClass}`, text: `${roundOrDefault(change)}${currency ? ` ${currency}` : ''}` })
-    detailItem.add_child(changeLabel)
-
-    detailItem.add_child(new St.Label({ style_class: 'detail-item-value tar', text: ' / ' }))
-
-    const changePercentLabel = new St.Label({ style_class: `detail-item-value change tar ${quoteColorStyleClass}`, text: `${roundOrDefault(changePercent)} %` })
-    detailItem.add_child(changePercentLabel)
-
-    return detailItem
   }
 
   _editItem () {
