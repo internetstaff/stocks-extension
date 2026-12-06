@@ -7,14 +7,13 @@ const buy = (id, date, amount, price) => ({ id, type: 'buy', date, amount, price
 const sell = (id, date, amount, price) => ({ id, type: 'sell', date, amount, price })
 
 // quote timestamp is a different day than all transaction dates unless stated otherwise
-// (tests run with TZ=UTC: date-only strings are parsed as UTC midnight)
 const quote = (overrides = {}) => ({
   Symbol: 'ABC',
   Close: 120,
   PreviousClose: 110,
   Change: 10,
   ChangePercent: 9.0909,
-  Timestamp: Date.parse('2025-06-15T12:00:00Z'),
+  Timestamp: new Date(2025, 5, 15, 12).getTime(), // local noon, so the local day is the same in every timezone
   ...overrides
 })
 
@@ -100,7 +99,7 @@ test('partial sell keeps remainder open', () => {
   approx(result.realizedPercent, 30) // 120 / (1000 - 600)
 })
 
-pending('per-buy totalPercent after a partial sell is relative to the remaining cost', 'buy.totalPercent divides by the full buy cost while the aggregate totalPercent uses unrealizedCost', () => {
+test('per-buy totalPercent after a partial sell is relative to the remaining cost', () => {
   const result = calculateTransactions([buy('b1', '2024-01-10', 10, 100), sell('s1', '2024-06-01', 4, 130)], quote())
   approx(byId(result, 'b1').totalPercent, 20) // 120 gain on the 600 still invested
   approx(result.totalPercent, 20)
@@ -217,7 +216,7 @@ test('calling twice gives identical results', () => {
   deepEqual(calculateTransactions(input, quote()), calculateTransactions(input, quote()))
 })
 
-pending('todayPercent is relative to the previous value (today / (value - today))', 'current formula divides by value + |today|', () => {
+test('todayPercent is relative to the previous value (today / (value - today))', () => {
   // value 1200, today +100 => yesterday value 1100 => +9.0909%
   const result = calculateTransactions([buy('b1', '2024-01-10', 10, 100)], quote())
   approx(result.todayPercent, 100 / 1100 * 100, 1e-6)
@@ -322,4 +321,17 @@ pending('validate rejects price with trailing garbage', 'parseFloat accepts "12a
 
 pending('validate rejects negative price', 'parseFloat accepts "-1"', () => {
   equal(validate({ ...valid, price: '-1' }), Translations.TRANSACTIONS.INVALID_PRICE)
+})
+
+test('buy dated on the quote day counts as today for full local date-time strings', () => {
+  const result = calculateTransactions([buy('b1', '2025-06-15T09:30:00', 10, 100)], quote())
+  equal(byId(result, 'b1').today, 200)
+})
+
+test('quote timestamp near local midnight still matches the local day', () => {
+  const late = quote({ Timestamp: new Date(2025, 5, 15, 23, 59, 30).getTime() })
+  const early = quote({ Timestamp: new Date(2025, 5, 15, 0, 0, 30).getTime() })
+  equal(calculateTransactions([buy('b1', '2025-06-15', 10, 100)], late).today, 200)
+  equal(calculateTransactions([buy('b1', '2025-06-15', 10, 100)], early).today, 200)
+  equal(calculateTransactions([buy('b1', '2025-06-14', 10, 100)], early).today, 100)
 })

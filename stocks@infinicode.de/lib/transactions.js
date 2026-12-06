@@ -3,6 +3,19 @@ import { TRANSACTION_TYPES } from './meta/generic.js'
 
 const deepCopy = value => JSON.parse(JSON.stringify(value))
 
+const pad = number => String(number).padStart(2, '0')
+
+// Calendar day (YYYY-MM-DD) of a timestamp in the local timezone
+export const localDay = timestamp => {
+  const date = new Date(timestamp)
+
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+// Calendar day of a stored transaction date. Dates are stored as local time
+// (YYYY-MM-DDTHH:MM:SS) or as a plain YYYY-MM-DD, so the day is the leading part.
+const transactionDay = date => String(date).slice(0, 10)
+
 // Pure calculation, works on a deep copy of the given transactions and never mutates the input
 export const calculateTransactions = (transactions, quoteSummary) => {
   const transactionsBySymbol = deepCopy(transactions || []).sort((a, b) => a.date.localeCompare(b.date))
@@ -35,6 +48,7 @@ export const calculateTransactions = (transactions, quoteSummary) => {
   let totalValue = null
   let totalCost = null
   let unrealizedCost = null
+  const quoteDay = localDay(quoteSummary.Timestamp)
 
   buyTransactions.forEach(buy => {
     const restAmount = buy.amount - (buy.soldAmount || 0)
@@ -51,10 +65,10 @@ export const calculateTransactions = (transactions, quoteSummary) => {
       buy.value = restAmount * quoteSummary.Close
 
       buy.total = restAmount * (quoteSummary.Close - buy.price)
-      buy.totalPercent = (buy.total / buy.cost) * 100
+      buy.totalPercent = (buy.total / buy.unrealizedCost) * 100
 
       // TODO: check if timestamp is right or if this should be market start or sth
-      if ((new Date(buy.date).toDateString()) === (new Date(quoteSummary.Timestamp).toDateString())) {
+      if (transactionDay(buy.date) === quoteDay) {
         buy.today = buy.total
         buy.todayPercent = buy.totalPercent
       } else {
@@ -78,7 +92,7 @@ export const calculateTransactions = (transactions, quoteSummary) => {
   return {
     transactions: transactionsBySymbol.reverse(),
     today: allToday,
-    todayPercent: allToday != null ? (allToday / (totalValue + Math.abs(allToday)) * 100) : null,
+    todayPercent: allToday != null ? (allToday / (totalValue - allToday) * 100) : null,
     total: allTotal,
     totalPercent: allTotal != null ? (allTotal / unrealizedCost) * 100 : null,
     value: totalValue,

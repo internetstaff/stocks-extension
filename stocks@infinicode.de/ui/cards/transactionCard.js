@@ -190,7 +190,7 @@ export const TransactionCard = GObject.registerClass({
       cost: transaction.cost,
       value: isOpen ? transaction.value : null,
       gain: isOpen ? transaction.total : null,
-      gainPercent: isOpen && transaction.unrealizedCost > 0 ? (transaction.total / transaction.unrealizedCost) * 100 : transaction.totalPercent,
+      gainPercent: transaction.totalPercent,
       annualizedPercent: isOpen ? annualizedPercent(transaction.value, transaction.unrealizedCost, transaction.date) : null,
       secondary: [
         { label: Translations.MISC.TODAY, change: isOpen ? transaction.today : null, percent: transaction.todayPercent },

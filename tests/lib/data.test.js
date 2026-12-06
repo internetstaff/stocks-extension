@@ -93,28 +93,28 @@ test('formatAmount keeps fractional shares and fixes the grouping', () => {
 })
 
 test('formatDuration in years and months', () => {
-  const to = new Date('2026-12-06T12:00:00Z')
-  equal(formatDuration('2020-09-06', to), '6y 3mo')
-  equal(formatDuration('2020-12-06', to), '6y')
+  const to = new Date(2026, 11, 6, 12) // local time, stored dates are local too
+  equal(formatDuration('2020-09-06T00:00:00', to), '6y 3mo')
+  equal(formatDuration('2020-12-06T00:00:00', to), '6y')
 })
 
 test('formatDuration in months and days', () => {
-  const to = new Date('2026-12-06T12:00:00Z')
-  equal(formatDuration('2026-05-01', to), '7mo')
-  equal(formatDuration('2026-11-20', to), '16d')
-  equal(formatDuration('2026-12-06', to), '0d')
+  const to = new Date(2026, 11, 6, 12) // local time, stored dates are local too
+  equal(formatDuration('2026-05-01T00:00:00', to), '7mo')
+  equal(formatDuration('2026-11-20T00:00:00', to), '16d')
+  equal(formatDuration('2026-12-06T00:00:00', to), '0d')
 })
 
 test('formatDuration does not count a month that is not complete', () => {
-  const to = new Date('2026-12-06T12:00:00Z')
-  equal(formatDuration('2026-11-07', to), '29d')
-  equal(formatDuration('2026-11-06', to), '1mo')
+  const to = new Date(2026, 11, 6, 12) // local time, stored dates are local too
+  equal(formatDuration('2026-11-07T00:00:00', to), '29d')
+  equal(formatDuration('2026-11-06T00:00:00', to), '1mo')
 })
 
 test('formatDuration is null for invalid or future dates', () => {
-  const to = new Date('2026-12-06T12:00:00Z')
+  const to = new Date(2026, 11, 6, 12) // local time, stored dates are local too
   equal(formatDuration('garbage', to), null)
-  equal(formatDuration('2027-01-01', to), null)
+  equal(formatDuration('2027-01-01T00:00:00', to), null)
 })
 
 test('annualizedPercent is the compound annual growth rate', () => {
