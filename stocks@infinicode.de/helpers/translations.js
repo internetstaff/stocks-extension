@@ -49,6 +49,7 @@ export const initTranslations = (_) => {
       TITLE_SYMBOLS_LIST: _('Symbol List'),
       TITLE_PORTFOLIOS: _('Portfolios'),
       TITLE_PORTFOLIOS_LIST: _('Portfolio List'),
+      TITLE_PORTFOLIO_SYMBOLS: _('%s Symbols'),
       POSITION_IN_PANEL: _('Position in Panel'),
       POSITION_IN_PANEL_LEFT: _('Left'),
       POSITION_IN_PANEL_CENTER: _('Center'),
@@ -92,6 +93,11 @@ export const initTranslations = (_) => {
         BUY: _('Buy'),
         SELL: _('Sell')
       }
+    },
+    TABS: {
+      KEY_DATA: _('Key Data'),
+      TRANSACTIONS: _('Transactions'),
+      NEWS: _('News')
     },
     CHART: {
       NO_DATA: _('No chart data available'),

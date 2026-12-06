@@ -10,6 +10,7 @@ import { FlatList } from '../../flatList/flatList.js'
 import { SearchBar } from '../../searchBar/searchBar.js'
 
 import { removeCache } from '../../../helpers/data.js'
+import { Translations } from '../../../helpers/translations.js'
 
 import * as FinanceService from '../../../services/financeService.js'
 
@@ -37,8 +38,12 @@ export const StockNewsListScreen = GObject.registerClass({
       style_class: 'stock-details-tab-button-group',
       enableScrollbar: false,
       y_expand: false,
-      buttons: ['KeyData', 'Transactions', 'NewsList'].map(tabKey => ({
-        label: tabKey,
+      buttons: [
+        { key: 'KeyData', label: Translations.TABS.KEY_DATA },
+        { key: 'Transactions', label: Translations.TABS.TRANSACTIONS },
+        { key: 'NewsList', label: Translations.TABS.NEWS }
+      ].map(({ key: tabKey, label }) => ({
+        label,
         value: tabKey,
         selected: tabKey === 'NewsList'
       }))

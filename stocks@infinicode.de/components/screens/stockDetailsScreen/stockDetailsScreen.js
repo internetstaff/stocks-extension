@@ -79,8 +79,12 @@ export const StockDetailsScreen = GObject.registerClass({
       style_class: 'stock-details-tab-button-group',
       enableScrollbar: false,
       y_expand: false,
-      buttons: ['KeyData', 'Transactions', 'NewsList'].map(tabKey => ({
-        label: tabKey,
+      buttons: [
+        { key: 'KeyData', label: Translations.TABS.KEY_DATA },
+        { key: 'Transactions', label: Translations.TABS.TRANSACTIONS },
+        { key: 'NewsList', label: Translations.TABS.NEWS }
+      ].map(({ key: tabKey, label }) => ({
+        label,
         value: tabKey,
         selected: tabKey === 'KeyData'
       }))

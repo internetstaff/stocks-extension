@@ -77,7 +77,7 @@ class PortfolioListPreferenceGroup extends Adw.PreferencesGroup {
     this._list.connect('row-activated', (l, row) => {
       const window = this.get_root()
 
-      const subPage = new SubPage(`${row.item.name || '-'} Symbols`, new SymbolsListPage(row.item, this._settings))
+      const subPage = new SubPage(Translations.SETTINGS.TITLE_PORTFOLIO_SYMBOLS.format(row.item.name || '-'), new SymbolsListPage(row.item, this._settings))
 
       window.present_subpage(subPage)
     })
