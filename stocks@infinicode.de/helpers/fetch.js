@@ -20,14 +20,6 @@ const Response = class {
     }
   }
 
-  headers () {
-    return this.headers
-  }
-
-  blob () {
-    return this.body
-  }
-
   text () {
     return this.body
   }
@@ -73,8 +65,6 @@ const generateQueryString = params => {
 export const fetch = ({ url, method = 'GET', headers, queryParameters, customHttpSession, cookies = null, cancellable = null }) => {
   return new Promise((resolve, reject) => {
     url = url + generateQueryString(queryParameters)
-
-    // console.log(`Fetching url: ${url}`)
 
     const request_message = Soup.Message.new(method, url)
 

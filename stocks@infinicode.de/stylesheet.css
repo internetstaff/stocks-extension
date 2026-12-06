@@ -136,7 +136,6 @@
     box-shadow: none;
 }
 
-.stocks-extension .card.stock-card .quote-information-price-box,
 .stocks-extension .card.stock-card .stock-full-name {
     min-height: 20px;
 }
@@ -249,15 +248,6 @@
 
 .stocks-extension .transaction-card .header-box {
     margin-bottom: 4px;
-}
-
-.stocks-extension .stock-card .stock-transactions-box {
-    margin-top: 5px;
-}
-
-.stocks-extension .stock-card .detail-item-label,
-.stocks-extension .stock-card .detail-item-value {
-    font-size: .8em;
 }
 
 /*** stock row table ***/

@@ -1,4 +1,4 @@
-export const QuoteHistorical = class QuoteSummary {
+export const QuoteHistorical = class QuoteHistorical {
   constructor () {
     this.MarketStart = null
     this.MarketEnd = null

@@ -242,7 +242,7 @@ export const Chart = GObject.registerClass({
     }
   }
 
-  _draw_user_lines ({ width, height, cairoContext, secondaryColor }) {
+  _draw_user_lines ({ cairoContext }) {
     this._userLines.forEach(userLine => {
       let { x1, x2, y1, y2 } = userLine
 

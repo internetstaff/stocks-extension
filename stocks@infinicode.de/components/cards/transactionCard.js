@@ -133,7 +133,6 @@ export const TransactionCard = GObject.registerClass({
     this._actionsBox = new St.BoxLayout({ y_align: Clutter.ActorAlign.CENTER })
 
     this._actionsBox.add_child(new IconButton({
-      isCustomIcon: false,
       icon_name: 'user-trash-symbolic',
       style_class: 'button quick-action',
       icon_size: 14,
@@ -141,7 +140,6 @@ export const TransactionCard = GObject.registerClass({
     }))
 
     this._actionsBox.add_child(new IconButton({
-      isCustomIcon: false,
       icon_name: 'document-edit-symbolic',
       style_class: 'button quick-action',
       icon_size: 14,

@@ -3,12 +3,10 @@ import GObject from 'gi://GObject'
 import St from 'gi://St'
 import { boxOrientation } from '../../helpers/compat.js'
 
-import * as ComponentsHelper from '../../helpers/components.js'
-
 export const IconButton = GObject.registerClass({
   GTypeName: 'StockExtension_IconButton'
 }, class IconButton extends St.Button {
-  _init ({ icon_name, isCustomIcon, onClick, icon_size = 18, text, style_class, asButton, ...props }
+  _init ({ icon_name, onClick, icon_size = 18, text, style_class, asButton, ...props }
       = {
     asButton: true
   }) {
@@ -29,13 +27,7 @@ export const IconButton = GObject.registerClass({
     })
     this.set_child(hContentBox)
 
-    const iconOptions = { icon_size }
-
-    if (isCustomIcon) {
-      iconOptions.gicon = ComponentsHelper.getCustomIconPath(icon_name)
-    } else {
-      iconOptions.icon_name = icon_name
-    }
+    const iconOptions = { icon_size, icon_name }
 
     if (onClick) {
       this.connect('clicked', onClick)

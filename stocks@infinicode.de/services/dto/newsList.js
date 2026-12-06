@@ -7,7 +7,7 @@ export const NewsList = class NewsList {
   }
 }
 
-export const NewsPreviewItem = class NewsPreviewItem {
+const NewsPreviewItem = class NewsPreviewItem {
   constructor () {
     this.Description = null
     this.Link = null

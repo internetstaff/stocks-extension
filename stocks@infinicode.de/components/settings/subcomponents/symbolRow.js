@@ -39,7 +39,6 @@ export const SymbolRow = GObject.registerClass({
   }
 
   _stopEdit () {
-    // this.grab_focus()
     this._stack.visible_child_name = 'display'
   }
 

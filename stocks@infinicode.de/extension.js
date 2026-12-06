@@ -90,7 +90,7 @@ const StocksMenuButton = GObject.registerClass(class StocksMenuButton extends Pa
     this._sync()
   }
 
-  _sync (changedValue, changedKey) {
+  _sync () {
     this.checkPositionInPanel()
   }
 
@@ -116,7 +116,6 @@ const StocksMenuButton = GObject.registerClass(class StocksMenuButton extends Pa
         Main.panel._centerBox.insert_child_at_index(container, children.length)
         break
       case MenuPosition.RIGHT:
-        children = Main.panel._rightBox.get_children()
         Main.panel._rightBox.insert_child_at_index(container, 0)
         break
     }

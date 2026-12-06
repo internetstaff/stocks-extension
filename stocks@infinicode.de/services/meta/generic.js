@@ -36,14 +36,3 @@ export const MARKET_STATES = {
   POST_WITHOUT_DATA: 'POST_WITHOUT_DATA',
   REGULAR: 'REGULAR'
 }
-
-export const CHART_RANGES_IN_DAYS = {
-  INTRADAY: 1,
-  WEEK: 7,
-  MONTH: 30,
-  HALF_YEAR: 6 * 30,
-  YEAR_TO_DATE: 'ytd',
-  YEAR: 365,
-  FIVE_YEARS: 5 * 365,
-  MAX: 10 * 365
-}

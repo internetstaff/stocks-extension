@@ -4,7 +4,7 @@ import St from 'gi://St'
 import { boxOrientation } from '../../../helpers/compat.js'
 import { isNullOrEmpty, removeCache } from '../../../helpers/data.js'
 
-import { SettingsHandler, STOCKS_PORTFOLIOS, STOCKS_SELECTED_PORTFOLIO, STOCKS_SHOW_OFF_MARKET_TICKER_PRICES, STOCKS_SYMBOL_PAIRS, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES } from '../../../helpers/settings.js'
+import { STOCKS_PORTFOLIOS, STOCKS_SELECTED_PORTFOLIO, STOCKS_SHOW_OFF_MARKET_TICKER_PRICES, STOCKS_SYMBOL_PAIRS, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES } from '../../../helpers/settings.js'
 
 import { Translations } from '../../../helpers/translations.js'
 
@@ -184,15 +184,6 @@ export const StockOverviewScreen = GObject.registerClass({
     })
 
     this._filter_results(this._searchBar.search_text())
-
-    // const savedScrollPosition = await cacheOrDefault('scroll_stock_overview', () => this._list.vscroll.adjustment.value, 365 * 24 * 60 * 60 * 1000)
-    //
-    // setTimeout(() => {
-    //   if (this._list.vscroll.adjustment.value !== savedScrollPosition) {
-    //     // could not figure out which event might be appropriate to set the position properly, so we work with this
-    //     this._list.vscroll.adjustment.value = savedScrollPosition
-    //   }
-    // }, 50)
 
     this._isRendering = false
   }
