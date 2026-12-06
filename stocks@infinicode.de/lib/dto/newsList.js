@@ -16,10 +16,10 @@ const NewsPreviewItem = class NewsPreviewItem {
   }
 }
 
-export const createNewsListFromYahooData = (responseData, type, error) => {
+export const createNewsListFromYahooData = (responseData, error) => {
   const newObject = new NewsList()
 
-  newObject.Error = error
+  newObject.Error = error ?? null
 
   try {
     const xmlDataObj = fromXML(responseData)

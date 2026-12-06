@@ -1,4 +1,4 @@
-import { test, pending, equal } from '../harness.js'
+import { test, equal } from '../harness.js'
 import { buildQueryString } from '../../stocks@infinicode.de/lib/url.js'
 
 test('buildQueryString joins key value pairs', () => {
@@ -26,14 +26,18 @@ test('buildQueryString keeps numbers', () => {
   equal(buildQueryString({ a: 5 }), '?a=5')
 })
 
-pending('buildQueryString keeps false as 0', 'falsy filter drops false before the boolean mapping runs', () => {
+test('buildQueryString keeps false as 0', () => {
   equal(buildQueryString({ a: false }), '?a=0')
 })
 
-pending('buildQueryString keeps the number 0', 'falsy filter drops 0', () => {
+test('buildQueryString keeps the number 0', () => {
   equal(buildQueryString({ a: 0 }), '?a=0')
 })
 
-pending('buildQueryString URL encodes names and values', 'values are concatenated verbatim', () => {
+test('buildQueryString URL encodes names and values', () => {
   equal(buildQueryString({ q: 'a b&c=d' }), '?q=a%20b%26c%3Dd')
+})
+
+test('buildQueryString encodes commas and carets in symbol lists', () => {
+  equal(buildQueryString({ symbols: 'AAPL,^GSPC,EURUSD=X' }), '?symbols=AAPL%2C%5EGSPC%2CEURUSD%3DX')
 })

@@ -1,4 +1,4 @@
-import { test, pending, equal, deepEqual, ok } from '../harness.js'
+import { test, equal, deepEqual, ok } from '../harness.js'
 import {
   buildHistoricalRequest, buildNewsListRequest, buildQuoteListRequest, buildQuoteSummaryRequest, isMetaValid
 } from '../../stocks@infinicode.de/lib/yahooRequests.js'
@@ -27,7 +27,7 @@ test('quote list request asks for the fields the mapper reads', () => {
   }
 })
 
-pending('quote list fields param has no doubled fields= prefix', 'fields value starts with "fields=" so the query contains fields=fields=...', () => {
+test('quote list fields param has no doubled fields= prefix', () => {
   const { params } = buildQuoteListRequest({ symbols: ['A'], crumb: 'CR' })
   ok(!params.fields.startsWith('fields='), params.fields.slice(0, 20))
   ok(!buildQueryString(params).includes('fields=fields='))

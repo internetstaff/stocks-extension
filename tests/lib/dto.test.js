@@ -1,4 +1,4 @@
-import { test, pending, equal, deepEqual, ok, approx } from '../harness.js'
+import { test, equal, deepEqual, ok, approx } from '../harness.js'
 import './setup.js'
 import { loadFixtureJson, loadFixtureText } from '../fixtures.js'
 import { createQuoteSummaryFromYahooData, createQuoteSummaryFromYahooQuoteListData } from '../../stocks@infinicode.de/lib/dto/quoteSummary.js'
@@ -183,7 +183,7 @@ test('news list with unparsable input is empty', () => {
   deepEqual(news.Items, [])
 })
 
-pending('news list error from a failed request is kept (as yahooService calls it)', 'yahooService passes the error as 2nd argument but the function takes (responseData, type, error), so Error is lost', () => {
+test('news list error from a failed request is kept (as yahooService calls it)', () => {
   // call site: createNewsListFromYahooData(null, `${response.statusText} - ${response.text()}`)
   const news = createNewsListFromYahooData(null, 'Not Found - missing')
   equal(news.Error, 'Not Found - missing')
