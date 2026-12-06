@@ -81,6 +81,17 @@ export const PortfolioModelList = GObject.registerClass({
     this.items_changed(pos, 1, 0)
 
     this.save_items()
+
+    const transactions = this._settings.transactions
+
+    if (id in transactions) {
+      delete transactions[id]
+      this._settings.transactions = transactions
+    }
+  }
+
+  find (id) {
+    return this.#items.find(item => item.id === id)
   }
 
   edit (id) {

@@ -73,6 +73,10 @@ export const SymbolModelList = GObject.registerClass({
     this.save_items()
   }
 
+  find (id) {
+    return this.#items.find(item => item.id === id)
+  }
+
   remove (id) {
     const pos = this.#items.findIndex(item => item.id === id)
 
@@ -80,13 +84,30 @@ export const SymbolModelList = GObject.registerClass({
       return
     }
 
-    this.#items.splice(pos, 1)
+    const [removedItem] = this.#items.splice(pos, 1)
 
     // https://gitlab.gnome.org/GNOME/gnome-shell-extensions/-/issues/390
     // this does cause scroll to top / whole list refresh
     this.items_changed(pos, 1, 0)
 
     this.save_items()
+
+    // keep transactions if the same symbol is still listed in this portfolio
+    if (!this.#items.some(item => item.symbol === removedItem.symbol)) {
+      this.remove_transactions(removedItem.symbol)
+    }
+  }
+
+  remove_transactions (symbol) {
+    const transactions = this._settings.transactions
+    const byPortfolio = transactions[this._portfolioId]
+
+    if (!byPortfolio || !(symbol in byPortfolio)) {
+      return
+    }
+
+    delete byPortfolio[symbol]
+    this._settings.transactions = transactions
   }
 
   edit (id, name, symbol, showInTicker, provider) {

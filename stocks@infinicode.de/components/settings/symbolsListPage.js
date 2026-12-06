@@ -6,6 +6,7 @@ import Gtk from 'gi://Gtk'
 import { Translations } from '../../helpers/translations.js'
 import { SettingsHandler } from '../../helpers/settings.js'
 
+import { confirmRemoval } from './subcomponents/confirmRemoval.js'
 import { NewItemModel } from './subcomponents/newItemModel.js'
 import { NewSymbolRow } from './subcomponents/newSymbolRow.js'
 import { SymbolModelList } from './subcomponents/symbolModelList.js'
@@ -32,7 +33,20 @@ class SymbolListPreferenceGroup extends Adw.PreferencesGroup {
     GObject.registerClass({ GTypeName: 'StockExtension-SymbolListPreferenceGroup' }, this)
 
     this.install_action('symbol.add', null, self => self._symbolModelList.append())
-    this.install_action('symbol.remove', 's', (self, name, param) => self._symbolModelList.remove(param.unpack()))
+    this.install_action('symbol.remove', 's', (self, name, param) => {
+      const id = param.unpack()
+      const item = self._symbolModelList.find(id)
+
+      if (!item) {
+        return
+      }
+
+      confirmRemoval(
+          self,
+          Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT.format(item.name || item.symbol),
+          Translations.SETTINGS.REMOVE_SYMBOL_WARNING,
+          () => self._symbolModelList.remove(id))
+    })
     this.install_action('symbol.edit', '(ss)', (self, name, param) => {
       const data = param.deepUnpack()
 

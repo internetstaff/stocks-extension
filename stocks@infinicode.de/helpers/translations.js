@@ -40,6 +40,8 @@ export const initTranslations = (_) => {
       SHOW_IN_TICKER_INFO: _(' - in Ticker'),
       PROVIDER: _('Provider'),
       REMOVE_CONFIRMATION_TEXT: _('Remove %s?'),
+      REMOVE_SYMBOL_WARNING: _('All transactions of this symbol will be deleted as well.'),
+      REMOVE_PORTFOLIO_WARNING: _('All symbols and transactions of this portfolio will be deleted as well.'),
       TITLE_GENERAL: _('General'),
       TITLE_SETTINGS: _('Settings'),
       TITLE_ABOUT: _('About'),

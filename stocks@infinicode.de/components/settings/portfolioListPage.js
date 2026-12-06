@@ -5,6 +5,7 @@ import Gtk from 'gi://Gtk'
 
 import { Translations } from '../../helpers/translations.js'
 
+import { confirmRemoval } from './subcomponents/confirmRemoval.js'
 import { NewItemModel } from './subcomponents/newItemModel.js'
 import { NewPortfolioRow } from './subcomponents/newPortfolioRow.js'
 import { PortfolioModelList } from './subcomponents/portfolioModelList.js'
@@ -34,7 +35,20 @@ class PortfolioListPreferenceGroup extends Adw.PreferencesGroup {
     GObject.registerClass({ GTypeName: 'StockExtension-PortfolioPreferenceGroup' }, this)
 
     this.install_action('portfolio.add', null, self => self._portfolioModelList.append())
-    this.install_action('portfolio.remove', 's', (self, name, param) => self._portfolioModelList.remove(param.unpack()))
+    this.install_action('portfolio.remove', 's', (self, name, param) => {
+      const id = param.unpack()
+      const item = self._portfolioModelList.find(id)
+
+      if (!item) {
+        return
+      }
+
+      confirmRemoval(
+          self,
+          Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT.format(item.name),
+          Translations.SETTINGS.REMOVE_PORTFOLIO_WARNING,
+          () => self._portfolioModelList.remove(id))
+    })
     this.install_action('portfolio.edit', '(ss)', (self, name, param) => {
       const data = param.deepUnpack()
 
