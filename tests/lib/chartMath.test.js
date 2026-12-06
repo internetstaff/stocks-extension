@@ -1,5 +1,5 @@
 import { test, equal, deepEqual, ok, approx } from '../harness.js'
-import { decodeValue, encodeValue, getXRange, getYRange, removeTimeGaps, transformSeriesData } from '../../stocks@infinicode.de/lib/chartMath.js'
+import { decodeValue, encodeValue, getXRange, getYRange, removeTimeGaps, shiftRangeEnd, transformSeriesData } from '../../stocks@infinicode.de/lib/chartMath.js'
 
 const data = [[1000, 10], [2000, 20], [3000, 15]]
 
@@ -147,4 +147,11 @@ test('transformSeriesData of a single point or a flat series gives finite, cente
 
   const zero = transformSeriesData([[0, 0], [10, 0]], 100, 80)
   ok(finite(zero), JSON.stringify(zero))
+})
+
+test('shiftRangeEnd keeps a missing end unset so the x range falls back to the data', () => {
+  equal(shiftRangeEnd(null, 0), null)
+  equal(shiftRangeEnd(undefined, 500), null)
+  equal(shiftRangeEnd(3000, 500), 2500)
+  deepEqual(getXRange(data, null, shiftRangeEnd(null, 0)), [1000, 3000])
 })

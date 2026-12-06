@@ -12,6 +12,9 @@ export const getXRange = (data, x1, x2) => {
   return [minValueX, maxValueX]
 }
 
+// null - 0 is 0, which getXRange would take as a real end; long ranges have no market end
+export const shiftRangeEnd = (end, shiftMillis) => isNullOrUndefined(end) ? null : end - shiftMillis
+
 export const getYRange = (data, additionalYData = []) => {
   if (!data) {
     return

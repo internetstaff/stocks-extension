@@ -3,7 +3,7 @@ import GObject from 'gi://GObject'
 import St from 'gi://St'
 
 import { closest, fallbackIfNaN, isNullOrEmpty, isNullOrUndefined, getComplementaryColor } from '../../lib/data.js'
-import { decodeValue, encodeValue, getXRange, getYRange, removeTimeGaps, transformSeriesData } from '../../lib/chartMath.js'
+import { decodeValue, encodeValue, getXRange, getYRange, removeTimeGaps, shiftRangeEnd, transformSeriesData } from '../../lib/chartMath.js'
 
 export const Chart = GObject.registerClass({
   GTypeName: 'StockExtension_Chart',
@@ -30,7 +30,7 @@ export const Chart = GObject.registerClass({
     this.barData = cleanedBarData
 
     this.x1 = x1
-    this.x2 = x2 - totalTimeShiftMillis
+    this.x2 = shiftRangeEnd(x2, totalTimeShiftMillis)
 
     this._selectedX = null
     this._selectedY = null
