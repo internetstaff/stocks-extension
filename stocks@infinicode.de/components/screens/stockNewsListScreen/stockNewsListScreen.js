@@ -99,15 +99,12 @@ export const StockNewsListScreen = GObject.registerClass({
       settings: this._settings
     })
 
-    const themeNode = this.get_theme_node()
-    const fgColor = themeNode.get_foreground_color().to_string().substring(0, 7)
-
     this._showLoadingInfoTimeoutId = clearTimeout(this._showLoadingInfoTimeoutId)
 
     this._list.clear_list_items()
 
     newsList.Items.forEach(quoteSummary => {
-      this._list.addItem(new NewsCard(quoteSummary, fgColor))
+      this._list.addItem(new NewsCard(quoteSummary))
     })
 
     this._filter_results(this._searchBar.search_text())

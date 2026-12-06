@@ -6,10 +6,28 @@ import Pango from 'gi://Pango'
 
 import { formatDateTime } from '../../helpers/data.js'
 
+const MAX_DESCRIPTION_LENGTH = 200
+
+// Feeds already cut their descriptions off ("a starting......"); normalise to a single
+// ellipsis and keep the preview to a few lines
+const summarize = (text) => {
+  let result = (text || '').replace(/\s+/g, ' ').replace(/[.…\s]+$/, '')
+
+  if (!result) {
+    return ''
+  }
+
+  if (result.length > MAX_DESCRIPTION_LENGTH) {
+    result = result.substring(0, MAX_DESCRIPTION_LENGTH).replace(/\s+\S*$/, '').replace(/[,;:\s]+$/, '')
+  }
+
+  return result + '…'
+}
+
 export const NewsCard = GObject.registerClass({
   GTypeName: 'StockExtension_NewsCard'
 }, class NewsCard extends St.Button {
-  _init (newsItem, fgColor) {
+  _init (newsItem) {
     super._init({
       style_class: 'card message news-card',
       can_focus: true,
@@ -17,7 +35,6 @@ export const NewsCard = GObject.registerClass({
     })
 
     this.cardItem = newsItem
-    this._fgColor = fgColor
 
     const vContentBox = new St.BoxLayout({
       ...boxOrientation(Clutter.Orientation.VERTICAL),
@@ -40,6 +57,15 @@ export const NewsCard = GObject.registerClass({
       ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
+    const newsDetailsLabel = new St.Label({
+      style_class: 'news-details small-text fwb',
+      x_expand: true,
+      text: formatDateTime(this.cardItem.Date),
+      opacity: 160
+    })
+
+    newsContentBox.add_child(newsDetailsLabel)
+
     const newsTitleLabel = new St.Label({
       style_class: 'news-title fwb',
       x_expand: true,
@@ -55,29 +81,24 @@ export const NewsCard = GObject.registerClass({
 
     newsContentBox.add_child(newsTitleLabel)
 
-    const newsDetailsLabel = new St.Label({
-      style_class: 'news-details small-text fwb',
-      x_expand: true,
-      text: formatDateTime(this.cardItem.Date)
-    })
+    const description = summarize(this.cardItem.Description)
 
-    newsDetailsLabel.set_style(`border-color: ${this._fgColor};`)
+    if (description) {
+      const descriptionLabel = new St.Label({
+        style_class: 'news-description',
+        x_expand: true,
+        text: description,
+        opacity: 190
+      })
 
-    newsContentBox.add_child(newsDetailsLabel)
+      descriptionLabel.get_clutter_text().set({
+        line_wrap: true,
+        line_wrap_mode: Pango.WrapMode.WORD_CHAR,
+        ellipsize: Pango.EllipsizeMode.NONE
+      })
 
-    const descriptionLabel = new St.Label({
-      style_class: 'news-description',
-      x_expand: true,
-      text: this.cardItem.Description + '...'
-    })
-
-    descriptionLabel.get_clutter_text().set({
-      line_wrap: true,
-      line_wrap_mode: Pango.WrapMode.WORD_CHAR,
-      ellipsize: Pango.EllipsizeMode.NONE
-    })
-
-    newsContentBox.add_child(descriptionLabel)
+      newsContentBox.add_child(descriptionLabel)
+    }
 
     return newsContentBox
   }
