@@ -21,11 +21,15 @@ export const getYRange = (data, additionalYData = []) => {
     .filter(item => !isNullOrUndefined(item))
     .map(item => item)
 
+  if (!yValues.length) {
+    return [0, 1]
+  }
+
   let minValueY = Math.min(...yValues)
   let maxValueY = Math.max(...yValues)
 
-  // add small buffer
-  const buffer = (maxValueY - minValueY) * 0.125
+  // add small buffer; a flat series gets one relative to its value (or 1 at zero) so the line is drawn centered
+  const buffer = maxValueY === minValueY ? Math.abs(minValueY) * 0.125 || 1 : (maxValueY - minValueY) * 0.125
   minValueY -= buffer
   maxValueY += buffer
 
@@ -71,6 +75,11 @@ export const removeTimeGaps = (data, maxGapInMillis) => {
 
 // thx: https://stackoverflow.com/a/5732390/3828502
 export const encodeValue = (value, minValue, maxValue, encodeMin, encodeMax) => {
+  // a zero size source range (e.g. a single data point on the x axis) maps to the middle instead of dividing by zero
+  if (maxValue === minValue) {
+    return (encodeMin + encodeMax) / 2
+  }
+
   return encodeMin + ((encodeMax - encodeMin) / (maxValue - minValue)) * (value - minValue)
 }
 

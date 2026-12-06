@@ -1,4 +1,4 @@
-import { test, equal, deepEqual, approx } from '../harness.js'
+import { test, equal, deepEqual, ok, approx } from '../harness.js'
 import { decodeValue, encodeValue, getXRange, getYRange, removeTimeGaps, transformSeriesData } from '../../stocks@infinicode.de/lib/chartMath.js'
 
 const data = [[1000, 10], [2000, 20], [3000, 15]]
@@ -37,8 +37,17 @@ test('getYRange without data is undefined', () => {
   equal(getYRange(undefined), undefined)
 })
 
-test('getYRange with only equal values collapses without buffer', () => {
-  deepEqual(getYRange([[1, 5], [2, 5]]), [5, 5])
+test('getYRange pads a flat series so the range has a size', () => {
+  for (const values of [[5, 5], [0, 0], [-3, -3], [7]]) {
+    const [min, max] = getYRange(values.map((y, x) => [x, y]))
+    ok(min < values[0] && values[0] < max, `${values} is inside its range`)
+    approx((min + max) / 2, values[0])
+  }
+})
+
+test('getYRange without any value still has a size', () => {
+  const [min, max] = getYRange([[1, null]])
+  ok(Number.isFinite(min) && Number.isFinite(max) && min < max)
 })
 
 test('encodeValue maps linearly into the target range', () => {
@@ -50,6 +59,10 @@ test('decodeValue round-trips encodeValue', () => {
   for (const value of [10, 37, 110]) {
     approx(decodeValue(encodeValue(value, 10, 110, 0, 400), 10, 110, 0, 400), value)
   }
+})
+
+test('encodeValue of a zero size range maps to the middle of the target range', () => {
+  equal(encodeValue(5, 5, 5, 0, 100), 50)
 })
 
 test('removeTimeGaps without a max gap returns data untouched', () => {
@@ -118,4 +131,20 @@ test('transformSeriesData honours x1/x2 and additional y data', () => {
   const result = transformSeriesData([[60, 5]], 100, 100, { x1: 10, x2: 110, additionalYData: [0, 10] })
   equal(result[0][0], 50)
   approx(result[0][1], 50)
+})
+
+test('transformSeriesData of a single point or a flat series gives finite, centered coordinates', () => {
+  const finite = result => result.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y))
+
+  const single = transformSeriesData([[1000, 42]], 100, 80)
+  ok(finite(single), JSON.stringify(single))
+  approx(single[0][1], 40)
+
+  const flat = transformSeriesData([[0, 7], [10, 7], [20, 7]], 100, 80)
+  ok(finite(flat), JSON.stringify(flat))
+  deepEqual(flat.map(item => item[0]), [0, 50, 100])
+  for (const [, y] of flat) approx(y, 40)
+
+  const zero = transformSeriesData([[0, 0], [10, 0]], 100, 80)
+  ok(finite(zero), JSON.stringify(zero))
 })
