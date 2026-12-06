@@ -6,8 +6,8 @@ export const getXRange = (data, x1, x2) => {
     return
   }
 
-  const minValueX = x1 || data[0][0]
-  const maxValueX = x2 || data[data.length - 1][0]
+  const minValueX = x1 ?? data[0][0]
+  const maxValueX = x2 ?? data[data.length - 1][0]
 
   return [minValueX, maxValueX]
 }

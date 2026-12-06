@@ -12,6 +12,11 @@ test('getXRange x1/x2 override the data bounds', () => {
   deepEqual(getXRange(data, undefined, 4000), [1000, 4000])
 })
 
+test('getXRange honors x1 and x2 of zero', () => {
+  deepEqual(getXRange(data, 0, 0), [0, 0])
+  deepEqual(getXRange([[-5, 1], [5, 2]], 0), [0, 5])
+})
+
 test('getXRange without data is undefined', () => {
   equal(getXRange(null), undefined)
 })

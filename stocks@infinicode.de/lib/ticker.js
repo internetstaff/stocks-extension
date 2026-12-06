@@ -14,12 +14,17 @@ export const getEnabledSymbols = portfolios => {
   return tickerEnabledItems
 }
 
-export const getBatchCount = (itemCount, amount) => Math.ceil(itemCount / amount)
+// The amount comes from a setting without a schema range, anything below 1 (or not a number) shows a single item
+const normalizeAmount = amount => Math.max(1, Math.floor(Number(amount)) || 1)
+
+export const getBatchCount = (itemCount, amount) => Math.ceil(itemCount / normalizeAmount(amount))
 
 export const getBatch = (items, index, amount) => {
   if (isNullOrEmpty(items)) {
     return []
   }
+
+  amount = normalizeAmount(amount)
 
   const batchCount = getBatchCount(items.length, amount)
   const normalizedIndex = ((index % batchCount) + batchCount) % batchCount
