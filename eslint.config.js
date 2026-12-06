@@ -65,7 +65,7 @@ const overrides = [
 export default [
     js.configs.recommended,
     {
-        files: ['stocks@infinicode.de/**/*.js'],
+        files: ['stocks@infinicode.de/**/*.js', 'tests/**/*.js'],
         plugins: {'@stylistic': stylistic},
         languageOptions: {
             ecmaVersion: 2022,
