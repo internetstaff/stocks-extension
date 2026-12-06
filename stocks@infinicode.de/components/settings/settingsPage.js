@@ -6,20 +6,20 @@ import { SettingsHandler } from '../../helpers/settings.js'
 import { Translations } from '../../helpers/translations.js'
 
 export const SettingsPage = GObject.registerClass({
-      GTypeName: 'StockExtension-SettingsPage',
-    },
-    class StockListPreferencePage extends Adw.PreferencesPage {
-      _init (settings) {
-        super._init({
-          title: Translations.SETTINGS.TITLE_SETTINGS,
-          icon_name: 'view-list-symbolic',
-          name: 'SettingsPage'
-        })
-
-        const preferenceGroup = new GeneralPreferenceGroup(settings)
-        this.add(preferenceGroup)
-      }
+  GTypeName: 'StockExtension-SettingsPage',
+},
+class StockListPreferencePage extends Adw.PreferencesPage {
+  _init (settings) {
+    super._init({
+      title: Translations.SETTINGS.TITLE_SETTINGS,
+      icon_name: 'view-list-symbolic',
+      name: 'SettingsPage'
     })
+
+    const preferenceGroup = new GeneralPreferenceGroup(settings)
+    this.add(preferenceGroup)
+  }
+})
 
 class GeneralPreferenceGroup extends Adw.PreferencesGroup {
   static {

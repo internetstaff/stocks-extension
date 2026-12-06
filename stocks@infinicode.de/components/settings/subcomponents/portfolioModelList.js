@@ -25,17 +25,17 @@ export const PortfolioModelList = GObject.registerClass({
     this.#items = this.convert_items()
 
     this.#changedId =
-        this._settings.connect('changed', (value, key) => {
-          if (!SETTING_KEYS_TO_REFRESH.includes(key)) {
-            return
-          }
+      this._settings.connect('changed', (value, key) => {
+        if (!SETTING_KEYS_TO_REFRESH.includes(key)) {
+          return
+        }
 
-          const removed = this.#items.length
+        const removed = this.#items.length
 
-          this.#items = this.convert_items()
+        this.#items = this.convert_items()
 
-          this.items_changed(0, removed, this.#items.length)
-        })
+        this.items_changed(0, removed, this.#items.length)
+      })
   }
 
   disconnectSettings () {

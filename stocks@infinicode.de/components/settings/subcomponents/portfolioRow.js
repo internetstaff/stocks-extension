@@ -74,10 +74,10 @@ export const PortfolioRow = GObject.registerClass({
     viewRowBox.append(removeButton)
 
     this.item.bind_property_full('id',
-        removeButton, 'action-target',
-        GObject.BindingFlags.SYNC_CREATE,
-        (bind, target) => [true, new GLib.Variant('s', target)],
-        null)
+      removeButton, 'action-target',
+      GObject.BindingFlags.SYNC_CREATE,
+      (bind, target) => [true, new GLib.Variant('s', target)],
+      null)
 
     return viewRowBox
   }

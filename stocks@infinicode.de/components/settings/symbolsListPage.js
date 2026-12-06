@@ -13,25 +13,25 @@ import { SymbolModelList } from './subcomponents/symbolModelList.js'
 import { SymbolRow } from './subcomponents/symbolRow.js'
 
 export const SymbolsListPage = GObject.registerClass({
-      GTypeName: 'StockExtension-SymbolsListPage',
-    },
-    class SymbolsListPreferencePage extends Adw.PreferencesPage {
-      _init (portfolioItem, settings) {
-        super._init({
-          title: Translations.SETTINGS.TITLE_SYMBOLS,
-          icon_name: 'view-list-symbolic',
-          name: 'SymbolsListPage'
-        })
-
-        const preferenceGroup = new SymbolListPreferenceGroup(portfolioItem, settings)
-        this.add(preferenceGroup)
-        this._preferenceGroup = preferenceGroup
-      }
-
-      disconnectSettings () {
-        this._preferenceGroup.disconnectSettings()
-      }
+  GTypeName: 'StockExtension-SymbolsListPage',
+},
+class SymbolsListPreferencePage extends Adw.PreferencesPage {
+  _init (portfolioItem, settings) {
+    super._init({
+      title: Translations.SETTINGS.TITLE_SYMBOLS,
+      icon_name: 'view-list-symbolic',
+      name: 'SymbolsListPage'
     })
+
+    const preferenceGroup = new SymbolListPreferenceGroup(portfolioItem, settings)
+    this.add(preferenceGroup)
+    this._preferenceGroup = preferenceGroup
+  }
+
+  disconnectSettings () {
+    this._preferenceGroup.disconnectSettings()
+  }
+})
 
 class SymbolListPreferenceGroup extends Adw.PreferencesGroup {
   static {
@@ -47,10 +47,10 @@ class SymbolListPreferenceGroup extends Adw.PreferencesGroup {
       }
 
       confirmRemoval(
-          self,
-          Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT.format(item.name || item.symbol),
-          Translations.SETTINGS.REMOVE_SYMBOL_WARNING,
-          () => self._symbolModelList.remove(id))
+        self,
+        Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT.format(item.name || item.symbol),
+        Translations.SETTINGS.REMOVE_SYMBOL_WARNING,
+        () => self._symbolModelList.remove(id))
     })
     this.install_action('symbol.edit', '(ss)', (self, name, param) => {
       const data = param.deepUnpack()
@@ -97,8 +97,8 @@ class SymbolListPreferenceGroup extends Adw.PreferencesGroup {
 
     this._list.bind_model(listModel, item => {
       return !item.id
-          ? new NewSymbolRow()
-          : new SymbolRow(item, this._symbolModelList)
+        ? new NewSymbolRow()
+        : new SymbolRow(item, this._symbolModelList)
     })
   }
 }

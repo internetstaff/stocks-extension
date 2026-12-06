@@ -44,7 +44,7 @@ export const convertOldSettingsFormat = rawString => rawString.split('-&&-').map
 }))
 
 export const SettingsHandler = class SettingsHandler {
-  constructor(settings) {
+  constructor (settings) {
     if (!settings) {
       throw new Error('SettingsHandler requires settings parameter in constructor')
     }

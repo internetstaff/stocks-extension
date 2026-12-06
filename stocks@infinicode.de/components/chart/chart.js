@@ -267,7 +267,7 @@ export const Chart = GObject.registerClass({
   }
 
   draw_line ({ x1, x2, y1, y2, cairoContext, color, dashed, lineWidth = 0.5 }) {
-    cairoContext.setSourceRGBA(color.red, color.green, color.blue, 1);
+    cairoContext.setSourceRGBA(color.red, color.green, color.blue, 1)
     cairoContext.setLineWidth(lineWidth)
 
     if (dashed) {
@@ -397,8 +397,8 @@ export const Chart = GObject.registerClass({
     }
 
     const yValues = [...this._additionalYData, ...data.map(item => item[1])]
-        .filter(item => !isNullOrUndefined(item))
-        .map(item => item)
+      .filter(item => !isNullOrUndefined(item))
+      .map(item => item)
 
     let minValueY = Math.min(...yValues)
     let maxValueY = Math.max(...yValues)

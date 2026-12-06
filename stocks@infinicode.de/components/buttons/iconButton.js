@@ -7,9 +7,9 @@ export const IconButton = GObject.registerClass({
   GTypeName: 'StockExtension_IconButton'
 }, class IconButton extends St.Button {
   _init ({ icon_name, onClick, icon_size = 18, text, style_class, asButton, ...props }
-      = {
-    asButton: true
-  }) {
+    = {
+      asButton: true
+    }) {
     super._init({
       reactive: true,
       can_focus: true,

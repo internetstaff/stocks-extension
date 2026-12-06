@@ -8,83 +8,83 @@ import { StockTransactionsScreen } from '../screens/stockTransactionsScreen/stoc
 import { StockDetailsScreen } from '../screens/stockDetailsScreen/stockDetailsScreen.js'
 
 export const ScreenWrapper = GObject.registerClass({
-      GTypeName: 'StockExtension_ScreenWrapper'
-    },
-    class ScreenWrapper extends St.Widget {
-      _init ({ mainEventHandler, settings }) {
-        super._init({
-          style_class: 'screen-wrapper'
+  GTypeName: 'StockExtension_ScreenWrapper'
+},
+class ScreenWrapper extends St.Widget {
+  _init ({ mainEventHandler, settings }) {
+    super._init({
+      style_class: 'screen-wrapper'
+    })
+
+    this._mainEventHandler = mainEventHandler
+    this._settings = settings
+
+    this._showScreenConnectId = this._mainEventHandler.connect('show-screen', (sender, { screen, additionalData }) => this.showScreen(screen, additionalData))
+
+    this.connect('destroy', this._onDestroy.bind(this))
+
+    this.showScreen()
+  }
+
+  showScreen (screenName, additionalData) {
+    let screen
+
+    switch (screenName) {
+      case 'stock-details':
+        screen = new StockDetailsScreen({
+          portfolioId: additionalData.portfolioId,
+          quoteSummary: additionalData.item,
+          mainEventHandler: this._mainEventHandler,
+          settings: this._settings
         })
+        break
 
-        this._mainEventHandler = mainEventHandler
-        this._settings = settings
+      case 'stock-news-list':
+        screen = new StockNewsListScreen({
+          portfolioId: additionalData.portfolioId,
+          quoteSummary: additionalData.item,
+          mainEventHandler: this._mainEventHandler,
+          settings: this._settings
+        })
+        break
 
-        this._showScreenConnectId = this._mainEventHandler.connect('show-screen', (sender, { screen, additionalData }) => this.showScreen(screen, additionalData))
+      case 'stock-transactions':
+        screen = new StockTransactionsScreen({
+          portfolioId: additionalData.portfolioId,
+          quoteSummary: additionalData.item,
+          mainEventHandler: this._mainEventHandler,
+          settings: this._settings
+        })
+        break
 
-        this.connect('destroy', this._onDestroy.bind(this))
+      case 'edit-transaction':
+        screen = new EditTransactionScreen({
+          transaction: additionalData.transaction,
+          portfolioId: additionalData.portfolioId,
+          quoteSummary: additionalData.item,
+          mainEventHandler: this._mainEventHandler,
+          settings: this._settings
+        })
+        break
 
-        this.showScreen()
-      }
-
-      showScreen (screenName, additionalData) {
-        let screen
-
-        switch (screenName) {
-          case 'stock-details':
-            screen = new StockDetailsScreen({
-              portfolioId: additionalData.portfolioId,
-              quoteSummary: additionalData.item,
-              mainEventHandler: this._mainEventHandler,
-              settings: this._settings
-            })
-            break
-
-          case 'stock-news-list':
-            screen = new StockNewsListScreen({
-              portfolioId: additionalData.portfolioId,
-              quoteSummary: additionalData.item,
-              mainEventHandler: this._mainEventHandler,
-              settings: this._settings
-            })
-            break
-
-          case 'stock-transactions':
-            screen = new StockTransactionsScreen({
-              portfolioId: additionalData.portfolioId,
-              quoteSummary: additionalData.item,
-              mainEventHandler: this._mainEventHandler,
-              settings: this._settings
-            })
-            break
-
-          case 'edit-transaction':
-            screen = new EditTransactionScreen({
-              transaction: additionalData.transaction,
-              portfolioId: additionalData.portfolioId,
-              quoteSummary: additionalData.item,
-              mainEventHandler: this._mainEventHandler,
-              settings: this._settings
-            })
-            break
-
-          case 'overview':
-          default:
-            screen = new StockOverviewScreen({
-              mainEventHandler: this._mainEventHandler,
-              settings: this._settings
-            })
-            break
-        }
-
-        this.destroy_all_children()
-
-        this.add_child(screen)
-      }
-
-      _onDestroy () {
-        if (this._showScreenConnectId) {
-          this._mainEventHandler.disconnect(this._showScreenConnectId)
-        }
-      }
+      case 'overview':
+      default:
+        screen = new StockOverviewScreen({
+          mainEventHandler: this._mainEventHandler,
+          settings: this._settings
+        })
+        break
     }
+
+    this.destroy_all_children()
+
+    this.add_child(screen)
+  }
+
+  _onDestroy () {
+    if (this._showScreenConnectId) {
+      this._mainEventHandler.disconnect(this._showScreenConnectId)
+    }
+  }
+}
 )

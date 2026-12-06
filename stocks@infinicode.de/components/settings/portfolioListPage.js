@@ -15,25 +15,25 @@ import { SymbolsListPage } from './symbolsListPage.js'
 import { SubPage } from './subcomponents/subPage.js'
 
 export const PortfolioListPage = GObject.registerClass({
-      GTypeName: 'StockExtension-PortfolioListPage',
-    },
-    class PortfoliosListPreferencePage extends Adw.PreferencesPage {
-      _init (settings) {
-        super._init({
-          title: Translations.SETTINGS.TITLE_PORTFOLIOS,
-          icon_name: 'view-list-symbolic',
-          name: 'PortfolioListPage'
-        })
-
-        const preferenceGroup = new PortfolioListPreferenceGroup(settings)
-        this.add(preferenceGroup)
-        this._preferenceGroup = preferenceGroup
-      }
-
-      disconnectSettings () {
-        this._preferenceGroup.disconnectSettings()
-      }
+  GTypeName: 'StockExtension-PortfolioListPage',
+},
+class PortfoliosListPreferencePage extends Adw.PreferencesPage {
+  _init (settings) {
+    super._init({
+      title: Translations.SETTINGS.TITLE_PORTFOLIOS,
+      icon_name: 'view-list-symbolic',
+      name: 'PortfolioListPage'
     })
+
+    const preferenceGroup = new PortfolioListPreferenceGroup(settings)
+    this.add(preferenceGroup)
+    this._preferenceGroup = preferenceGroup
+  }
+
+  disconnectSettings () {
+    this._preferenceGroup.disconnectSettings()
+  }
+})
 
 class PortfolioListPreferenceGroup extends Adw.PreferencesGroup {
   static {
@@ -49,10 +49,10 @@ class PortfolioListPreferenceGroup extends Adw.PreferencesGroup {
       }
 
       confirmRemoval(
-          self,
-          Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT.format(item.name),
-          Translations.SETTINGS.REMOVE_PORTFOLIO_WARNING,
-          () => self._portfolioModelList.remove(id))
+        self,
+        Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT.format(item.name),
+        Translations.SETTINGS.REMOVE_PORTFOLIO_WARNING,
+        () => self._portfolioModelList.remove(id))
     })
     this.install_action('portfolio.edit', '(ss)', (self, name, param) => {
       const data = param.deepUnpack()
@@ -100,8 +100,8 @@ class PortfolioListPreferenceGroup extends Adw.PreferencesGroup {
 
     this._list.bind_model(listModel, item => {
       return !item.id
-          ? new NewPortfolioRow()
-          : new PortfolioRow(item, this._portfolioModelList)
+        ? new NewPortfolioRow()
+        : new PortfolioRow(item, this._portfolioModelList)
     })
   }
 }

@@ -27,7 +27,7 @@ const ensurePrerequisites = async (settings, cancellable) => {
 
   // Old code cached 429 text
   if ((expiration > Date.now())  && (!crumbStr.toLowerCase().includes('too many requests'))) {
-      return cachedMeta
+    return cachedMeta
   }
 
   const cookieResponse = await fetch({
@@ -44,7 +44,7 @@ const ensurePrerequisites = async (settings, cancellable) => {
   })
 
   const crumb = (crumbResponse?.ok && crumbResponse?.text()) ? crumbResponse?.text() : null
-  const isValid = crumb != null && cookie != null && String(crumb).trim() !== '' && String(cookie).trim() !== '';
+  const isValid = crumb != null && cookie != null && String(crumb).trim() !== '' && String(cookie).trim() !== ''
   expiration = isValid ? Date.now() + (30 * 24 * 60 * 60 * 1000) : 0
 
   const newMetaData = {
@@ -67,7 +67,7 @@ export const getQuoteList = async ({ symbolsWithFallbackName, settings, cancella
   const yahooMeta = await ensurePrerequisites(settings, cancellable)
 
   if (!yahooMeta.isValid) {
-    console.warn("[YahooService] Skipping get quote list: yahooMeta is invalid")
+    console.warn('[YahooService] Skipping get quote list: yahooMeta is invalid')
     return []
   }
 
@@ -102,7 +102,7 @@ export const getQuoteList = async ({ symbolsWithFallbackName, settings, cancella
 export const getQuoteSummary = async ({ symbol, settings, cancellable = null }) => {
   const yahooMeta = await ensurePrerequisites(settings, cancellable)
   if (!yahooMeta.isValid) {
-    console.warn("[YahooService] Skipping get quote summary: yahooMeta is invalid")
+    console.warn('[YahooService] Skipping get quote summary: yahooMeta is invalid')
     return {}
   }
 
@@ -136,7 +136,7 @@ export const getQuoteSummary = async ({ symbol, settings, cancellable = null }) 
 export const getHistoricalQuotes = async ({ symbol, range = '1mo', includeTimestamps = true, settings, cancellable = null }) => {
   const yahooMeta = await ensurePrerequisites(settings, cancellable)
   if (!yahooMeta.isValid) {
-    console.warn("[YahooService] Skipping get historical quotes: yahooMeta is invalid")
+    console.warn('[YahooService] Skipping get historical quotes: yahooMeta is invalid')
     return {}
   }
 
@@ -167,7 +167,7 @@ export const getHistoricalQuotes = async ({ symbol, range = '1mo', includeTimest
 export const getNewsList = async ({ symbol, settings, cancellable = null }) => {
   const yahooMeta = await ensurePrerequisites(settings, cancellable)
   if (!yahooMeta.isValid) {
-    console.warn("[YahooService] Skipping get news list: yahooMeta is invalid")
+    console.warn('[YahooService] Skipping get news list: yahooMeta is invalid')
     return {}
   }
 
