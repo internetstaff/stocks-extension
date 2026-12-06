@@ -177,6 +177,22 @@ test('historical error response gives empty data', () => {
   equal(history.Error, 'Not Found - x')
 })
 
+test('historical without quote data gives empty data instead of throwing', () => {
+  const emptyResults = [
+    { indicators: { quote: [] }, timestamp: [1000, 2000] },
+    { indicators: {}, timestamp: [1000, 2000] },
+    { timestamp: [1000, 2000] },
+    { indicators: { quote: [{ close: [1, 2], volume: [3, 4] }] } },
+    { indicators: { quote: [] }, meta: { tradingPeriods: [] } }
+  ]
+  for (const result of emptyResults) {
+    const history = createQuoteHistoricalFromYahooData({ chart: { result: [result] } })
+    deepEqual(history.Data, [], JSON.stringify(result))
+    deepEqual(history.VolumeData, [], JSON.stringify(result))
+  }
+  deepEqual(createQuoteHistoricalFromYahooData({ chart: { result: [] } }).Data, [])
+})
+
 test('historical with null response keeps the error', () => {
   equal(createQuoteHistoricalFromYahooData(null, 'boom').Error, 'boom')
 })

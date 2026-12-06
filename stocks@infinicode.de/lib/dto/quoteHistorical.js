@@ -14,10 +14,12 @@ export const createQuoteHistoricalFromYahooData = (responseData, error) => {
   newObject.Error = error
 
   if (responseData && responseData.chart && responseData.chart.result) {
-    const result = responseData.chart.result[0]
-    const timestamps = result.timestamp || []
-    const quotes = (result.indicators.quote || [])[0].close || []
-    const volumes = (result.indicators.quote || [])[0].volume || []
+    const result = responseData.chart.result[0] || {}
+    const quote = result.indicators?.quote?.[0]
+    // without timestamps or a quote series (e.g. no trading data for the range) the chart gets an empty series
+    const timestamps = quote ? result.timestamp || [] : []
+    const quotes = quote?.close || []
+    const volumes = quote?.volume || []
 
     newObject.Data = []
     newObject.VolumeData = []
@@ -27,7 +29,7 @@ export const createQuoteHistoricalFromYahooData = (responseData, error) => {
       newObject.VolumeData.push([timestamp * 1000, volumes[index]])
     })
 
-    if (result.meta && result.meta.tradingPeriods) {
+    if (result.meta?.tradingPeriods?.length && result.meta.tradingPeriods[0]?.length) {
       // there can be multiple tradingPeriods and multiple entries inside a tradingPeriod for each time series entry
       // afaik japan have a break, maybe they have two periods then
 
