@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: fh@infinicode.de\n"
-"POT-Creation-Date: 2026-12-06 06:27-0800\n"
+"POT-Creation-Date: 2026-12-06 07:25-0800\n"
 "PO-Revision-Date: 2020-11-30 14:42+0100\n"
 "Last-Translator: fh@infinicode.de\n"
 "Language-Team: German\n"
@@ -21,15 +21,15 @@ msgstr ""
 
 #: stocks@infinicode.de/extension.js:63
 msgid "Stocks"
-msgstr ""
+msgstr "Aktien"
 
 #: stocks@infinicode.de/helpers/translations.js:6
 msgid "Stocks Extension"
-msgstr ""
+msgstr "Aktien-Erweiterung"
 
 #: stocks@infinicode.de/helpers/translations.js:7
 msgid "A extension to display stock quotes in GNOME Shell Panel"
-msgstr ""
+msgstr "Eine Erweiterung zur Anzeige von Aktienkursen im GNOME-Shell-Panel"
 
 #: stocks@infinicode.de/helpers/translations.js:9
 msgid "back"
@@ -49,7 +49,7 @@ msgstr "Keine Aktien konfiguriert"
 
 #: stocks@infinicode.de/helpers/translations.js:13
 msgid "stocks"
-msgstr ""
+msgstr "Aktien"
 
 #: stocks@infinicode.de/helpers/translations.js:14
 msgid "UNKNOWN"
@@ -57,104 +57,101 @@ msgstr "UNBEKANNT"
 
 #: stocks@infinicode.de/helpers/translations.js:15
 msgid "Invalid Provider"
-msgstr ""
+msgstr "Ungültiger Anbieter"
 
 #: stocks@infinicode.de/helpers/translations.js:17
 msgid "Yahoo"
-msgstr ""
+msgstr "Yahoo"
 
 #: stocks@infinicode.de/helpers/translations.js:20
 msgid "Price could not be parsed"
-msgstr ""
+msgstr "Preis konnte nicht erkannt werden"
 
 #: stocks@infinicode.de/helpers/translations.js:21
 msgid "Amount must be a whole number"
-msgstr ""
+msgstr "Die Anzahl muss eine ganze Zahl sein"
 
 #: stocks@infinicode.de/helpers/translations.js:22
 msgid "Date could not be parsed"
-msgstr ""
+msgstr "Datum konnte nicht erkannt werden"
 
 #: stocks@infinicode.de/helpers/translations.js:23
 msgid "Transaction Type"
-msgstr ""
+msgstr "Transaktionstyp"
 
 #: stocks@infinicode.de/helpers/translations.js:24
 msgid "No transactions, use the + Icon in the Search Bar to add transactions."
-msgstr ""
+msgstr "Keine Transaktionen. Verwende das +-Icon in der Suchleiste, um Transaktionen hinzuzufügen."
 
 #: stocks@infinicode.de/helpers/translations.js:25
 #, javascript-format
 msgid ""
 "%d of this transactions could not be assigned, check if your transactions "
 "are correct"
-msgstr ""
+msgstr "%d dieser Transaktionen konnten nicht zugeordnet werden. Bitte prüfe, ob die Transaktionen korrekt sind"
 
 #: stocks@infinicode.de/helpers/translations.js:26
 #, javascript-format
 msgid "held %s"
-msgstr ""
+msgstr "Haltedauer %s"
 
 #: stocks@infinicode.de/helpers/translations.js:27
 #, javascript-format
 msgid "%s/yr"
-msgstr ""
+msgstr "%s/Jahr"
 
 #: stocks@infinicode.de/helpers/translations.js:28
 #, javascript-format
 msgid "%dy"
-msgstr ""
+msgstr "%dJ"
 
 #: stocks@infinicode.de/helpers/translations.js:29
 #, javascript-format
 msgid "%dmo"
-msgstr ""
+msgstr "%dM"
 
 #: stocks@infinicode.de/helpers/translations.js:30
 #, javascript-format
 msgid "%dd"
-msgstr ""
+msgstr "%dT"
 
 #: stocks@infinicode.de/helpers/translations.js:33
-#, fuzzy
 msgid "Add Symbol"
-msgstr "Symbol editieren"
+msgstr "Symbol hinzufügen"
 
 #: stocks@infinicode.de/helpers/translations.js:34
 msgid "Add Portfolio"
-msgstr ""
+msgstr "Portfolio hinzufügen"
 
 #: stocks@infinicode.de/helpers/translations.js:35
 msgid "Portfolio Name"
-msgstr ""
+msgstr "Portfolioname"
 
 #: stocks@infinicode.de/helpers/translations.js:36
 #, javascript-format
 msgid "List %d"
-msgstr ""
+msgstr "Liste %d"
 
 #: stocks@infinicode.de/helpers/translations.js:37
 msgid "Name"
-msgstr ""
+msgstr "Name"
 
 #: stocks@infinicode.de/helpers/translations.js:38
-#: stocks@infinicode.de/helpers/translations.js:70
+#: stocks@infinicode.de/helpers/translations.js:71
 msgid "Symbol"
-msgstr ""
+msgstr "Symbol"
 
 #: stocks@infinicode.de/helpers/translations.js:39
-#, fuzzy
 msgid "In Ticker?"
-msgstr "Im Ticker anzeigen?"
+msgstr "Im Ticker?"
 
 #: stocks@infinicode.de/helpers/translations.js:40
-#, fuzzy
 msgid " - in Ticker"
-msgstr "Im Ticker anzeigen?"
+msgstr " - im Ticker"
 
 #: stocks@infinicode.de/helpers/translations.js:41
 msgid "Provider"
-msgstr ""
+msgstr "Anbieter"
 
 #: stocks@infinicode.de/helpers/translations.js:42
 #, javascript-format
@@ -163,11 +160,11 @@ msgstr "%s entfernen?"
 
 #: stocks@infinicode.de/helpers/translations.js:43
 msgid "All transactions of this symbol will be deleted as well."
-msgstr ""
+msgstr "Alle Transaktionen dieses Symbols werden ebenfalls gelöscht."
 
 #: stocks@infinicode.de/helpers/translations.js:44
 msgid "All symbols and transactions of this portfolio will be deleted as well."
-msgstr ""
+msgstr "Alle Symbole und Transaktionen dieses Portfolios werden ebenfalls gelöscht."
 
 #: stocks@infinicode.de/helpers/translations.js:45
 msgid "General"
@@ -175,276 +172,294 @@ msgstr "Allgemein"
 
 #: stocks@infinicode.de/helpers/translations.js:46
 msgid "Settings"
-msgstr ""
+msgstr "Einstellungen"
 
 #: stocks@infinicode.de/helpers/translations.js:47
 msgid "About"
-msgstr ""
+msgstr "Über"
 
 #: stocks@infinicode.de/helpers/translations.js:48
 msgid "Symbols"
 msgstr "Symbole"
 
 #: stocks@infinicode.de/helpers/translations.js:49
-#, fuzzy
 msgid "Symbol List"
-msgstr "Symbole"
+msgstr "Symbolliste"
 
 #: stocks@infinicode.de/helpers/translations.js:50
 msgid "Portfolios"
-msgstr ""
+msgstr "Portfolios"
 
 #: stocks@infinicode.de/helpers/translations.js:51
 msgid "Portfolio List"
-msgstr ""
+msgstr "Portfolio-Liste"
 
 #: stocks@infinicode.de/helpers/translations.js:52
+#, javascript-format
+msgid "%s Symbols"
+msgstr "%s Symbole"
+
+#: stocks@infinicode.de/helpers/translations.js:53
 msgid "Position in Panel"
 msgstr "Position im Panel"
 
-#: stocks@infinicode.de/helpers/translations.js:53
+#: stocks@infinicode.de/helpers/translations.js:54
 msgid "Left"
 msgstr "Links"
 
-#: stocks@infinicode.de/helpers/translations.js:54
+#: stocks@infinicode.de/helpers/translations.js:55
 msgid "Center"
 msgstr "Zentriert"
 
-#: stocks@infinicode.de/helpers/translations.js:55
+#: stocks@infinicode.de/helpers/translations.js:56
 msgid "Right"
 msgstr "Rechts"
 
-#: stocks@infinicode.de/helpers/translations.js:57
-msgid "Ticker Display Variation"
-msgstr ""
-
 #: stocks@infinicode.de/helpers/translations.js:58
-msgid "Compact"
-msgstr ""
+msgid "Ticker Display Variation"
+msgstr "Darstellung des Tickers"
 
 #: stocks@infinicode.de/helpers/translations.js:59
-msgid "Regular"
-msgstr ""
+msgid "Compact"
+msgstr "Kompakt"
 
 #: stocks@infinicode.de/helpers/translations.js:60
-msgid "Tremendous"
-msgstr ""
+msgid "Regular"
+msgstr "Normal"
 
 #: stocks@infinicode.de/helpers/translations.js:61
-msgid "Minimal"
-msgstr ""
+msgid "Tremendous"
+msgstr "Riesig"
 
-#: stocks@infinicode.de/helpers/translations.js:63
-#, fuzzy
-msgid "Items to show in ticker"
-msgstr "Im Ticker anzeigen?"
+#: stocks@infinicode.de/helpers/translations.js:62
+msgid "Minimal"
+msgstr "Minimal"
 
 #: stocks@infinicode.de/helpers/translations.js:64
+msgid "Items to show in ticker"
+msgstr "Im Ticker angezeigte Einträge"
+
+#: stocks@infinicode.de/helpers/translations.js:65
 msgid "Stock Panel Ticker Interval in Seconds"
 msgstr "Wechseninterval des Tickers in Sekunden"
 
-#: stocks@infinicode.de/helpers/translations.js:65
-msgid "Data Refresh Interval in Minutes"
-msgstr ""
-
 #: stocks@infinicode.de/helpers/translations.js:66
-#, fuzzy
-msgid "Show pre/post-market prices"
-msgstr "Im Ticker anzeigen?"
+msgid "Data Refresh Interval in Minutes"
+msgstr "Aktualisierungsintervall der Daten in Minuten"
 
 #: stocks@infinicode.de/helpers/translations.js:67
-msgid "Use instrument names from provider"
-msgstr ""
+msgid "Show pre/post-market prices"
+msgstr "Vor-/nachbörsliche Kurse anzeigen"
 
-#: stocks@infinicode.de/helpers/translations.js:71
+#: stocks@infinicode.de/helpers/translations.js:68
+msgid "Use instrument names from provider"
+msgstr "Instrumentnamen vom Anbieter verwenden"
+
+#: stocks@infinicode.de/helpers/translations.js:72
 msgid "Change"
 msgstr "Veränderung"
 
-#: stocks@infinicode.de/helpers/translations.js:72
-#: stocks@infinicode.de/helpers/translations.js:84
-msgid "Pre Market*"
-msgstr ""
-
 #: stocks@infinicode.de/helpers/translations.js:73
 #: stocks@infinicode.de/helpers/translations.js:85
-msgid "Post Market*"
-msgstr ""
+msgid "Pre Market*"
+msgstr "Vorbörslich*"
 
 #: stocks@infinicode.de/helpers/translations.js:74
+#: stocks@infinicode.de/helpers/translations.js:86
+msgid "Post Market*"
+msgstr "Nachbörslich*"
+
+#: stocks@infinicode.de/helpers/translations.js:75
 msgid "Volume"
 msgstr "Volumen"
 
-#: stocks@infinicode.de/helpers/translations.js:75
+#: stocks@infinicode.de/helpers/translations.js:76
 msgid "Exchange"
 msgstr "Veränderung"
 
-#: stocks@infinicode.de/helpers/translations.js:76
+#: stocks@infinicode.de/helpers/translations.js:77
 msgid "Prev. Close"
 msgstr "Vortageskurs"
 
-#: stocks@infinicode.de/helpers/translations.js:77
+#: stocks@infinicode.de/helpers/translations.js:78
 msgid "Open"
 msgstr "Eröffnung"
 
-#: stocks@infinicode.de/helpers/translations.js:78
+#: stocks@infinicode.de/helpers/translations.js:79
 msgid "Close"
 msgstr "Kurs"
 
-#: stocks@infinicode.de/helpers/translations.js:79
+#: stocks@infinicode.de/helpers/translations.js:80
 msgid "High"
 msgstr "Hoch"
 
-#: stocks@infinicode.de/helpers/translations.js:80
+#: stocks@infinicode.de/helpers/translations.js:81
 msgid "Low"
 msgstr "Tief"
 
-#: stocks@infinicode.de/helpers/translations.js:81
-msgid "Time"
-msgstr ""
-
 #: stocks@infinicode.de/helpers/translations.js:82
-msgid "Before Hours*"
-msgstr ""
+msgid "Time"
+msgstr "Zeit"
 
 #: stocks@infinicode.de/helpers/translations.js:83
-msgid "After Hours*"
-msgstr ""
+msgid "Before Hours*"
+msgstr "Vorbörslich*"
 
-#: stocks@infinicode.de/helpers/translations.js:86
-msgid "Realized"
-msgstr ""
+#: stocks@infinicode.de/helpers/translations.js:84
+msgid "After Hours*"
+msgstr "Nachbörslich*"
 
 #: stocks@infinicode.de/helpers/translations.js:87
-msgid "Gain"
-msgstr ""
+msgid "Realized"
+msgstr "Realisiert"
 
 #: stocks@infinicode.de/helpers/translations.js:88
-msgid "Value"
-msgstr ""
+msgid "Gain"
+msgstr "Gewinn"
 
 #: stocks@infinicode.de/helpers/translations.js:89
-msgid "Cost"
-msgstr ""
+msgid "Value"
+msgstr "Wert"
 
 #: stocks@infinicode.de/helpers/translations.js:90
-msgid "Price"
-msgstr ""
+msgid "Cost"
+msgstr "Einstandswert"
 
-#: stocks@infinicode.de/helpers/translations.js:92
-msgid "Buy"
-msgstr ""
+#: stocks@infinicode.de/helpers/translations.js:91
+msgid "Price"
+msgstr "Preis"
 
 #: stocks@infinicode.de/helpers/translations.js:93
-msgid "Sell"
-msgstr ""
+msgid "Buy"
+msgstr "Kauf"
 
-#: stocks@infinicode.de/helpers/translations.js:97
+#: stocks@infinicode.de/helpers/translations.js:94
+msgid "Sell"
+msgstr "Verkauf"
+
+#: stocks@infinicode.de/helpers/translations.js:98
+msgid "Key Data"
+msgstr "Kennzahlen"
+
+#: stocks@infinicode.de/helpers/translations.js:99
+msgid "Transactions"
+msgstr "Transaktionen"
+
+#: stocks@infinicode.de/helpers/translations.js:100
+msgid "News"
+msgstr "Nachrichten"
+
+#: stocks@infinicode.de/helpers/translations.js:103
 msgid "No chart data available"
 msgstr "Keine Diagrammdaten verfügbar"
 
-#: stocks@infinicode.de/helpers/translations.js:99
-msgid "1D"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:100
-msgid "5D"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:101
-msgid "1M"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:102
-msgid "6M"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:103
-msgid "YTD"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:104
-msgid "1Y"
-msgstr ""
-
 #: stocks@infinicode.de/helpers/translations.js:105
-msgid "5Y"
-msgstr ""
+msgid "1D"
+msgstr "1T"
 
 #: stocks@infinicode.de/helpers/translations.js:106
-msgid "Max"
-msgstr ""
+msgid "5D"
+msgstr "5T"
+
+#: stocks@infinicode.de/helpers/translations.js:107
+msgid "1M"
+msgstr "1M"
+
+#: stocks@infinicode.de/helpers/translations.js:108
+msgid "6M"
+msgstr "6M"
+
+#: stocks@infinicode.de/helpers/translations.js:109
+msgid "YTD"
+msgstr "YTD"
 
 #: stocks@infinicode.de/helpers/translations.js:110
-msgid "Previous year"
-msgstr ""
+msgid "1Y"
+msgstr "1J"
 
 #: stocks@infinicode.de/helpers/translations.js:111
-msgid "Next year"
-msgstr ""
+msgid "5Y"
+msgstr "5J"
 
 #: stocks@infinicode.de/helpers/translations.js:112
-msgid "Previous month"
-msgstr ""
+msgid "Max"
+msgstr "Max"
 
-#: stocks@infinicode.de/helpers/translations.js:113
-msgid "Next month"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:114
-msgid "Open calendar"
-msgstr ""
+#: stocks@infinicode.de/helpers/translations.js:116
+msgid "Previous year"
+msgstr "Vorheriges Jahr"
 
 #: stocks@infinicode.de/helpers/translations.js:117
+msgid "Next year"
+msgstr "Nächstes Jahr"
+
+#: stocks@infinicode.de/helpers/translations.js:118
+msgid "Previous month"
+msgstr "Vorheriger Monat"
+
+#: stocks@infinicode.de/helpers/translations.js:119
+msgid "Next month"
+msgstr "Nächster Monat"
+
+#: stocks@infinicode.de/helpers/translations.js:120
+msgid "Open calendar"
+msgstr "Kalender öffnen"
+
+#: stocks@infinicode.de/helpers/translations.js:123
 msgid "Save"
 msgstr "Speichern"
 
-#: stocks@infinicode.de/helpers/translations.js:118
+#: stocks@infinicode.de/helpers/translations.js:124
 msgid "Delete"
-msgstr ""
+msgstr "Löschen"
 
-#: stocks@infinicode.de/helpers/translations.js:119
+#: stocks@infinicode.de/helpers/translations.js:125
+msgid "Move to portfolio…"
+msgstr "In Portfolio verschieben…"
+
+#: stocks@infinicode.de/helpers/translations.js:126
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: stocks@infinicode.de/helpers/translations.js:120
-msgid "Date"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:121
-msgid "Alltime"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:122
-msgid "Total"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:123
-msgid "Today"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:124
-msgid "Amount"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:125
-msgid "OS"
-msgstr ""
-
-#: stocks@infinicode.de/helpers/translations.js:126
-msgid "Extension Version"
-msgstr ""
-
 #: stocks@infinicode.de/helpers/translations.js:127
-msgid "Git Commit"
-msgstr ""
+msgid "Date"
+msgstr "Datum"
 
 #: stocks@infinicode.de/helpers/translations.js:128
-msgid "GNOME Version"
-msgstr ""
+msgid "Alltime"
+msgstr "Seit Beginn"
 
 #: stocks@infinicode.de/helpers/translations.js:129
+msgid "Total"
+msgstr "Gesamt"
+
+#: stocks@infinicode.de/helpers/translations.js:130
+msgid "Today"
+msgstr "Heute"
+
+#: stocks@infinicode.de/helpers/translations.js:131
+msgid "Amount"
+msgstr "Anzahl"
+
+#: stocks@infinicode.de/helpers/translations.js:132
+msgid "OS"
+msgstr "Betriebssystem"
+
+#: stocks@infinicode.de/helpers/translations.js:133
+msgid "Extension Version"
+msgstr "Erweiterungsversion"
+
+#: stocks@infinicode.de/helpers/translations.js:134
+msgid "Git Commit"
+msgstr "Git-Commit"
+
+#: stocks@infinicode.de/helpers/translations.js:135
+msgid "GNOME Version"
+msgstr "GNOME-Version"
+
+#: stocks@infinicode.de/helpers/translations.js:136
 msgid "Session Type"
-msgstr ""
+msgstr "Sitzungstyp"
 
 #, fuzzy, javascript-format
 #~ msgid "Changeme %d"

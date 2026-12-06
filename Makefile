@@ -7,7 +7,7 @@
 
 EXTENSION_NAME := stocks
 UUID := $(EXTENSION_NAME)@infinicode.de
-AUTHOR_MAIL := fh@infinicode.de
+BUGS_URL := https://github.com/internetstaff/stocks-extension/issues
 
 BUILD_DIR := _build
 
@@ -56,7 +56,7 @@ $(PO_DIR):
 	mkdir -p $@
 
 $(POT_FILE): $(TOLOCALIZE) | $(PO_DIR)
-	xgettext --from-code=UTF-8 --package-name "gnome-shell-extension-$(EXTENSION_NAME)" --msgid-bugs-address=$(AUTHOR_MAIL) -k_ -kN_ -o $@.tmp $(TOLOCALIZE)
+	xgettext --from-code=UTF-8 --package-name "gnome-shell-extension-$(EXTENSION_NAME)" --msgid-bugs-address=$(BUGS_URL) -k_ -kN_ -o $@.tmp $(TOLOCALIZE)
 	@# Keep the tracked .pot unless something other than its creation date changed
 	@if [ -f $@ ] && diff -q -I '^"POT-Creation-Date:' $@ $@.tmp >/dev/null; then \
 		rm -f $@.tmp; touch $@; \

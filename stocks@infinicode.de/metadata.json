@@ -1,5 +1,5 @@
 {
-  "description": "Stocks Extension brings stock quotes to your GNOME Shell Panel",
+  "description": "Track stock quotes in your GNOME Shell panel, with portfolios, price charts, news and transaction tracking.",
   "name": "Stocks Extension",
   "settings-schema": "org.gnome.shell.extensions.stocks",
   "gettext-domain": "stocks@infinicode.de",
