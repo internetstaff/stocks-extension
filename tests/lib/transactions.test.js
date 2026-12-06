@@ -196,6 +196,22 @@ test('sell larger than holdings only sells what is available', () => {
   equal(result.total, null)
 })
 
+test('an oversell followed by a later buy does not touch the later buy', () => {
+  const result = calculateTransactions([
+    buy('b1', '2024-01-10', 4, 100),
+    sell('s1', '2024-03-01', 10, 130),
+    buy('b2', '2024-04-01', 5, 110)
+  ], quote())
+  const { realized, total, cost, value, unrealizedCost, alltime } = result
+  deepEqual({ realized, total, cost, value, unrealizedCost, alltime }, {
+    realized: 120, total: 50, cost: 950, value: 600, unrealizedCost: 550, alltime: 170
+  })
+  equal(byId(result, 's1').sold, 4)
+  equal(byId(result, 'b1').soldAmount, 4)
+  equal(byId(result, 'b2').soldAmount, undefined)
+  equal(byId(result, 'b2').total, 50)
+})
+
 test('realized loss is negative', () => {
   const result = calculateTransactions([buy('b1', '2024-01-10', 10, 100), sell('s1', '2024-03-01', 10, 80)], quote())
   equal(result.realized, -200)

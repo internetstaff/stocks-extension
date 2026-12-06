@@ -241,7 +241,7 @@ export const SettingsHandler = class SettingsHandler {
       try {
         let newData = convertOldSettingsFormat(rawString)
 
-        if (!newData) {
+        if (!newData || !newData.length) {
           newData = createDefaultSymbolData()
         }
 

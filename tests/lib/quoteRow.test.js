@@ -128,3 +128,19 @@ test('displayQuote after-hours without a post price uses the regular session', (
 test('displayQuote does not use off market data for the state without data', () => {
   equal(displayQuote({ ...offMarket, MarketState: 'PRE_WITHOUT_DATA' }, true).price, 100)
 })
+
+test('off market display with a post price but no previous close or change shows no NaN', () => {
+  const sparse = { Symbol: 'ABC', CurrencySymbol: '$', Close: 100, PostMarketPrice: 102 }
+
+  for (const MarketState of ['CLOSED', 'POSTPOST', 'POST']) {
+    const model = buildRowModel({ ...sparse, MarketState }, true)
+    // none of these can be re-based on a previous close, so the regular session is shown
+    equal(model.price, '$100.00', MarketState)
+    equal(model.change, '--', MarketState)
+    equal(model.percent, '--', MarketState)
+    equal(model.marketTag, null, MarketState)
+    for (const text of [model.price, model.change, model.percent]) {
+      ok(!/NaN|undefined|Infinity/.test(text), `${MarketState}: ${text}`)
+    }
+  }
+})

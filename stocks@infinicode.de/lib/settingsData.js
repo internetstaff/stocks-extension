@@ -34,12 +34,13 @@ export const createDefaultPortfolioData = () => [
 
 export const isOldSettingsFormat = rawString => rawString.includes('-&&-') && rawString.includes('-§§-')
 
+// Entries without a symbol (e.g. from a trailing separator) are dropped, they would only produce requests for an empty symbol
 export const convertOldSettingsFormat = rawString => rawString.split('-&&-').map(symbolPairString => ({
   name: symbolPairString.split('-§§-')[0],
   symbol: symbolPairString.split('-§§-')[1],
   showInTicker: true,
   provider: FINANCE_PROVIDER.YAHOO
-}))
+})).filter(item => item.symbol)
 
 export const migratePortfolios = symbols => [
   {

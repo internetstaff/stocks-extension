@@ -78,3 +78,22 @@ test('normalizePortfolios tolerates non list input and missing symbols', () => {
   deepEqual(normalizePortfolios({}), {})
   deepEqual(normalizePortfolios([{ id: 'x' }]), [{ id: 'x' }])
 })
+
+test('old format settings migrate end to end into a portfolio', () => {
+  const raw = 'Apple-§§-AAPL-&&-Microsoft-§§-MSFT'
+  ok(isOldSettingsFormat(raw))
+  const [portfolio] = migratePortfolios(ensureHealthyStockItemStructure(convertOldSettingsFormat(raw)))
+  equal(portfolio.id, createDefaultPortfolioData()[0].id)
+  deepEqual(portfolio.symbols, [
+    { name: 'Apple', symbol: 'AAPL', showInTicker: true, provider: 'yahoo' },
+    { name: 'Microsoft', symbol: 'MSFT', showInTicker: true, provider: 'yahoo' }
+  ])
+})
+
+test('old format settings with a trailing or empty entry do not create symbols without a symbol', () => {
+  for (const raw of ['Apple-§§-AAPL-&&-', 'Apple-§§-AAPL-&&-Broken-&&-Microsoft-§§-MSFT']) {
+    const symbols = ensureHealthyStockItemStructure(convertOldSettingsFormat(raw))
+    ok(symbols.length > 0 && symbols.every(item => item.symbol), raw)
+  }
+  deepEqual(convertOldSettingsFormat('Apple-§§-AAPL-&&-').map(item => item.symbol), ['AAPL'])
+})
