@@ -450,10 +450,6 @@ msgstr "Version: "
 msgid "Session Type"
 msgstr ""
 
-#: stocks@infinicode.de/helpers/translations.js:132
-msgid "%H:%M:%S %d.%m.%Y"
-msgstr "%Y-%m-%d %H:%M:%S"
-
 #, fuzzy, javascript-format
 #~ msgid "Changeme %d"
 #~ msgstr "Förändring"

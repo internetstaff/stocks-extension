@@ -4,8 +4,7 @@ import St from 'gi://St'
 import { boxOrientation } from '../../helpers/compat.js'
 import Pango from 'gi://Pango'
 
-import { toLocalDateFormat } from '../../helpers/data.js'
-import { Translations } from '../../helpers/translations.js'
+import { formatDateTime } from '../../helpers/data.js'
 
 export const NewsCard = GObject.registerClass({
   GTypeName: 'StockExtension_NewsCard'
@@ -59,7 +58,7 @@ export const NewsCard = GObject.registerClass({
     const newsDetailsLabel = new St.Label({
       style_class: 'news-details small-text fwb',
       x_expand: true,
-      text: toLocalDateFormat(this.cardItem.Date, Translations.FORMATS.DEFAULT_DATE_TIME)
+      text: formatDateTime(this.cardItem.Date)
     })
 
     newsDetailsLabel.set_style(`border-color: ${this._fgColor};`)

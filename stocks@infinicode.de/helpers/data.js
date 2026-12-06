@@ -5,12 +5,6 @@ import { Translations } from './translations.js'
 let CACHE = {}
 const CACHE_TIME = 10 * 1000
 
-export const toLocalDateFormat = (date, format) => {
-  const parsedDate = new Date(date)
-  const glibDateTime = GLib.DateTime.new_from_iso8601(parsedDate.toISOString(), GLib.TimeZone.new_local()).to_local()
-  return glibDateTime ? glibDateTime.format(format) : date.toISOString()
-}
-
 export const isNullOrUndefined = value => typeof value === 'undefined' || value === null
 export const isNullOrEmpty = value => isNullOrUndefined(value) || value.length === 0
 export const fallbackIfNaN = (value, fallback = '--') => typeof value === 'undefined' || value === null || isNaN(value) ? fallback : value
@@ -200,6 +194,13 @@ export const formatDate = (date, defaultValue = '--') => {
   const parsed = new Date(date)
 
   return isNaN(parsed.getTime()) ? defaultValue : parsed.toLocaleDateString(undefined, { dateStyle: 'medium' })
+}
+
+// Display-only: locale date and time, e.g. "Dec 4, 2026, 1:59 PM"
+export const formatDateTime = (date, defaultValue = '--') => {
+  const parsed = new Date(date)
+
+  return isNullOrUndefined(date) || isNaN(parsed.getTime()) ? defaultValue : parsed.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
 // Display-only: rounds to 2 decimals and adds locale thousands separators, so never parse the result back into a number

@@ -12,9 +12,11 @@ export const Chart = GObject.registerClass({
     }
   }
 }, class Chart extends St.DrawingArea {
-  _init ({ data, x1, x2, barData, onDraw, additionalYData, maxGapSize, emptyText }) {
+  _init ({ data, x1, x2, barData, onDraw, additionalYData, maxGapSize, emptyText, referenceValue }) {
     super._init({
       style_class: 'chart',
+      x_expand: true,
+      y_expand: true,
       reactive: true
     })
 
@@ -33,6 +35,8 @@ export const Chart = GObject.registerClass({
     this._selectedY = null
     this._onDraw = onDraw
     this._emptyText = emptyText || ''
+    // value the trend color is judged against (e.g. previous close on intraday), defaults to the first value
+    this._referenceValue = referenceValue
     this._additionalYData = additionalYData || []
     this._userLines = []
 
@@ -120,40 +124,68 @@ export const Chart = GObject.registerClass({
     cairoContext.$dispose()
   }
 
-  _draw_line_chart ({ width, height, cairoContext, primaryColor }) {
-    // scale data to width / height of our cairo canvas
-    const seriesData = this._transformSeriesData(this.data, width, height)
+  // The value green / red is judged against: previous close on intraday, otherwise the first value
+  _getReferenceValue () {
+    if (Number.isFinite(this._referenceValue)) {
+      return this._referenceValue
+    }
 
-    cairoContext.setSourceRGBA(primaryColor.red, primaryColor.green, primaryColor.blue, 0.4);
+    const first = this.data.find(item => !isNullOrUndefined(item[1]))
 
-    // get first data
-    const [firstValueX, firstValueY] = [0, 0]
-
-    // tell cairo where to start drawing
-    cairoContext.moveTo(firstValueX, height - firstValueY)
-
-    let lastValueX = firstValueX
-
-    seriesData.forEach(([valueX, valueY]) => {
-      if (isNullOrUndefined(valueX) || isNullOrUndefined(fallbackIfNaN(valueY, null))) {
-        return
-      }
-
-      // draw next line
-      cairoContext.lineTo(valueX, height - valueY)
-
-      lastValueX = valueX
-    })
-
-    // draw line from last point to bottom
-    cairoContext.lineTo(lastValueX, height)
-    cairoContext.lineTo(firstValueX, height)
-
-    // render
-    cairoContext.fill()
+    return first ? first[1] : null
   }
 
-  _draw_volume_bars ({ width, height, cairoContext, secondaryColor }) {
+  // Parts of the line above the reference are green, parts below are red; the area in between is tinted lightly
+  _draw_line_chart ({ width, height, cairoContext }) {
+    const seriesData = this._transformSeriesData(this.data, width, height)
+      .filter(([valueX, valueY]) => Number.isFinite(valueX) && !isNullOrUndefined(fallbackIfNaN(valueY, null)))
+
+    if (!seriesData.length) {
+      return
+    }
+
+    const [minValueY, maxValueY] = this.getYRange()
+    const referenceValue = this._getReferenceValue()
+    const referenceY = Math.min(height, Math.max(0, height - this.encodeValue(referenceValue, minValueY, maxValueY, 0, height)))
+
+    const lastX = seriesData[seriesData.length - 1][0]
+    const firstX = seriesData[0][0]
+
+    const drawPath = () => {
+      seriesData.forEach(([valueX, valueY], index) => {
+        if (index === 0) {
+          cairoContext.moveTo(valueX, height - valueY)
+        } else {
+          cairoContext.lineTo(valueX, height - valueY)
+        }
+      })
+    }
+
+    const drawPart = ({ top, bottom, color: [red, green, blue] }) => {
+      cairoContext.save()
+      cairoContext.rectangle(0, top, width, bottom - top)
+      cairoContext.clip()
+
+      drawPath()
+      cairoContext.setLineWidth(1.5)
+      cairoContext.setLineJoin(1)
+      cairoContext.setSourceRGBA(red, green, blue, 1)
+      cairoContext.strokePreserve()
+
+      cairoContext.lineTo(lastX, referenceY)
+      cairoContext.lineTo(firstX, referenceY)
+      cairoContext.closePath()
+      cairoContext.setSourceRGBA(red, green, blue, 0.16)
+      cairoContext.fill()
+
+      cairoContext.restore()
+    }
+
+    drawPart({ top: 0, bottom: referenceY, color: [0.094, 0.627, 0.278] })
+    drawPart({ top: referenceY, bottom: height, color: [0.957, 0.306, 0.247] })
+  }
+
+  _draw_volume_bars ({ width, height, cairoContext, primaryColor }) {
     if (isNullOrEmpty(this.barData)) {
       return
     }
@@ -164,7 +196,7 @@ export const Chart = GObject.registerClass({
     const barWidth = 3
     const barWidthPerSide = barWidth / 3 // left, middle, right
 
-    cairoContext.setSourceRGBA(secondaryColor.red, secondaryColor.green, secondaryColor.blue, 0.5);
+    cairoContext.setSourceRGBA(primaryColor.red, primaryColor.green, primaryColor.blue, 0.22)
 
     cairoContext.moveTo(0, height)
 

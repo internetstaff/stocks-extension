@@ -8,7 +8,7 @@ import { Chart } from '../../chart/chart.js'
 import { StockDetails } from '../../stocks/stockDetails.js'
 import { SearchBar } from '../../searchBar/searchBar.js'
 
-import { clearCache, roundOrDefault, getStockColorStyleClass, toLocalDateFormat } from '../../../helpers/data.js'
+import { clearCache, formatChange, formatDateTime, formatMoney, formatPercent, getStockColorStyleClass } from '../../../helpers/data.js'
 import { Translations } from '../../../helpers/translations.js'
 
 import { CHART_RANGES, CHART_RANGES_MAX_GAP } from '../../../services/meta/generic.js'
@@ -159,6 +159,7 @@ export const StockDetailsScreen = GObject.registerClass({
       barData: quoteHistorical.VolumeData,
       additionalYData: this._isIntrayDayChart ? [this._quoteSummary.PreviousClose] : [],
       maxGapSize: CHART_RANGES_MAX_GAP[this._selectedChartRange],
+      referenceValue: this._isIntrayDayChart ? this._quoteSummary.PreviousClose : null,
       onDraw: this._onChartDraw.bind(this),
       emptyText: Translations.CHART.NO_DATA
     })
@@ -172,12 +173,13 @@ export const StockDetailsScreen = GObject.registerClass({
       }
 
       const changePercentage = (this._quoteSummary.Close / y * 100) - 100
-      const changeAbsolute = roundOrDefault(this._quoteSummary.Close - y)
+      const changeAbsolute = this._quoteSummary.Close - y
+      const currency = this._quoteSummary.CurrencySymbol
 
       const changeColorStyleClass = getStockColorStyleClass(changePercentage)
 
-      this._chartValueLabel.text = `${toLocalDateFormat(x, Translations.FORMATS.DEFAULT_DATE_TIME)} ${roundOrDefault(y)}`
-      this._chartValueChangeLabel.text = `(${changeAbsolute} / ${roundOrDefault(changePercentage)} %)`
+      this._chartValueLabel.text = `${formatDateTime(x)}  ${formatMoney(y, currency)}`
+      this._chartValueChangeLabel.text = `${formatChange(changeAbsolute, currency)} (${formatPercent(changePercentage)})`
       this._chartValueChangeLabel.style_class = `chart-hover-change-label ${changeColorStyleClass}`
     })
 

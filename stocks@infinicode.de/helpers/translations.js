@@ -127,9 +127,6 @@ export const initTranslations = (_) => {
       GIT_COMMIT: _('Git Commit'),
       GNOME_VERSION: _('GNOME Version'),
       SESSION_TYPE: _('Session Type'),
-    },
-    FORMATS: {
-      DEFAULT_DATE_TIME: _('%H:%M:%S %d.%m.%Y')
     }
   }
 }

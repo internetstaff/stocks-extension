@@ -156,7 +156,7 @@
 }
 
 .stocks-extension .stock-details-screen .button-group {
-    height: 65px;
+    height: 42px;
 }
 
 .stocks-extension .stock-details-screen .button-group-content {
@@ -181,26 +181,45 @@
     max-height: 15px;
 }
 
-.stocks-extension .stock-left-details-box {
-    margin-right: 10px;
+.stocks-extension .stock-details .stock-full-name {
+    font-size: 1.15em;
+    font-weight: bold;
 }
 
-.stocks-extension .stock-right-details-box {
-    margin-left: 10px;
+.stocks-extension .stock-details .quote-label {
+    font-size: 1.3em;
+    font-weight: bold;
+    font-feature-settings: "tnum";
 }
 
-.stocks-extension .detail-item-value, .detail-item-label {
-    font-size: .9em;
+.stocks-extension .stock-details .quote-change,
+.stocks-extension .stock-figure-value,
+.stocks-extension .stock-footer-value {
+    font-feature-settings: "tnum";
+}
+
+.stocks-extension .stock-figures {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.stocks-extension .stock-details-footer {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+    spacing: 8px;
 }
 
 .stocks-extension .chart {
     width: 500px;
-    height: 300px;
-    margin: 5px;
+    min-height: 180px;
+    margin: 0 35px;
 }
 
 .stocks-extension .chart-hover-box {
-    margin-top: 10px;
+    margin: 6px 0 12px 0;
+    min-height: 18px;
     text-align: center;
 }
 

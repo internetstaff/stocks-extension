@@ -3,7 +3,7 @@ import GObject from 'gi://GObject'
 import St from 'gi://St'
 import { boxOrientation } from '../../helpers/compat.js'
 
-import { fallbackIfNaN, formatMoney, roundOrDefault, getStockColorStyleClass, toLocalDateFormat } from '../../helpers/data.js'
+import { fallbackIfNaN, formatChange, formatMoney, formatPercent, formatDateTime, isNullOrUndefined, getStockColorStyleClass } from '../../helpers/data.js'
 import { Translations } from '../../helpers/translations.js'
 import { MARKET_STATES } from '../../services/meta/generic.js'
 
@@ -14,280 +14,191 @@ export const StockDetails = GObject.registerClass({
     super._init({
       style_class: 'stock-details',
       x_expand: true,
-      y_expand: true,
+      y_expand: false,
       ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
     this._sync({ quoteSummary })
-
-    this.connect('destroy', this._onDestroy.bind(this))
   }
 
   _sync ({ quoteSummary }) {
-    this._headerBox = this._createHeaderBox({ quoteSummary })
-    this._detailsTableBox = this._createDetailBox({ quoteSummary })
+    this.add_child(this._createHeaderBox({ quoteSummary }))
 
-    this.add_child(this._headerBox)
-    this.add_child(this._detailsTableBox)
+    if (!quoteSummary.Error) {
+      this.add_child(this._createFiguresGrid({ quoteSummary }))
+      this.add_child(this._createFooter({ quoteSummary }))
+    }
   }
 
   _createHeaderBox ({ quoteSummary }) {
     const headerBox = new St.BoxLayout({
       style_class: 'header-box',
       x_expand: true,
-      y_expand: true,
       y_align: Clutter.ActorAlign.CENTER
     })
 
     if (quoteSummary.Error) {
-      const errorLabel = new St.Label({
-        style_class: `error-label`,
-        text: `${quoteSummary.Error}`
-      })
-
-      headerBox.add_child(errorLabel)
-    } else {
-      const leftBox = this._createStockInfo({ quoteSummary })
-      const rightBox = this._createQuoteInfo({ quoteSummary })
-
-      headerBox.add_child(leftBox)
-      headerBox.add_child(rightBox)
+      headerBox.add_child(new St.Label({ style_class: 'error-label', text: `${quoteSummary.Error}` }))
+      return headerBox
     }
+
+    headerBox.add_child(this._createStockInfo({ quoteSummary }))
+    headerBox.add_child(this._createQuoteInfo({ quoteSummary }))
 
     return headerBox
   }
 
+  // Name with a muted "SYMBOL · EXCHANGE" subtitle
   _createStockInfo ({ quoteSummary }) {
-    const stockInformationBox = new St.Bin({
+    const box = new St.BoxLayout({
       style_class: 'stock-information-box',
       x_expand: true,
-      y_expand: true,
-      child: new St.Label({
-        style_class: 'stock-full-name',
-        text: quoteSummary.FullName
-      })
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
-    return stockInformationBox
+    box.add_child(new St.Label({ style_class: 'stock-full-name', text: quoteSummary.FullName }))
+
+    box.add_child(new St.Label({
+      style_class: 'stock-subtitle small-text',
+      text: [quoteSummary.Symbol, quoteSummary.ExchangeName || Translations.UNKNOWN].join(' · '),
+      opacity: 170
+    }))
+
+    return box
   }
 
+  // Price (plus pre/post market price) with the colored day change underneath
   _createQuoteInfo ({ quoteSummary }) {
-    const quoteColorStyleClass = getStockColorStyleClass(quoteSummary.Change)
-
-    const quoteInformationBox = new St.BoxLayout({
-      style_class: 'quote-information-box tar',
+    const box = new St.BoxLayout({
+      style_class: 'quote-information-box',
       x_expand: false,
-      y_expand: true
-    })
-
-    const regularQuoteLabel = new St.Label({
-      style_class: `quote-label ${quoteColorStyleClass}`,
-      text: formatMoney(quoteSummary.Close, quoteSummary.CurrencySymbol)
-    })
-
-    quoteInformationBox.add_child(regularQuoteLabel)
-
-    if (quoteSummary.MarketState === MARKET_STATES.PRE) {
-      const preMarketQuoteColorStyleClass = getStockColorStyleClass(quoteSummary.PreMarketChange)
-
-      quoteInformationBox.add_child(new St.Label({ style_class: 'quote-separation tar', text: ' / ' }))
-
-      const preMarketQuoteLabel = new St.Label({
-        style_class: `quote-label pre-market ${preMarketQuoteColorStyleClass}`,
-        text: formatMoney(quoteSummary.PreMarketPrice, quoteSummary.CurrencySymbol)
-      })
-
-      quoteInformationBox.add_child(preMarketQuoteLabel)
-      quoteInformationBox.add_child(new St.Label({ style_class: 'quote-market-tag', text: 'PRE', y_align: Clutter.ActorAlign.CENTER }))
-    }
-
-    if (quoteSummary.MarketState === MARKET_STATES.POST) {
-      const postMarketQuoteColorStyleClass = getStockColorStyleClass(quoteSummary.PostMarketChange)
-
-      quoteInformationBox.add_child(new St.Label({ style_class: 'quote-separation tar', text: ' / ' }))
-
-      const postMarketQuoteLabel = new St.Label({
-        style_class: `quote-label post-market ${postMarketQuoteColorStyleClass}`,
-        text: formatMoney(quoteSummary.PostMarketPrice, quoteSummary.CurrencySymbol)
-      })
-
-      quoteInformationBox.add_child(postMarketQuoteLabel)
-    }
-
-    return quoteInformationBox
-  }
-
-  _createDetailBox ({ quoteSummary }) {
-    const detailBox = new St.BoxLayout({
-      style_class: 'stock-details-box',
-      x_expand: true,
-      y_expand: false
-    })
-
-    detailBox.add_child(this._createLeftDetailBox({ quoteSummary }))
-    detailBox.add_child(this._createRightDetailBox({ quoteSummary }))
-
-    return detailBox
-  }
-
-  _createLeftDetailBox ({ quoteSummary }) {
-    const leftDetailBox = new St.BoxLayout({
-      style_class: 'stock-left-details-box',
-      x_expand: true,
-      y_expand: false,
-      ...boxOrientation(Clutter.Orientation.VERTICAL)
-    })
-
-    leftDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.SYMBOL),
-        this._createDetailItemValue(quoteSummary.Symbol)
-    ))
-
-    leftDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.CHANGE),
-        this._createDetailItemValueForChange(quoteSummary.Change, quoteSummary.CurrencySymbol, quoteSummary.ChangePercent)
-    ))
-
-    if (quoteSummary.MarketState === MARKET_STATES.PRE) {
-      leftDetailBox.add_child(this._createDetailItem(
-          this._createDetailItemLabel(Translations.STOCKS.CHANGE_PRE_MARKET),
-          this._createDetailItemValueForChange(quoteSummary.PreMarketChange, quoteSummary.CurrencySymbol, quoteSummary.PreMarketChangePercent)
-      ))
-    }
-
-    if (quoteSummary.MarketState === MARKET_STATES.POST) {
-      leftDetailBox.add_child(this._createDetailItem(
-          this._createDetailItemLabel(Translations.STOCKS.CHANGE_POST_MARKET),
-          this._createDetailItemValueForChange(quoteSummary.PostMarketChange, quoteSummary.CurrencySymbol, quoteSummary.PostMarketChangePercent)
-      ))
-    }
-
-    leftDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.OPEN),
-        this._createDetailItemValue(roundOrDefault(quoteSummary.Open))
-    ))
-
-    leftDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.HIGH),
-        this._createDetailItemValue(roundOrDefault(quoteSummary.High))
-    ))
-
-    leftDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.TIME),
-        this._createDetailItemValue(toLocalDateFormat(quoteSummary.Timestamp, Translations.FORMATS.DEFAULT_DATE_TIME))
-    ))
-
-    return leftDetailBox
-  }
-
-  _createRightDetailBox ({ quoteSummary }) {
-    const rightDetailBox = new St.BoxLayout({
-      style_class: 'stock-details-box',
-      x_expand: true,
-      y_expand: false,
-      ...boxOrientation(Clutter.Orientation.VERTICAL)
-    })
-
-    rightDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.EXCHANGE),
-        this._createDetailItemValue(quoteSummary.ExchangeName || Translations.UNKNOWN)
-    ))
-
-    rightDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.PREVIOUS_CLOSE),
-        this._createDetailItemValue(roundOrDefault(quoteSummary.PreviousClose))
-    ))
-
-    if (quoteSummary.MarketState === MARKET_STATES.PRE) {
-      rightDetailBox.add_child(this._createDetailItem(
-          this._createDetailItemLabel(Translations.STOCKS.TIME_PRE_MARKET),
-          this._createDetailItemValue(toLocalDateFormat(quoteSummary.PreMarketTimestamp, Translations.FORMATS.DEFAULT_DATE_TIME))
-      ))
-    }
-
-    if (quoteSummary.MarketState === MARKET_STATES.POST) {
-      rightDetailBox.add_child(this._createDetailItem(
-          this._createDetailItemLabel(Translations.STOCKS.TIME_POST_MARKET),
-          this._createDetailItemValue(toLocalDateFormat(quoteSummary.PostMarketTimestamp, Translations.FORMATS.DEFAULT_DATE_TIME))
-      ))
-    }
-
-    rightDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.CLOSE),
-        this._createDetailItemValue(roundOrDefault(quoteSummary.Close))
-    ))
-
-    rightDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.LOW),
-        this._createDetailItemValue(roundOrDefault(quoteSummary.Low))
-    ))
-
-    rightDetailBox.add_child(this._createDetailItem(
-        this._createDetailItemLabel(Translations.STOCKS.VOLUME),
-        this._createDetailItemValue(fallbackIfNaN(quoteSummary.Volume))
-    ))
-
-    return rightDetailBox
-  }
-
-  _createDetailItem (label, value) {
-    const detailItem = new St.BoxLayout({
-      style_class: 'detail-item-bin',
-      x_expand: true,
-      y_expand: true
-    })
-
-    detailItem.add_child(label)
-    detailItem.add_child(value)
-
-    return detailItem
-  }
-
-  _createDetailItemLabel (text) {
-    const detailItemLabel = new St.Bin({
-      style_class: 'detail-item-label-bin',
-      x_expand: true,
-      y_expand: true,
-      x_align: Clutter.ActorAlign.START,
-      child: new St.Label({ style_class: 'detail-item-label', text })
-    })
-
-    return detailItemLabel
-  }
-
-  _createDetailItemValue (text, additionalStyleClass) {
-    const detailItemValue = new St.Bin({
-      style_class: 'detail-item-value-bin',
-      x_expand: true,
-      y_expand: true,
       x_align: Clutter.ActorAlign.END,
-      child: new St.Label({ style_class: `detail-item-value tar ${additionalStyleClass || ''}`, text: text.toString() })
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
-    return detailItemValue
+    const priceRow = new St.BoxLayout({ x_align: Clutter.ActorAlign.END })
+
+    priceRow.add_child(new St.Label({
+      style_class: `quote-label ${getStockColorStyleClass(quoteSummary.Change)}`,
+      text: formatMoney(quoteSummary.Close, quoteSummary.CurrencySymbol)
+    }))
+
+    const extended = this._getExtendedSession({ quoteSummary })
+
+    if (extended) {
+      priceRow.add_child(new St.Label({ style_class: 'quote-separation', text: ' / ' }))
+      priceRow.add_child(new St.Label({
+        style_class: `quote-label ${extended.colorClass}`,
+        text: formatMoney(extended.price, quoteSummary.CurrencySymbol)
+      }))
+      priceRow.add_child(new St.Label({ style_class: 'quote-market-tag', text: extended.tag, y_align: Clutter.ActorAlign.CENTER }))
+    }
+
+    box.add_child(priceRow)
+
+    box.add_child(new St.Label({
+      style_class: `quote-change ${getStockColorStyleClass(quoteSummary.Change)}`,
+      x_align: Clutter.ActorAlign.END,
+      text: `${formatChange(quoteSummary.Change, quoteSummary.CurrencySymbol)} (${formatPercent(quoteSummary.ChangePercent)})`
+    }))
+
+    return box
   }
 
-  _createDetailItemValueForChange (change, currency, changePercent) {
-    const detailItem = new St.BoxLayout({
-      style_class: 'detail-item-value-box change',
-      x_expand: false,
-      y_expand: false,
-      x_align: Clutter.ActorAlign.END
+  _getExtendedSession ({ quoteSummary }) {
+    if (quoteSummary.MarketState === MARKET_STATES.PRE) {
+      return {
+        tag: 'PRE',
+        price: quoteSummary.PreMarketPrice,
+        change: quoteSummary.PreMarketChange,
+        changePercent: quoteSummary.PreMarketChangePercent,
+        timestamp: quoteSummary.PreMarketTimestamp,
+        colorClass: getStockColorStyleClass(quoteSummary.PreMarketChange)
+      }
+    }
+
+    if (quoteSummary.MarketState === MARKET_STATES.POST) {
+      return {
+        tag: 'POST',
+        price: quoteSummary.PostMarketPrice,
+        change: quoteSummary.PostMarketChange,
+        changePercent: quoteSummary.PostMarketChangePercent,
+        timestamp: quoteSummary.PostMarketTimestamp,
+        colorClass: getStockColorStyleClass(quoteSummary.PostMarketChange)
+      }
+    }
+
+    return null
+  }
+
+  // 3 columns: Open/High/Low, Prev. close/Close/Volume
+  _createFiguresGrid ({ quoteSummary }) {
+    const currency = quoteSummary.CurrencySymbol
+    const volume = fallbackIfNaN(quoteSummary.Volume)
+
+    const rows = [
+      [
+        [Translations.STOCKS.OPEN, formatMoney(quoteSummary.Open, currency)],
+        [Translations.STOCKS.HIGH, formatMoney(quoteSummary.High, currency)],
+        [Translations.STOCKS.LOW, formatMoney(quoteSummary.Low, currency)]
+      ],
+      [
+        [Translations.STOCKS.PREVIOUS_CLOSE, formatMoney(quoteSummary.PreviousClose, currency)],
+        [Translations.STOCKS.CLOSE, formatMoney(quoteSummary.Close, currency)],
+        [Translations.STOCKS.VOLUME, typeof volume === 'number' ? volume.toLocaleString() : volume]
+      ]
+    ]
+
+    // one homogeneous grid so both rows share the same column positions
+    const layout = new Clutter.GridLayout({ column_homogeneous: true, column_spacing: 10, row_spacing: 8 })
+    const grid = new St.Widget({ style_class: 'stock-figures', x_expand: true, layout_manager: layout })
+
+    rows.forEach((row, rowIndex) => {
+      row.forEach(([label, text], columnIndex) => {
+        layout.attach(this._createFigure(label, text), columnIndex, rowIndex, 1, 1)
+      })
     })
 
-    const quoteColorStyleClass = getStockColorStyleClass(change)
-
-    const changeLabel = new St.Label({ style_class: `detail-item-value change tar ${quoteColorStyleClass}`, text: formatMoney(change, currency) })
-    detailItem.add_child(changeLabel)
-
-    detailItem.add_child(new St.Label({ style_class: 'detail-item-value tar', text: ' / ' }))
-
-    const changePercentLabel = new St.Label({ style_class: `detail-item-value change tar ${quoteColorStyleClass}`, text: `${roundOrDefault(changePercent)} %` })
-    detailItem.add_child(changePercentLabel)
-
-    return detailItem
+    return grid
   }
 
-  _onDestroy () {
+  _createFigure (label, text) {
+    const figure = new St.BoxLayout({
+      style_class: 'stock-figure',
+      x_expand: true,
+      ...boxOrientation(Clutter.Orientation.VERTICAL)
+    })
+
+    figure.add_child(new St.Label({ style_class: 'stock-figure-label small-text', text: label, opacity: 170 }))
+    figure.add_child(new St.Label({ style_class: 'stock-figure-value', text }))
+
+    return figure
+  }
+
+  // Pre/post market change (only when applicable) and the quote time
+  _createFooter ({ quoteSummary }) {
+    const footer = new St.BoxLayout({ style_class: 'stock-details-footer', x_expand: true })
+
+    const extended = this._getExtendedSession({ quoteSummary })
+
+    if (extended && !isNullOrUndefined(extended.change)) {
+      const label = extended.tag === 'PRE' ? Translations.STOCKS.CHANGE_PRE_MARKET : Translations.STOCKS.CHANGE_POST_MARKET
+
+      footer.add_child(new St.Label({ style_class: 'stock-figure-label small-text', text: label, opacity: 170 }))
+      footer.add_child(new St.Label({
+        style_class: `stock-footer-value small-text ${extended.colorClass}`,
+        text: `${formatChange(extended.change, quoteSummary.CurrencySymbol)} (${formatPercent(extended.changePercent)})`
+      }))
+    }
+
+    footer.add_child(new St.Widget({ x_expand: true }))
+
+    footer.add_child(new St.Label({
+      style_class: 'stock-footer-value small-text',
+      text: formatDateTime(extended?.timestamp ?? quoteSummary.Timestamp),
+      opacity: 170
+    }))
+
+    return footer
   }
 })

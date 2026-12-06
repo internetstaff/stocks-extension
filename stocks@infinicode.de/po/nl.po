@@ -443,10 +443,6 @@ msgstr "GNOME-versie"
 msgid "Session Type"
 msgstr "Sessietype"
 
-#: stocks@infinicode.de/helpers/translations.js:132
-msgid "%H:%M:%S %d.%m.%Y"
-msgstr "%H:%M:%S %d %m %Y"
-
 #, javascript-format
 #~ msgid "Changeme %d"
 #~ msgstr "%d wijzigen"
