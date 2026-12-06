@@ -4,6 +4,7 @@ import St from 'gi://St'
 import { boxOrientation } from '../../../helpers/compat.js'
 
 import { ButtonGroup } from '../../buttons/buttonGroup.js'
+import { DatePicker } from '../../datePicker/datePicker.js'
 import { SearchBar } from '../../searchBar/searchBar.js'
 import { Translations } from '../../../helpers/translations.js'
 import { TRANSACTION_TYPES } from '../../../services/meta/generic.js'
@@ -68,15 +69,18 @@ export const EditTransactionScreen = GObject.registerClass({
       text: this.transaction.price
     }))
 
-    const selectedDate = this.transaction.date || (new Date()).toISOString().slice(0, -5)
+    const datePicker = new DatePicker({ value: this.transaction.date })
+
+    datePicker.connect('date-changed', (_, date) => {
+      this.newTransaction.date = date
+    })
 
     this.add_child(this._createFormElement({
       placeholder: Translations.MISC.DATE,
-      dataField: 'date',
-      text: selectedDate
+      customFormElement: datePicker
     }))
 
-    this.newTransaction.date = selectedDate
+    this.newTransaction.date = datePicker.value
 
     let selectedTransactionType = TRANSACTION_TYPES.BUY
 

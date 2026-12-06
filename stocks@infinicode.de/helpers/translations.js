@@ -98,6 +98,13 @@ export const initTranslations = (_) => {
         MAX: _('Max'),
       }
     },
+    DATE_PICKER: {
+      PREVIOUS_YEAR: _('Previous year'),
+      NEXT_YEAR: _('Next year'),
+      PREVIOUS_MONTH: _('Previous month'),
+      NEXT_MONTH: _('Next month'),
+      OPEN_CALENDAR: _('Open calendar')
+    },
     MISC: {
       SAVE: _('Save'),
       DATE: _('Date'),
