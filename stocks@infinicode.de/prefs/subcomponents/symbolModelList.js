@@ -6,6 +6,7 @@ import { StockItem } from './stockItem.js'
 
 import { SettingsHandler, STOCKS_SYMBOL_PAIRS, } from '../../services/settings.js'
 
+import { appendItem, findById, findIndexById, moveItem, otherPortfolios, removeItem } from '../../lib/portfolios.js'
 import { FINANCE_PROVIDER } from '../../lib/meta/generic.js'
 
 const SETTING_KEYS_TO_REFRESH = [
@@ -71,7 +72,7 @@ export const SymbolModelList = GObject.registerClass({
     newStockItem.provider = FINANCE_PROVIDER.YAHOO
     newStockItem.showInTicker = false
 
-    this.#items.push(newStockItem)
+    this.#items = appendItem(this.#items, newStockItem)
 
     // https://gitlab.gnome.org/GNOME/gnome-shell-extensions/-/issues/390
     // this does not cause scroll to top / whole list refresh
@@ -81,17 +82,18 @@ export const SymbolModelList = GObject.registerClass({
   }
 
   find (id) {
-    return this.#items.find(item => item.id === id)
+    return findById(this.#items, id)
   }
 
   remove (id) {
-    const pos = this.#items.findIndex(item => item.id === id)
+    const pos = findIndexById(this.#items, id)
 
     if (pos === -1) {
       return
     }
 
-    const [removedItem] = this.#items.splice(pos, 1)
+    const removedItem = this.#items[pos]
+    this.#items = removeItem(this.#items, id)
 
     // https://gitlab.gnome.org/GNOME/gnome-shell-extensions/-/issues/390
     // this does cause scroll to top / whole list refresh
@@ -106,12 +108,12 @@ export const SymbolModelList = GObject.registerClass({
   }
 
   otherPortfolios () {
-    return this._settings.portfolios.filter(item => item.id !== this._portfolioId)
+    return otherPortfolios(this._settings.portfolios, this._portfolioId)
   }
 
   // moves the symbol and its transactions to another portfolio
   moveToPortfolio (id, targetPortfolioId) {
-    const pos = this.#items.findIndex(item => item.id === id)
+    const pos = findIndexById(this.#items, id)
 
     if (pos === -1) {
       return
@@ -141,7 +143,7 @@ export const SymbolModelList = GObject.registerClass({
   }
 
   edit (id, name, symbol, showInTicker, provider) {
-    const pos = this.#items.findIndex(item => item.id === id)
+    const pos = findIndexById(this.#items, id)
 
     if (pos === -1) {
       return
@@ -163,17 +165,16 @@ export const SymbolModelList = GObject.registerClass({
   }
 
   move (movingItemId, targetId) {
-    const movingItemPos = this.#items.findIndex(item => item.id === movingItemId)
-    const targetPos = this.#items.findIndex(item => item.id === targetId)
+    const movingItemPos = findIndexById(this.#items, movingItemId)
+    const targetPos = findIndexById(this.#items, targetId)
 
     if (movingItemPos < 0 || targetPos < 0) {
       return
     }
 
-    const [movedItem] = this.#items.splice(movingItemPos, 1)
+    this.#items = moveItem(this.#items, movingItemId, targetId)
     this.items_changed(movingItemPos, 1, 0)
 
-    this.#items.splice(targetPos, 0, movedItem)
     this.items_changed(targetPos, 0, 1)
 
     this.save_items()

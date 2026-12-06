@@ -3,6 +3,7 @@ import GObject from 'gi://GObject'
 import St from 'gi://St'
 
 import { closest, fallbackIfNaN, isNullOrEmpty, isNullOrUndefined, getComplementaryColor } from '../../lib/data.js'
+import { decodeValue, encodeValue, getXRange, getYRange, removeTimeGaps, transformSeriesData } from '../../lib/chartMath.js'
 
 export const Chart = GObject.registerClass({
   GTypeName: 'StockExtension_Chart',
@@ -22,10 +23,10 @@ export const Chart = GObject.registerClass({
 
     // time series data, [[x, y]]; x = timestamp , y = value
     // removeTimeGaps probably alter original x value but adds the original to end [[xModified, yOriginal, xOriginal]]
-    const [cleanedData, totalTimeShiftMillis] = this.removeTimeGaps(data, maxGapSize)
+    const [cleanedData, totalTimeShiftMillis] = removeTimeGaps(data, maxGapSize)
     this.data = cleanedData
 
-    const [cleanedBarData] = this.removeTimeGaps(barData, maxGapSize)
+    const [cleanedBarData] = removeTimeGaps(barData, maxGapSize)
     this.barData = cleanedBarData
 
     this.x1 = x1
@@ -146,7 +147,7 @@ export const Chart = GObject.registerClass({
 
     const [minValueY, maxValueY] = this.getYRange()
     const referenceValue = this._getReferenceValue()
-    const referenceY = Math.min(height, Math.max(0, height - this.encodeValue(referenceValue, minValueY, maxValueY, 0, height)))
+    const referenceY = Math.min(height, Math.max(0, height - encodeValue(referenceValue, minValueY, maxValueY, 0, height)))
 
     const lastX = seriesData[seriesData.length - 1][0]
     const firstX = seriesData[0][0]
@@ -280,17 +281,7 @@ export const Chart = GObject.registerClass({
   }
 
   _transformSeriesData (data, width, height) {
-    if (isNullOrEmpty(data)) {
-      return []
-    }
-
-    const [minValueX, maxValueX] = this.getXRange(data)
-    const [minValueY, maxValueY] = this.getYRange(data)
-
-    return data.map(([x, y]) => [
-      this.encodeValue(x, minValueX, maxValueX, 0, width),
-      isNullOrUndefined(y) ? null : this.encodeValue(y, minValueY, maxValueY, 0, height)
-    ])
+    return transformSeriesData(data, width, height, { x1: this.x1, x2: this.x2, additionalYData: this._additionalYData })
   }
 
   _onClick (item, event) {
@@ -349,7 +340,7 @@ export const Chart = GObject.registerClass({
 
     const [minValueX, maxValueX] = this.getXRange()
 
-    const hoveredValueX = this.decodeValue(chartX, minValueX, maxValueX, 0, this._surfaceWidth)
+    const hoveredValueX = decodeValue(chartX, minValueX, maxValueX, 0, this._surfaceWidth)
     const originalValueX = closest(this.data.filter(data => data[1] !== null).map(data => data[0]), hoveredValueX)
 
     const tsItem = this.data.find(data => data[0] === originalValueX)
@@ -377,84 +368,14 @@ export const Chart = GObject.registerClass({
   }
 
   getXRange (data) {
-    data = data || this.data
-
-    if (!data) {
-      return
-    }
-
-    const minValueX = this.x1 || data[0][0]
-    const maxValueX = this.x2 || data[data.length - 1][0]
-
-    return [minValueX, maxValueX]
+    return getXRange(data || this.data, this.x1, this.x2)
   }
 
   getYRange (data) {
-    data = data || this.data
-
-    if (!data) {
-      return
-    }
-
-    const yValues = [...this._additionalYData, ...data.map(item => item[1])]
-      .filter(item => !isNullOrUndefined(item))
-      .map(item => item)
-
-    let minValueY = Math.min(...yValues)
-    let maxValueY = Math.max(...yValues)
-
-    // add small buffer
-    const buffer = (maxValueY - minValueY) * 0.125
-    minValueY -= buffer
-    maxValueY += buffer
-
-    return [minValueY, maxValueY]
+    return getYRange(data || this.data, this._additionalYData)
   }
 
-  removeTimeGaps (data, maxGapInMillis) {
-    let totalTimeShiftMillis = 0
-
-    if (!data || !maxGapInMillis) {
-      return [data, totalTimeShiftMillis]
-    }
-
-    data = data.filter(item => !isNullOrUndefined(item[1]))
-
-    let previousTimeSeriesItem = null
-
-    const gapCleanedData = data.map(item => {
-      if (!previousTimeSeriesItem) {
-        previousTimeSeriesItem = item
-        return item
-      }
-
-      const previousX = previousTimeSeriesItem[2] || previousTimeSeriesItem[0]
-      const originalX = item[0]
-      const originalY = item[1]
-
-      const gapInMillis = originalX - previousX
-
-      if (gapInMillis >= maxGapInMillis) {
-        totalTimeShiftMillis += gapInMillis
-      }
-
-      const newItem = [originalX - totalTimeShiftMillis, originalY, originalX]
-
-      previousTimeSeriesItem = newItem
-
-      return newItem
-    })
-
-    return [gapCleanedData, totalTimeShiftMillis]
-  }
-
-  // thx: https://stackoverflow.com/a/5732390/3828502
   encodeValue (value, minValue, maxValue, encodeMin, encodeMax) {
-    return encodeMin + ((encodeMax - encodeMin) / (maxValue - minValue)) * (value - minValue)
+    return encodeValue(value, minValue, maxValue, encodeMin, encodeMax)
   }
-
-  decodeValue (value, minValue, maxValue, encodeMin, encodeMax) {
-    return minValue + ((maxValue - minValue) / (encodeMax - encodeMin)) * (value - encodeMin)
-  }
-
 })

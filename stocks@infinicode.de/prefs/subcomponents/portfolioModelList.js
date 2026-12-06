@@ -4,6 +4,7 @@ import Gio from 'gi://Gio'
 import { PortfolioItem } from './portfolioItem.js'
 
 import { SettingsHandler, STOCKS_PORTFOLIOS } from '../../services/settings.js'
+import { appendItem, findById, findIndexById, moveItem, removeItem } from '../../lib/portfolios.js'
 import { Translations } from '../../lib/translations.js'
 
 const SETTING_KEYS_TO_REFRESH = [
@@ -65,7 +66,7 @@ export const PortfolioModelList = GObject.registerClass({
     newItem.id = Gio.dbus_generate_guid()
     newItem.name = name
 
-    this.#items.push(newItem)
+    this.#items = appendItem(this.#items, newItem)
 
     // https://gitlab.gnome.org/GNOME/gnome-shell-extensions/-/issues/390
     // this does not cause scroll to top / whole list refresh
@@ -75,13 +76,13 @@ export const PortfolioModelList = GObject.registerClass({
   }
 
   remove (id) {
-    const pos = this.#items.findIndex(item => item.id === id)
+    const pos = findIndexById(this.#items, id)
 
     if (pos === -1) {
       return
     }
 
-    this.#items.splice(pos, 1)
+    this.#items = removeItem(this.#items, id)
 
     // https://gitlab.gnome.org/GNOME/gnome-shell-extensions/-/issues/390
     // this does cause scroll to top / whole list refresh
@@ -98,11 +99,11 @@ export const PortfolioModelList = GObject.registerClass({
   }
 
   find (id) {
-    return this.#items.find(item => item.id === id)
+    return findById(this.#items, id)
   }
 
   edit (id) {
-    const pos = this.#items.findIndex(item => item.id === id)
+    const pos = findIndexById(this.#items, id)
 
     if (pos === -1) {
       return
@@ -119,17 +120,16 @@ export const PortfolioModelList = GObject.registerClass({
   }
 
   move (movingItemId, targetId) {
-    const movingItemPos = this.#items.findIndex(item => item.id === movingItemId)
-    const targetPos = this.#items.findIndex(item => item.id === targetId)
+    const movingItemPos = findIndexById(this.#items, movingItemId)
+    const targetPos = findIndexById(this.#items, targetId)
 
     if (movingItemPos < 0 || targetPos < 0) {
       return
     }
 
-    const [movedItem] = this.#items.splice(movingItemPos, 1)
+    this.#items = moveItem(this.#items, movingItemId, targetId)
     this.items_changed(movingItemPos, 1, 0)
 
-    this.#items.splice(targetPos, 0, movedItem)
     this.items_changed(targetPos, 0, 1)
 
     this.save_items()

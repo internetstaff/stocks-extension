@@ -2,31 +2,16 @@ import { fetch } from './fetch.js'
 import { createNewsListFromYahooData } from '../lib/dto/newsList.js'
 import { createQuoteHistoricalFromYahooData } from '../lib/dto/quoteHistorical.js'
 import { createQuoteSummaryFromYahooData, createQuoteSummaryFromYahooQuoteListData } from '../lib/dto/quoteSummary.js'
-import { INTERVAL_MAPPINGS } from '../lib/meta/yahoo.js'
-
-const COOKIE_URL = 'https://fc.yahoo.com/'
-const CRUMB_URL = 'https://query2.finance.yahoo.com/v1/test/getcrumb'
-
-const API_ENDPOINT = 'https://query2.finance.yahoo.com'
-const API_VERSION_SUMMARY = 'v10/finance'
-const API_VERSION_CHART = 'v8/finance'
-const API_VERSION_QUOTE_LIST = 'v7/finance'
-const RSS_NEWS_ENDPOINT = 'https://feeds.finance.yahoo.com/rss/2.0/headline?s={SYMBOL}&region=US&lang=en-US'
-
-const defaultQueryParameters = {
-  formatted: 'false',
-  lang: 'en-US',
-  region: 'US',
-  crumb: '',
-}
+import {
+  COOKIE_URL, CRUMB_URL, META_LIFETIME_MILLIS, buildHistoricalRequest, buildNewsListRequest,
+  buildQuoteListRequest, buildQuoteSummaryRequest, isMetaValid
+} from '../lib/yahooRequests.js'
 
 const ensurePrerequisites = async (settings, cancellable) => {
   const cachedMeta = settings.yahoo_meta || {}
-  let expiration = settings?.yahoo_meta?.expiration || 0
-  const crumbStr = (cachedMeta.crumb || '').toString()
 
   // Old code cached 429 text
-  if ((expiration > Date.now())  && (!crumbStr.toLowerCase().includes('too many requests'))) {
+  if (isMetaValid(cachedMeta, Date.now())) {
     return cachedMeta
   }
 
@@ -45,7 +30,7 @@ const ensurePrerequisites = async (settings, cancellable) => {
 
   const crumb = (crumbResponse?.ok && crumbResponse?.text()) ? crumbResponse?.text() : null
   const isValid = crumb != null && cookie != null && String(crumb).trim() !== '' && String(cookie).trim() !== ''
-  expiration = isValid ? Date.now() + (30 * 24 * 60 * 60 * 1000) : 0
+  const expiration = isValid ? Date.now() + META_LIFETIME_MILLIS : 0
 
   const newMetaData = {
     cookie,
@@ -71,14 +56,7 @@ export const getQuoteList = async ({ symbolsWithFallbackName, settings, cancella
     return []
   }
 
-  const queryParameters = {
-    ...defaultQueryParameters,
-    crumb: yahooMeta.crumb,
-    fields: 'fields=currencySymbol,currency,fromCurrency,toCurrency,exchangeTimezoneName,exchangeTimezoneShortName,preMarketPrice,preMarketChange,preMarketChangePercent,gmtOffSetMilliseconds,regularMarketChange,regularMarketPreviousClose,regularMarketChangePercent,regularMarketVolume,regularMarketPrice,regularMarketTime,preMarketTime,postMarketTime,postMarketPrice,postMarketChange,postMarketChangePercent,exchangeName,longName,extendedMarketTime',
-    symbols: symbolsWithFallbackName.map(item => item.symbol).join()
-  }
-
-  const url = `${API_ENDPOINT}/${API_VERSION_QUOTE_LIST}/quote`
+  const { url, params: queryParameters } = buildQuoteListRequest({ symbols: symbolsWithFallbackName.map(item => item.symbol), crumb: yahooMeta.crumb })
 
   const response = await fetch({
     url,
@@ -106,13 +84,7 @@ export const getQuoteSummary = async ({ symbol, settings, cancellable = null }) 
     return {}
   }
 
-  const queryParameters = {
-    ...defaultQueryParameters,
-    crumb: yahooMeta.crumb,
-    modules: 'price'
-  }
-
-  const url = `${API_ENDPOINT}/${API_VERSION_SUMMARY}/quoteSummary/${symbol}`
+  const { url, params: queryParameters } = buildQuoteSummaryRequest({ symbol, crumb: yahooMeta.crumb })
 
   const response = await fetch({
     url,
@@ -140,16 +112,7 @@ export const getHistoricalQuotes = async ({ symbol, range = '1mo', includeTimest
     return {}
   }
 
-  const queryParameters = {
-    ...defaultQueryParameters,
-    crumb: yahooMeta.crumb,
-    range,
-    includePrePost: false,
-    interval: INTERVAL_MAPPINGS[range],
-    includeTimestamps: includeTimestamps ? 'true' : 'false'
-  }
-
-  const url = `${API_ENDPOINT}/${API_VERSION_CHART}/chart/${symbol}`
+  const { url, params: queryParameters } = buildHistoricalRequest({ symbol, range, includeTimestamps, crumb: yahooMeta.crumb })
   const response = await fetch({
     url,
     queryParameters,
@@ -171,11 +134,7 @@ export const getNewsList = async ({ symbol, settings, cancellable = null }) => {
     return {}
   }
 
-  const queryParameters = {
-    crumb: yahooMeta.crumb,
-  }
-
-  const url = RSS_NEWS_ENDPOINT.replace('{SYMBOL}', symbol)
+  const { url, params: queryParameters } = buildNewsListRequest({ symbol, crumb: yahooMeta.crumb })
 
   const response = await fetch({
     url,

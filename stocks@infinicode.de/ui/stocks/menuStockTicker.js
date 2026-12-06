@@ -5,7 +5,7 @@ import Pango from 'gi://Pango'
 import St from 'gi://St'
 import { boxOrientation } from '../compat.js'
 
-import { currencyPrefix, displayQuote } from '../../lib/quoteRow.js'
+import { generateTickerInformation, getBatch, getBatchCount, getEnabledSymbols } from '../../lib/ticker.js'
 import { getStockColorStyleClass, isNullOrEmpty, roundOrDefault } from '../../lib/data.js'
 import { STOCKS_PORTFOLIOS, STOCKS_SYMBOL_PAIRS, STOCKS_TICKER_INTERVAL, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES } from '../../services/settings.js'
 
@@ -64,15 +64,7 @@ export const MenuStockTicker = GObject.registerClass({
   }
 
   _getEnabledSymbols () {
-    const tickerEnabledItems = []
-
-    this._settings.portfolios.forEach(item => item.symbols.forEach(item => {
-      if (item.showInTicker) {
-        tickerEnabledItems.push(item)
-      }
-    }))
-
-    return tickerEnabledItems
+    return getEnabledSymbols(this._settings.portfolios)
   }
 
   async _sync () {
@@ -112,7 +104,7 @@ export const MenuStockTicker = GObject.registerClass({
       this._quoteSummariesCache = [...yahooQuoteSummaries, ...otherQuoteSummaries]
     }
 
-    const tickerBatch = this._getBatch(tickerEnabledItems, this._visibleStockIndex, this._settings.ticker_stock_amount)
+    const tickerBatch = getBatch(tickerEnabledItems, this._visibleStockIndex, this._settings.ticker_stock_amount)
     this._createMenuTicker({ tickerBatch, quoteSummaries: this._quoteSummariesCache })
   }
 
@@ -310,7 +302,7 @@ export const MenuStockTicker = GObject.registerClass({
 
   _showNextStock () {
     const enabled = this._getEnabledSymbols()
-    const batchCount = Math.ceil(enabled.length / this._settings.ticker_stock_amount)
+    const batchCount = getBatchCount(enabled.length, this._settings.ticker_stock_amount)
     this._visibleStockIndex = (this._visibleStockIndex + 1) % Math.max(batchCount, 1)
     this._sync().catch(e => console.error(e))
   }
@@ -349,17 +341,7 @@ export const MenuStockTicker = GObject.registerClass({
   }
 
   _generateTickerInformation (quoteSummary) {
-    const { price, change, changePercent, marketTag } = displayQuote(quoteSummary, this._settings.show_ticker_off_market_prices)
-
-    return {
-      name: quoteSummary.FullName,
-      currencySymbol: currencyPrefix(quoteSummary.CurrencySymbol),
-      price,
-      change,
-      changePercent,
-      marketTag,
-      symbol: quoteSummary.Symbol
-    }
+    return generateTickerInformation(quoteSummary, this._settings.show_ticker_off_market_prices)
   }
 
   _addMarketTag (box, marketTag) {
@@ -375,22 +357,5 @@ export const MenuStockTicker = GObject.registerClass({
     tagLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
 
     box.add_child(tagLabel)
-  }
-
-  _getBatch (items, index, amount) {
-    if (isNullOrEmpty(items)) {
-      return []
-    }
-
-    const batchCount = Math.ceil(items.length / amount)
-    const normalizedIndex = ((index % batchCount) + batchCount) % batchCount
-    const start = normalizedIndex * amount
-
-    const batch = []
-    for (let i = 0; i < amount; i++) {
-      batch.push(items[(start + i) % items.length])
-    }
-
-    return batch
   }
 })

@@ -1,6 +1,8 @@
 import Gio from 'gi://Gio'
 import Soup from 'gi://Soup'
 
+import { buildQueryString } from '../lib/url.js'
+
 const DEFAULT_TIME_OUT_IN_SECONDS = 10
 const DEFAULT_CHROME_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
 
@@ -43,28 +45,9 @@ const appendCookies = (message, rawCookies) => {
   Soup.cookies_to_request(cookies, message)
 }
 
-const generateQueryString = params => {
-  if (!params) {
-    return ''
-  }
-
-  // filter items without value & create pair list of paramName=paramValue
-  const paramKeyValues = Object.keys(params).filter(paramName => params[paramName]).map(paramName => {
-    let paramValue = params[paramName]
-
-    if (typeof paramValue === 'boolean') {
-      paramValue = paramValue ? 1 : 0
-    }
-
-    return `${paramName}=${paramValue}`
-  })
-
-  return `?${paramKeyValues.join('&')}`
-}
-
 export const fetch = ({ url, method = 'GET', headers, queryParameters, customHttpSession, cookies = null, cancellable = null }) => {
   return new Promise((resolve, reject) => {
-    url = url + generateQueryString(queryParameters)
+    url = url + buildQueryString(queryParameters)
 
     const request_message = Soup.Message.new(method, url)
 

@@ -1,47 +1,14 @@
 import GLib from 'gi://GLib'
 
-import { FINANCE_PROVIDER } from '../lib/meta/generic.js'
-
 import { decodeBase64JsonOrDefault, isNullOrEmpty, isNullOrUndefined } from '../lib/data.js'
+import {
+  DEFAULT_PORTFOLIO_DATA, DEFAULT_SYMBOL_DATA, STOCKS_PORTFOLIOS, STOCKS_REFRESH_INTERVAL, STOCKS_SELECTED_PORTFOLIO,
+  STOCKS_SHOW_OFF_MARKET_TICKER_PRICES, STOCKS_SYMBOL_PAIRS, STOCKS_TICKER_DISPLAY_VARIATION, STOCKS_TICKER_INTERVAL,
+  STOCKS_TICKER_STOCK_AMOUNT, STOCKS_TRANSACTIONS, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES, STOCKS_YAHOO_META,
+  POSITION_IN_PANEL_KEY, convertOldSettingsFormat, ensureHealthyStockItemStructure, isOldSettingsFormat, migratePortfolios
+} from '../lib/settingsData.js'
 
-export const POSITION_IN_PANEL_KEY = 'position-in-panel'
-export const STOCKS_SYMBOL_PAIRS = 'symbol-pairs'
-export const STOCKS_PORTFOLIOS = 'portfolios'
-export const STOCKS_TRANSACTIONS = 'transactions'
-export const STOCKS_TICKER_INTERVAL = 'ticker-interval'
-export const STOCKS_REFRESH_INTERVAL = 'refresh-interval'
-export const STOCKS_SHOW_OFF_MARKET_TICKER_PRICES = 'show-ticker-off-market-prices'
-export const STOCKS_TICKER_STOCK_AMOUNT = 'ticker-stock-amount'
-export const STOCKS_SELECTED_PORTFOLIO = 'selected-portfolio'
-export const STOCKS_TICKER_DISPLAY_VARIATION = 'ticker-display-variation'
-export const STOCKS_USE_PROVIDER_INSTRUMENT_NAMES = 'use-provider-instrument-names'
-export const STOCKS_YAHOO_META = 'yahoo-meta'
-
-export const DEFAULT_SYMBOL_DATA = [
-  {
-    symbol: 'BABA',
-    name: 'Alibaba (NY)',
-    showInTicker: true,
-    provider: FINANCE_PROVIDER.YAHOO
-  }
-]
-
-export const DEFAULT_PORTFOLIO_DATA = [
-  {
-    id: 'e3e619c6c567328e22f79bfd647b3003',
-    name: 'List 1',
-    symbols: [
-      DEFAULT_SYMBOL_DATA
-    ]
-  }
-]
-
-export const convertOldSettingsFormat = rawString => rawString.split('-&&-').map(symbolPairString => ({
-  name: symbolPairString.split('-§§-')[0],
-  symbol: symbolPairString.split('-§§-')[1],
-  showInTicker: true,
-  provider: FINANCE_PROVIDER.YAHOO
-}))
+export * from '../lib/settingsData.js'
 
 export const SettingsHandler = class SettingsHandler {
   constructor (settings) {
@@ -255,12 +222,7 @@ export const SettingsHandler = class SettingsHandler {
   _validatePortfolioItems (rawString) {
     if (!rawString) {
       // try migration from old stuff
-      const migrated = [
-        {
-          ...DEFAULT_PORTFOLIO_DATA[0],
-          symbols: this.symbol_pairs
-        }
-      ]
+      const migrated = migratePortfolios(this.symbol_pairs)
 
       this._settings.set_string(STOCKS_PORTFOLIOS, GLib.base64_encode(JSON.stringify(migrated)))
 
@@ -275,7 +237,7 @@ export const SettingsHandler = class SettingsHandler {
      * For backwards compatiblity intercept here if it contains certain string -&&- && -§§-
      * if we found old format convert to new format and save
      */
-    if (rawString.includes('-&&-') && rawString.includes('-§§-')) {
+    if (isOldSettingsFormat(rawString)) {
       try {
         let newData = convertOldSettingsFormat(rawString)
 
@@ -293,11 +255,6 @@ export const SettingsHandler = class SettingsHandler {
   }
 
   _ensureHealthyStockItemStructure (stockItems) {
-    return stockItems.map(item => ({
-      name: item.name || '',
-      symbol: item.symbol || '',
-      showInTicker: isNullOrUndefined(item.showInTicker) ? true : item.showInTicker,
-      provider: item.provider || FINANCE_PROVIDER.YAHOO
-    }))
+    return ensureHealthyStockItemStructure(stockItems)
   }
 }
