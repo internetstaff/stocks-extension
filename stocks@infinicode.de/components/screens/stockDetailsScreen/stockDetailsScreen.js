@@ -30,6 +30,10 @@ export const StockDetailsScreen = GObject.registerClass({
     this._portfolioId = portfolioId
     this._selectedChartRange = CHART_RANGES.INTRADAY
     this._quoteSummary = null
+    this._chartRequestId = 0
+    this._isDestroyed = false
+
+    this.connect('destroy', () => { this._isDestroyed = true })
 
     this._sync().catch(e => console.error(e))
   }
@@ -49,6 +53,10 @@ export const StockDetailsScreen = GObject.registerClass({
         settings: this._settings
       })
     ])
+
+    if (this._isDestroyed) {
+      return
+    }
 
     this._isIntrayDayChart = CHART_RANGES.INTRADAY === this._selectedChartRange
 
@@ -110,49 +118,28 @@ export const StockDetailsScreen = GObject.registerClass({
       }))
     })
 
+    this._chartRangeButtonGroup = chartRangeButtonGroup
+
     chartRangeButtonGroup.connect('clicked', (_, stButton) => {
       this._selectedChartRange = stButton.buttonData.value
-      this._sync().catch(e => console.error(e))
+
+      // only swap the chart instead of rebuilding the whole screen (including the clicked button)
+      this._updateChartSelection()
+      this._updateChart().catch(e => console.error(e))
     })
 
-    this._chart = new Chart({
-      data: quoteHistorical.Data,
-      x1: quoteHistorical.MarketStart,
-      x2: quoteHistorical.MarketEnd,
-      barData: quoteHistorical.VolumeData,
-      additionalYData: this._isIntrayDayChart ? [this._quoteSummary.PreviousClose] : [],
-      maxGapSize: CHART_RANGES_MAX_GAP[this._selectedChartRange],
-      onDraw: this._onChartDraw.bind(this)
-    })
+    this._chart = this._createChart(quoteHistorical)
 
     const chartValueHoverBox = new St.BoxLayout({
       style_class: 'chart-hover-box',
       x_align: Clutter.ActorAlign.CENTER
     })
 
-    const chartValueLabel = new St.Label({ style_class: 'chart-hover-label', text: `` })
-    const chartValueChangeLabel = new St.Label({ style_class: 'chart-hover-change-label', text: `` })
+    this._chartValueLabel = new St.Label({ style_class: 'chart-hover-label', text: `` })
+    this._chartValueChangeLabel = new St.Label({ style_class: 'chart-hover-change-label', text: `` })
 
-    chartValueHoverBox.add_child(chartValueLabel)
-    chartValueHoverBox.add_child(chartValueChangeLabel)
-
-    // TODO: figure out how we can determine if chart lost focus
-    this._chart.connect('chart-hover', (item, x, y) => {
-      if (!x) {
-        chartValueLabel.text = ''
-        chartValueChangeLabel.text = ''
-        return
-      }
-
-      const changePercentage = (this._quoteSummary.Close / y * 100) - 100
-      const changeAbsolute = roundOrDefault(this._quoteSummary.Close - y)
-
-      const changeColorStyleClass = getStockColorStyleClass(changePercentage)
-
-      chartValueLabel.text = `${toLocalDateFormat(x, Translations.FORMATS.DEFAULT_DATE_TIME)} ${roundOrDefault(y)}`
-      chartValueChangeLabel.text = `(${changeAbsolute} / ${roundOrDefault(changePercentage)} %)`
-      chartValueChangeLabel.style_class = `chart-hover-change-label ${changeColorStyleClass}`
-    })
+    chartValueHoverBox.add_child(this._chartValueLabel)
+    chartValueHoverBox.add_child(this._chartValueChangeLabel)
 
     this.add_child(searchBar)
 
@@ -162,6 +149,78 @@ export const StockDetailsScreen = GObject.registerClass({
     this.add_child(chartRangeButtonGroup)
     this.add_child(this._chart)
     this.add_child(chartValueHoverBox)
+  }
+
+  _createChart (quoteHistorical) {
+    const chart = new Chart({
+      data: quoteHistorical.Data,
+      x1: quoteHistorical.MarketStart,
+      x2: quoteHistorical.MarketEnd,
+      barData: quoteHistorical.VolumeData,
+      additionalYData: this._isIntrayDayChart ? [this._quoteSummary.PreviousClose] : [],
+      maxGapSize: CHART_RANGES_MAX_GAP[this._selectedChartRange],
+      onDraw: this._onChartDraw.bind(this),
+      emptyText: Translations.CHART.NO_DATA
+    })
+
+    // TODO: figure out how we can determine if chart lost focus
+    chart.connect('chart-hover', (item, x, y) => {
+      if (!x) {
+        this._chartValueLabel.text = ''
+        this._chartValueChangeLabel.text = ''
+        return
+      }
+
+      const changePercentage = (this._quoteSummary.Close / y * 100) - 100
+      const changeAbsolute = roundOrDefault(this._quoteSummary.Close - y)
+
+      const changeColorStyleClass = getStockColorStyleClass(changePercentage)
+
+      this._chartValueLabel.text = `${toLocalDateFormat(x, Translations.FORMATS.DEFAULT_DATE_TIME)} ${roundOrDefault(y)}`
+      this._chartValueChangeLabel.text = `(${changeAbsolute} / ${roundOrDefault(changePercentage)} %)`
+      this._chartValueChangeLabel.style_class = `chart-hover-change-label ${changeColorStyleClass}`
+    })
+
+    return chart
+  }
+
+  _updateChartSelection () {
+    this._chartRangeButtonGroup._content.get_children().forEach(stButton => {
+      if (stButton.buttonData.value === this._selectedChartRange) {
+        stButton.add_style_class_name('selected')
+      } else {
+        stButton.remove_style_class_name('selected')
+      }
+    })
+  }
+
+  async _updateChart () {
+    const requestId = ++this._chartRequestId
+
+    const quoteHistorical = await FinanceService.getHistoricalQuotes({
+      symbol: this._passedQuoteSummary.Symbol,
+      provider: this._passedQuoteSummary.Provider,
+      range: this._selectedChartRange,
+      settings: this._settings
+    })
+
+    // screen replaced / destroyed or another range was selected in the meantime
+    if (this._isDestroyed || requestId !== this._chartRequestId) {
+      return
+    }
+
+    this._isIntrayDayChart = CHART_RANGES.INTRADAY === this._selectedChartRange
+
+    const oldChart = this._chart
+    const newChart = this._createChart(quoteHistorical)
+
+    this._chartValueLabel.text = ''
+    this._chartValueChangeLabel.text = ''
+
+    this.insert_child_below(newChart, oldChart)
+    this._chart = newChart
+
+    oldChart.destroy()
   }
 
   _onChartDraw ({ width, height, cairoContext, secondaryColor }) {

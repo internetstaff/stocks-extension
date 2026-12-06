@@ -298,6 +298,10 @@ msgstr ""
 msgid "Sell"
 msgstr ""
 
+#: stocks@infinicode.de/helpers/translations.js:95
+msgid "No chart data available"
+msgstr "Geen grafiekgegevens beschikbaar"
+
 #: stocks@infinicode.de/helpers/translations.js:90
 msgid "1D"
 msgstr "1D"

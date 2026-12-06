@@ -92,6 +92,7 @@ export const initTranslations = (_) => {
         MONTH: _('1M'),
         HALF_YEAR: _('6M'),
         YEAR_TO_DATE: _('YTD'),
+      NO_DATA: _('No chart data available'),
         YEAR: _('1Y'),
         FIVE_YEARS: _('5Y'),
         MAX: _('Max'),

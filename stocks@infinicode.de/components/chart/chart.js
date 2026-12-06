@@ -12,7 +12,7 @@ export const Chart = GObject.registerClass({
     }
   }
 }, class Chart extends St.DrawingArea {
-  _init ({ data, x1, x2, barData, onDraw, additionalYData, maxGapSize }) {
+  _init ({ data, x1, x2, barData, onDraw, additionalYData, maxGapSize, emptyText }) {
     super._init({
       style_class: 'chart',
       reactive: true
@@ -32,6 +32,7 @@ export const Chart = GObject.registerClass({
     this._selectedX = null
     this._selectedY = null
     this._onDraw = onDraw
+    this._emptyText = emptyText || ''
     this._additionalYData = additionalYData || []
     this._userLines = []
 
@@ -41,22 +42,28 @@ export const Chart = GObject.registerClass({
     this.connect('leave-event', this._onLeave.bind(this))
   }
 
+  // get_width/get_height return the preferred size for actors that were not allocated yet,
+  // so also check for a real allocation, otherwise Clutter warns about stage views
+  _isReady () {
+    return !!this.get_stage() && this.has_allocation() && this.get_width() > 0 && this.get_height() > 0
+  }
+
   _draw () {
     if (isNullOrEmpty(this.data)) {
-      // TODO: show empty content hint
+      this._draw_empty_hint()
       return
     }
 
     // Check if the actor has been allocated before trying to draw
-    if (!this.get_stage() || this.get_width() === 0 || this.get_height() === 0) {
+    if (!this._isReady()) {
       return
     }
 
     const cairoContext = this.get_context()
     const [width, height] = this.get_surface_size()
 
-    this.width = width
-    this.height = height
+    this._surfaceWidth = width
+    this._surfaceHeight = height
 
     // get primary color from themes
     const themeNode = this.get_theme_node()
@@ -85,6 +92,31 @@ export const Chart = GObject.registerClass({
     }
 
     // dispose cairo stuff
+    cairoContext.$dispose()
+  }
+
+  _draw_empty_hint () {
+    if (!this._emptyText || !this._isReady()) {
+      return
+    }
+
+    const [width, height] = this.get_surface_size()
+
+    if (width === 0 || height === 0) {
+      return
+    }
+
+    const cairoContext = this.get_context()
+    const fgColor = this.get_theme_node().get_foreground_color()
+
+    cairoContext.setSourceRGBA(fgColor.red, fgColor.green, fgColor.blue, 0.6)
+    cairoContext.selectFontFace('sans-serif', 0, 0)
+    cairoContext.setFontSize(14)
+
+    const extents = cairoContext.textExtents(this._emptyText)
+    cairoContext.moveTo((width - extents.width) / 2 - extents.xBearing, (height - extents.height) / 2 - extents.yBearing)
+    cairoContext.showText(this._emptyText)
+
     cairoContext.$dispose()
   }
 
@@ -234,7 +266,7 @@ export const Chart = GObject.registerClass({
     }
 
     // Check if the actor has been allocated before getting position
-    if (!this.get_stage() || this.get_width() === 0 || this.get_height() === 0) {
+    if (!this._isReady()) {
       return
     }
 
@@ -268,7 +300,7 @@ export const Chart = GObject.registerClass({
     }
 
     // Check if the actor has been allocated before getting position
-    if (!this.get_stage() || this.get_width() === 0 || this.get_height() === 0) {
+    if (!this._isReady()) {
       return
     }
 
@@ -284,7 +316,7 @@ export const Chart = GObject.registerClass({
 
     const [minValueX, maxValueX] = this.getXRange()
 
-    const hoveredValueX = this.decodeValue(chartX, minValueX, maxValueX, 0, this.width)
+    const hoveredValueX = this.decodeValue(chartX, minValueX, maxValueX, 0, this._surfaceWidth)
     const originalValueX = closest(this.data.filter(data => data[1] !== null).map(data => data[0]), hoveredValueX)
 
     const tsItem = this.data.find(data => data[0] === originalValueX)
@@ -301,6 +333,12 @@ export const Chart = GObject.registerClass({
     this._selectedY = null
 
     this.emit('chart-hover', null, null)
+
+    // leave-event can fire while the chart is being replaced/destroyed (range switch),
+    // queueing a repaint on an actor without allocation makes Clutter warn
+    if (!this._isReady()) {
+      return
+    }
 
     this.queue_repaint()
   }
