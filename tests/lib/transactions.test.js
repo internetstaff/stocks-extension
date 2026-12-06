@@ -1,4 +1,4 @@
-import { test, pending, equal, deepEqual, ok, approx } from '../harness.js'
+import { test, equal, deepEqual, ok, approx } from '../harness.js'
 import './setup.js'
 import { calculateTransactions, upsertTransaction, removeTransaction, validate } from '../../stocks@infinicode.de/lib/transactions.js'
 import { Translations } from '../../stocks@infinicode.de/lib/translations.js'
@@ -303,23 +303,23 @@ test('validate reports amount before price before date', () => {
   equal(validate({ amount: '1', price: 'x', date: 'x' }), Translations.TRANSACTIONS.INVALID_PRICE)
 })
 
-pending('validate rejects amount with trailing garbage', 'parseInt accepts "12abc"', () => {
+test('validate rejects amount with trailing garbage', () => {
   equal(validate({ ...valid, amount: '12abc' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
 })
 
-pending('validate rejects fractional amount (message says whole number)', 'parseInt accepts "1.5" and save silently truncates it to 1', () => {
+test('validate rejects fractional amount (message says whole number)', () => {
   equal(validate({ ...valid, amount: '1.5' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
 })
 
-pending('validate rejects negative amount', 'parseInt accepts "-3"', () => {
+test('validate rejects negative amount', () => {
   equal(validate({ ...valid, amount: '-3' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
 })
 
-pending('validate rejects price with trailing garbage', 'parseFloat accepts "12abc"', () => {
+test('validate rejects price with trailing garbage', () => {
   equal(validate({ ...valid, price: '12abc' }), Translations.TRANSACTIONS.INVALID_PRICE)
 })
 
-pending('validate rejects negative price', 'parseFloat accepts "-1"', () => {
+test('validate rejects negative price', () => {
   equal(validate({ ...valid, price: '-1' }), Translations.TRANSACTIONS.INVALID_PRICE)
 })
 
@@ -334,4 +334,22 @@ test('quote timestamp near local midnight still matches the local day', () => {
   equal(calculateTransactions([buy('b1', '2025-06-15', 10, 100)], late).today, 200)
   equal(calculateTransactions([buy('b1', '2025-06-15', 10, 100)], early).today, 200)
   equal(calculateTransactions([buy('b1', '2025-06-14', 10, 100)], early).today, 100)
+})
+
+test('validate accepts zero price and whole number strings with whitespace', () => {
+  equal(validate({ ...valid, price: '0' }), undefined)
+  equal(validate({ ...valid, amount: ' 7 ' }), undefined)
+})
+
+test('validate rejects zero amount, infinity and non finite values', () => {
+  equal(validate({ ...valid, amount: '0' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
+  equal(validate({ ...valid, amount: 'Infinity' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
+  equal(validate({ ...valid, price: 'Infinity' }), Translations.TRANSACTIONS.INVALID_PRICE)
+  equal(validate({ ...valid, price: '1e3' }), undefined)
+})
+
+test('upsert stores exactly what validate accepts', () => {
+  const result = upsertTransaction({}, 'p1', 'ABC', { type: 'buy', date: '2024-01-01', amount: '10', price: '0.5' }, ids())
+  deepEqual(result.p1.ABC[0].amount, 10)
+  deepEqual(result.p1.ABC[0].price, 0.5)
 })

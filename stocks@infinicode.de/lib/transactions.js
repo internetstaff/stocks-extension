@@ -113,8 +113,8 @@ export const upsertTransaction = (transactions, portfolioId, symbol, transaction
 
   const updatedItem = {
     ...transaction,
-    price: parseFloat(transaction.price),
-    amount: parseInt(transaction.amount),
+    price: Number(transaction.price),
+    amount: Number(transaction.amount),
   }
 
   if (transaction.id) {
@@ -144,12 +144,15 @@ export const removeTransaction = (transactions, portfolioId, symbol, transaction
   return result
 }
 
+// Strict number check: Number() rejects trailing garbage, unlike parseInt/parseFloat, but treats '' as 0
+const isNumeric = value => String(value ?? '').trim() !== '' && Number.isFinite(Number(value))
+
 export const validate = (transaction) => {
-  if (isNaN(parseInt(transaction.amount))) {
+  if (!isNumeric(transaction.amount) || !Number.isInteger(Number(transaction.amount)) || Number(transaction.amount) <= 0) {
     return Translations.TRANSACTIONS.INVALID_AMOUNT
   }
 
-  if (isNaN(parseFloat(transaction.price))) {
+  if (!isNumeric(transaction.price) || Number(transaction.price) < 0) {
     return Translations.TRANSACTIONS.INVALID_PRICE
   }
 
