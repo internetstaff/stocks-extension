@@ -6,6 +6,7 @@ import { PortfolioItem } from './portfolioItem.js'
 import { SettingsHandler, STOCKS_PORTFOLIOS } from '../../services/settings.js'
 import { appendItem, findById, findIndexById, moveItem, removeItem } from '../../lib/portfolios.js'
 import { Translations } from '../../lib/translations.js'
+import { formatString } from '../../lib/format.js'
 
 const SETTING_KEYS_TO_REFRESH = [
   STOCKS_PORTFOLIOS
@@ -59,7 +60,7 @@ export const PortfolioModelList = GObject.registerClass({
   }
 
   append () {
-    const name = Translations.SETTINGS.DEFAULT_PORTFOLIO_NAME.format(this.#items.length + 1)
+    const name = formatString(Translations.SETTINGS.DEFAULT_PORTFOLIO_NAME, this.#items.length + 1)
 
     const newItem = new PortfolioItem()
 

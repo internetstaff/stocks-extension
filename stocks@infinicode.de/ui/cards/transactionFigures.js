@@ -5,6 +5,7 @@ import { boxOrientation } from '../compat.js'
 
 import { formatChange, formatMoney, formatPercent, getStockColorStyleClass, isNullOrUndefined } from '../../lib/data.js'
 import { Translations } from '../../lib/translations.js'
+import { formatString } from '../../lib/format.js'
 
 const FOOTER_COLUMNS = 2
 
@@ -40,7 +41,7 @@ export const TransactionFigures = GObject.registerClass({
       const sublines = [formatPercent(gainPercent)]
 
       if (!isNullOrUndefined(annualizedPercent)) {
-        sublines.push(Translations.TRANSACTIONS.PER_YEAR.format(formatPercent(annualizedPercent)))
+        sublines.push(formatString(Translations.TRANSACTIONS.PER_YEAR, formatPercent(annualizedPercent)))
       }
 
       columns.add_child(this._createColumn({

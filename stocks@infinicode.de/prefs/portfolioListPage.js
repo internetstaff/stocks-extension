@@ -4,6 +4,7 @@ import Gio from 'gi://Gio'
 import Gtk from 'gi://Gtk'
 
 import { Translations } from '../lib/translations.js'
+import { formatString } from '../lib/format.js'
 
 import { confirmRemoval } from './subcomponents/confirmRemoval.js'
 import { NewItemModel } from './subcomponents/newItemModel.js'
@@ -50,7 +51,7 @@ class PortfolioListPreferenceGroup extends Adw.PreferencesGroup {
 
       confirmRemoval(
         self,
-        Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT.format(item.name),
+        formatString(Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT, item.name),
         Translations.SETTINGS.REMOVE_PORTFOLIO_WARNING,
         () => self._portfolioModelList.remove(id))
     })
@@ -87,7 +88,7 @@ class PortfolioListPreferenceGroup extends Adw.PreferencesGroup {
       const window = this.get_root()
 
       const symbolsListPage = new SymbolsListPage(row.item, this._settings)
-      const subPage = new SubPage(Translations.SETTINGS.TITLE_PORTFOLIO_SYMBOLS.format(row.item.name || '-'), symbolsListPage)
+      const subPage = new SubPage(formatString(Translations.SETTINGS.TITLE_PORTFOLIO_SYMBOLS, row.item.name || '-'), symbolsListPage)
 
       // Each opened sub-page owns its own model; release its settings handler once the sub-page
       // is closed (or the window is closed, which unmaps it as well).

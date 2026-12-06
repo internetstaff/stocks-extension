@@ -7,6 +7,7 @@ import { IconButton } from '../buttons/iconButton.js'
 import { TransactionFigures } from './transactionFigures.js'
 import { annualizedPercent, formatAmount, formatDate, formatDuration, formatMoney } from '../../lib/data.js'
 import { Translations } from '../../lib/translations.js'
+import { formatString } from '../../lib/format.js'
 import { TRANSACTION_TYPES } from '../../lib/meta/generic.js'
 
 import * as TransactionService from '../../services/transactionService.js'
@@ -100,7 +101,7 @@ export const TransactionCard = GObject.registerClass({
         style_class: 'additional-stock-information-label small-text fwb'
       })
 
-      additionalInformationLabel.text = `${Translations.TRANSACTIONS.UNSOLD_ITEMS.format(this.cardItem.amount - this.cardItem.sold)}`
+      additionalInformationLabel.text = `${formatString(Translations.TRANSACTIONS.UNSOLD_ITEMS, this.cardItem.amount - this.cardItem.sold)}`
 
       stockInformationBox.add_child(additionalInformationLabel)
     }
@@ -120,7 +121,7 @@ export const TransactionCard = GObject.registerClass({
     const isOpenBuy = this.cardItem.type === TRANSACTION_TYPES.BUY && this.cardItem.amount - (this.cardItem.soldAmount || 0) > 0
     const duration = isOpenBuy ? formatDuration(this.cardItem.date) : null
 
-    return duration ? `${date} · ${Translations.TRANSACTIONS.HELD.format(duration)}` : date
+    return duration ? `${date} · ${formatString(Translations.TRANSACTIONS.HELD, duration)}` : date
   }
 
   _createQuickIconBox () {

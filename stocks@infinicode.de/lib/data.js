@@ -1,6 +1,7 @@
 import GLib from 'gi://GLib'
 import { currencyPrefix, signOf } from './quoteRow.js'
 import { Translations } from './translations.js'
+import { formatString } from './format.js'
 
 let CACHE = {}
 const CACHE_TIME = 10 * 1000
@@ -160,15 +161,15 @@ export const formatDuration = (from, to = new Date()) => {
 
   if (years > 0) {
     return months > 0
-      ? `${Translations.TRANSACTIONS.DURATION_YEARS.format(years)} ${Translations.TRANSACTIONS.DURATION_MONTHS.format(months)}`
-      : Translations.TRANSACTIONS.DURATION_YEARS.format(years)
+      ? `${formatString(Translations.TRANSACTIONS.DURATION_YEARS, years)} ${formatString(Translations.TRANSACTIONS.DURATION_MONTHS, months)}`
+      : formatString(Translations.TRANSACTIONS.DURATION_YEARS, years)
   }
 
   if (months > 0) {
-    return Translations.TRANSACTIONS.DURATION_MONTHS.format(months)
+    return formatString(Translations.TRANSACTIONS.DURATION_MONTHS, months)
   }
 
-  return Translations.TRANSACTIONS.DURATION_DAYS.format(Math.floor((to - start) / (24 * 60 * 60 * 1000)))
+  return formatString(Translations.TRANSACTIONS.DURATION_DAYS, Math.floor((to - start) / (24 * 60 * 60 * 1000)))
 }
 
 // Compound annual growth rate in percent, only meaningful once held for a year or more

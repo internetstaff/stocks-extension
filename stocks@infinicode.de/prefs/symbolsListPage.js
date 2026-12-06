@@ -4,6 +4,7 @@ import Gio from 'gi://Gio'
 import Gtk from 'gi://Gtk'
 
 import { Translations } from '../lib/translations.js'
+import { formatString } from '../lib/format.js'
 import { SettingsHandler } from '../services/settings.js'
 
 import { confirmRemoval } from './subcomponents/confirmRemoval.js'
@@ -48,7 +49,7 @@ class SymbolListPreferenceGroup extends Adw.PreferencesGroup {
 
       confirmRemoval(
         self,
-        Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT.format(item.name || item.symbol),
+        formatString(Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT, item.name || item.symbol),
         Translations.SETTINGS.REMOVE_SYMBOL_WARNING,
         () => self._symbolModelList.remove(id))
     })
