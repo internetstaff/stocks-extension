@@ -39,6 +39,9 @@ export const AboutPage = GObject.registerClass({
           label: Translations.EXTENSION.DESCRIPTION,
           hexpand: false,
           vexpand: false,
+          wrap: true,
+          justify: Gtk.Justification.CENTER,
+          max_width_chars: 60
         })
         extensionHeaderBox.append(extensionTaskbarLabel)
         extensionHeaderBox.append(projectDescriptionLabel)

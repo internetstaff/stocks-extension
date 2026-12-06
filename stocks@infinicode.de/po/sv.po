@@ -28,8 +28,8 @@ msgid "Stocks Extension"
 msgstr "Aktietillägg"
 
 #: stocks@infinicode.de/helpers/translations.js:7
-msgid "A extension to display stock quotes in GNOME Shell Panel"
-msgstr "Ett tillägg som visar aktiekurser i GNOME Shell-panelen"
+msgid "Track stock quotes in your GNOME Shell panel, with portfolios, price charts, news and transaction tracking."
+msgstr "Följ aktiekurser i din GNOME Shell-panel, med portföljer, kursdiagram, nyheter och transaktionsspårning."
 
 #: stocks@infinicode.de/helpers/translations.js:9
 msgid "back"

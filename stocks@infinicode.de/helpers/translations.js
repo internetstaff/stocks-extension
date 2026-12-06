@@ -4,7 +4,7 @@ export const initTranslations = (_) => {
   Translations = {
     EXTENSION: {
       NAME: _('Stocks Extension'),
-      DESCRIPTION: _('A extension to display stock quotes in GNOME Shell Panel')
+      DESCRIPTION: _('Track stock quotes in your GNOME Shell panel, with portfolios, price charts, news and transaction tracking.')
     },
     BACK: _('back'),
     FILTER_PLACEHOLDER: _('Filter Results'),
