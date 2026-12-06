@@ -2,11 +2,24 @@
 
 ## [Unreleased]
 
+### Added
+- Move a stock and its transactions to another portfolio from the symbol list in preferences (merges if the target already lists it)
+- Date picker in the transaction form, with typed entry and year paging; new transactions get a fixed midnight time so same-day buys and sells order predictably
+- Inline confirmation before deleting a transaction
+- Confirmation dialogs before removing a symbol or portfolio in settings
+- "No chart data available" hint when Yahoo returns no data points (e.g. 1D on weekends)
+
 ### Changed
+- Redesigned the transaction cards: currency-prefixed, signed figures in a Cost/Value/Gain layout, with held duration and annualized return, formatted for the system locale
+- Redesigned the stock KeyData screen: price header with colored change, Open/High/Low and Prev. Close/Close/Volume grid, localized timestamps, and a chart that fills the remaining space and is drawn green above and red below the reference (previous close on 1D)
+- Redesigned the news cards: dimmed timestamp above the headline, dotted rules removed, feed-truncated summaries normalized to a single ellipsis and length-capped, tighter spacing
+- The selected item in a button group is now highlighted with a filled accent pill instead of an underline
 - README screenshots updated
 - `make` no longer rewrites the translation template when only its creation date would change
 
 ### Fixed
+- Removing a symbol or portfolio in settings now also deletes its transactions (kept while the same symbol is still listed in the portfolio)
+- Changing the chart range no longer rebuilds the whole screen, which caused Clutter allocation warnings in the journal
 - "Object BoxPointer has been already deallocated" warning in the journal after disabling the extension
 - Signal handlers on the panel menu and the internal event bus are now disconnected when the extension is disabled
 - Restoring a list's scroll position no longer runs after the list has been destroyed, and no longer stacks up multiple pending restores
