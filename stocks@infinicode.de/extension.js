@@ -71,13 +71,16 @@ const StocksMenuButton = GObject.registerClass(class StocksMenuButton extends Pa
 
     this._screenWrapper = new ScreenWrapper({
       mainEventHandler: this._mainEventHandler,
-      settings: this._settings,
-      extensionObject: this._extensionObject
+      settings: this._settings
     })
     bin.add_child(this._screenWrapper)
 
     // Bind events
-    this._mainEventHandler.connectObject('hide-panel', () => this.menu.close(), this)
+    this._mainEventHandler.connectObject(
+      'hide-panel', () => this.menu.close(),
+      'open-preferences', () => this._extensionObject.openPreferences(),
+      this
+    )
     this._settingsChangedId = this._settings.connect('changed', this._sync.bind(this))
 
     this.menu.connectObject(

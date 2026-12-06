@@ -14,14 +14,13 @@ export const SearchBar = GObject.registerClass({
     'refresh': {}
   }
 }, class SearchBar extends St.BoxLayout {
-  _init ({ back_screen_name, additionalDataForBackScreen, showRefreshIcon = true, showFilterInputBox = true, additionalIcons, mainEventHandler, extensionObject } = {}) {
+  _init ({ back_screen_name, additionalDataForBackScreen, showRefreshIcon = true, showFilterInputBox = true, additionalIcons, mainEventHandler } = {}) {
     super._init({
       style_class: 'search-bar',
       x_expand: true
     })
 
     this._mainEventHandler = mainEventHandler
-    this._extensionObject = extensionObject
     this.back_screen_name = back_screen_name
     this.additionalDataForBackScreen = additionalDataForBackScreen
     this.additionalIcons = additionalIcons
@@ -33,8 +32,6 @@ export const SearchBar = GObject.registerClass({
 
     this.add_child(this._searchAreaBox)
     this.add_child(this._buttonBox)
-
-    this.connect('destroy', this._onDestroy.bind(this))
   }
 
   _createSearchArea ({ showFilterInputBox }) {
@@ -110,9 +107,7 @@ export const SearchBar = GObject.registerClass({
       icon_size: 18,
       onClick: () => {
         this._mainEventHandler.emit('hide-panel')
-        if (this._extensionObject && this._extensionObject.openPreferences) {
-          this._extensionObject.openPreferences()
-        }
+        this._mainEventHandler.emit('open-preferences')
       }
     })
 
@@ -122,8 +117,5 @@ export const SearchBar = GObject.registerClass({
     buttonBox.add_child(settingsIconButton)
 
     return buttonBox
-  }
-
-  _onDestroy () {
   }
 })

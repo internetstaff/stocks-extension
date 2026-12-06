@@ -26,7 +26,7 @@ const SETTING_KEYS_TO_REFRESH = [
 export const StockOverviewScreen = GObject.registerClass({
   GTypeName: 'StockExtension_StockOverviewScreen'
 }, class StockOverviewScreen extends St.BoxLayout {
-  _init ({ mainEventHandler, settings, extensionObject }) {
+  _init ({ mainEventHandler, settings }) {
     super._init({
       style_class: 'screen stock-overview-screen',
       ...boxOrientation(Clutter.Orientation.VERTICAL)
@@ -40,8 +40,7 @@ export const StockOverviewScreen = GObject.registerClass({
     this._autoRefreshTimeoutId = null
 
     this._searchBar = new SearchBar({
-      mainEventHandler: this._mainEventHandler,
-      extensionObject: extensionObject
+      mainEventHandler: this._mainEventHandler
     })
     this._portfolioGroup = new ButtonGroup({ buttons: [], y_expand: false })
     this._list = new FlatList({ id: 'stock_overview', persistScrollPosition: false })

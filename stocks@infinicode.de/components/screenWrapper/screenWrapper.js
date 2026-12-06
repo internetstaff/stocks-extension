@@ -11,14 +11,13 @@ export const ScreenWrapper = GObject.registerClass({
       GTypeName: 'StockExtension_ScreenWrapper'
     },
     class ScreenWrapper extends St.Widget {
-      _init ({ mainEventHandler, settings, extensionObject }) {
+      _init ({ mainEventHandler, settings }) {
         super._init({
           style_class: 'screen-wrapper'
         })
 
         this._mainEventHandler = mainEventHandler
         this._settings = settings
-        this._extensionObject = extensionObject
 
         this._showScreenConnectId = this._mainEventHandler.connect('show-screen', (sender, { screen, additionalData }) => this.showScreen(screen, additionalData))
 
@@ -72,8 +71,7 @@ export const ScreenWrapper = GObject.registerClass({
           default:
             screen = new StockOverviewScreen({
               mainEventHandler: this._mainEventHandler,
-              settings: this._settings,
-              extensionObject: this._extensionObject
+              settings: this._settings
             })
             break
         }
