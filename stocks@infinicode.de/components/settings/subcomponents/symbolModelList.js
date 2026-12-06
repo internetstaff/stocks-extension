@@ -98,6 +98,29 @@ export const SymbolModelList = GObject.registerClass({
     }
   }
 
+  otherPortfolios () {
+    return this._settings.portfolios.filter(item => item.id !== this._portfolioId)
+  }
+
+  // moves the symbol and its transactions to another portfolio
+  moveToPortfolio (id, targetPortfolioId) {
+    const pos = this.#items.findIndex(item => item.id === id)
+
+    if (pos === -1) {
+      return
+    }
+
+    // make sure pending list changes are persisted before the settings handler reads them
+    this.save_items()
+
+    if (!this._settings.moveSymbolToPortfolio(this.#items[pos].symbol, this._portfolioId, targetPortfolioId)) {
+      return
+    }
+
+    this.#items.splice(pos, 1)
+    this.items_changed(pos, 1, 0)
+  }
+
   remove_transactions (symbol) {
     const transactions = this._settings.transactions
     const byPortfolio = transactions[this._portfolioId]

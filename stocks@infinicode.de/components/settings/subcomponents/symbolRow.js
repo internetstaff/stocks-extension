@@ -86,6 +86,8 @@ export const SymbolRow = GObject.registerClass({
     label.label = `${this.item.name} (${this.item.symbol}${this.item.showInTicker ? Translations.SETTINGS.SHOW_IN_TICKER_INFO : ''})`
     viewRowBox.append(label)
 
+    viewRowBox.append(this._renderMoveButton())
+
     const removeButton = new Gtk.Button({
       action_name: 'symbol.remove',
       icon_name: 'edit-delete-symbolic',
@@ -100,6 +102,38 @@ export const SymbolRow = GObject.registerClass({
         null)
 
     return viewRowBox
+  }
+
+  // popover listing the other portfolios; picking one moves the symbol and its transactions there
+  _renderMoveButton () {
+    const popoverBox = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 2 })
+    const popover = new Gtk.Popover({ child: popoverBox })
+
+    popover.connect('show', () => {
+      let child
+      while ((child = popoverBox.get_first_child())) {
+        popoverBox.remove(child)
+      }
+
+      this.symbolModelList.otherPortfolios().forEach(portfolio => {
+        const button = new Gtk.Button({ label: portfolio.name, has_frame: false })
+
+        button.connect('clicked', () => {
+          popover.popdown()
+          this.symbolModelList.moveToPortfolio(this.item.id, portfolio.id)
+        })
+
+        popoverBox.append(button)
+      })
+    })
+
+    return new Gtk.MenuButton({
+      icon_name: 'send-to-symbolic',
+      tooltip_text: Translations.MISC.MOVE_TO_PORTFOLIO,
+      has_frame: false,
+      popover,
+      visible: this.symbolModelList.otherPortfolios().length > 0
+    })
   }
 
   _renderEditRow () {

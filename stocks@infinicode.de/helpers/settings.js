@@ -196,6 +196,52 @@ export const SettingsHandler = class SettingsHandler {
     this.portfolios = portfolios
   }
 
+  // Moves a symbol and its transactions to another portfolio. If the target already
+  // lists the symbol, the transactions are merged into it.
+  moveSymbolToPortfolio (symbol, sourcePortfolioId, targetPortfolioId) {
+    if (sourcePortfolioId === targetPortfolioId) {
+      return false
+    }
+
+    const portfolios = this.portfolios
+    const source = portfolios.find(item => item.id === sourcePortfolioId)
+    const target = portfolios.find(item => item.id === targetPortfolioId)
+    const symbolItem = source && (source.symbols || []).find(item => item.symbol === symbol)
+
+    if (!symbolItem || !target) {
+      return false
+    }
+
+    source.symbols = source.symbols.filter(item => item !== symbolItem)
+    target.symbols = target.symbols || []
+
+    if (!target.symbols.some(item => item.symbol === symbol)) {
+      target.symbols.push(symbolItem)
+    }
+
+    const transactions = this.transactions
+
+    // keep transactions where they are while the source portfolio still lists the same symbol
+    if (!source.symbols.some(item => item.symbol === symbol)) {
+      const sourceTransactions = transactions[sourcePortfolioId] || {}
+      const moved = sourceTransactions[symbol]
+
+      if (moved && moved.length) {
+        const targetTransactions = transactions[targetPortfolioId] || {}
+        targetTransactions[symbol] = (targetTransactions[symbol] || []).concat(moved)
+        transactions[targetPortfolioId] = targetTransactions
+      }
+
+      delete sourceTransactions[symbol]
+    }
+
+    // transactions first: a failure in between leaves the stock listed in both rather than losing data
+    this.transactions = transactions
+    this.portfolios = portfolios
+
+    return true
+  }
+
   _validateStockItems (rawString) {
     let stockItems = this._migrateStockItemsFromV1Structure(rawString)
 

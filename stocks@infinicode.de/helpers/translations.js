@@ -116,6 +116,7 @@ export const initTranslations = (_) => {
     MISC: {
       SAVE: _('Save'),
       DELETE: _('Delete'),
+      MOVE_TO_PORTFOLIO: _('Move to portfolio…'),
       CANCEL: _('Cancel'),
       DATE: _('Date'),
       ALLTIME: _('Alltime'),
