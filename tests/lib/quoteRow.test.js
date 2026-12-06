@@ -1,6 +1,6 @@
-import { test, equal, deepEqual } from '../harness.js'
+import { test, equal, deepEqual, ok } from '../harness.js'
 import './setup.js'
-import { buildRowModel, currencyPrefix, displayQuote, pillTint, signOf } from '../../stocks@infinicode.de/lib/quoteRow.js'
+import { buildRowModel, currencyPrefix, displayQuote, pillTint } from '../../stocks@infinicode.de/lib/quoteRow.js'
 
 const quote = (overrides = {}) => ({
   Symbol: 'ABC', FullName: 'ABC Corp', CurrencySymbol: '$', MarketState: 'REGULAR',
@@ -16,35 +16,28 @@ test('currencyPrefix attaches symbols and spaces alphabetic codes', () => {
   equal(currencyPrefix(''), '')
 })
 
-test('signOf', () => {
-  equal(signOf(1), '+')
-  equal(signOf(-1), '−')
-  equal(signOf(0), '')
+test('pillTint is flat for no or zero change', () => {
+  const flat = pillTint(0)
+  for (const value of [null, undefined, 'abc']) equal(pillTint(value), flat)
 })
 
-test('pillTint is flat for no or zero change and capped at the maximum', () => {
-  equal(pillTint(0), 0.12)
-  equal(pillTint(null), 0.12)
-  equal(pillTint(undefined), 0.12)
-  equal(pillTint('abc'), 0.12)
-  equal(pillTint(6), 0.32)
-  equal(pillTint(-6), 0.32)
-  equal(pillTint(100), 0.32)
-})
-
-test('pillTint grows with the size of the move', () => {
-  const small = pillTint(0.1)
-  const medium = pillTint(1.5)
-  const large = pillTint(4)
-  equal(small < medium && medium < large, true)
+test('pillTint grows with the size of the move, symmetrically, up to a cap', () => {
+  const flat = pillTint(0)
+  const steps = [0.1, 1.5, 4].map(pillTint)
+  ok(flat < steps[0] && steps[0] < steps[1] && steps[1] < steps[2], 'monotonic')
   equal(pillTint(1.5), pillTint(-1.5))
+  equal(pillTint(100), pillTint(10000))
+  equal(pillTint(-100), pillTint(100))
+  ok(pillTint(100) >= steps[2], 'cap is the maximum')
 })
 
 test('buildRowModel for a rising quote', () => {
-  deepEqual(buildRowModel(quote()), {
+  const model = buildRowModel(quote())
+  deepEqual({ ...model, tint: undefined }, {
     name: 'ABC Corp', symbol: 'ABC', error: null, price: '$1,234.50', change: '+$34.50', percent: '+2.88%',
-    direction: 'up', tint: pillTint(2.875), marketTag: null
+    direction: 'up', tint: undefined, marketTag: null
   })
+  ok(model.tint > pillTint(0), 'a rising quote is tinted stronger than a flat one')
 })
 
 test('buildRowModel for a falling quote', () => {
@@ -59,7 +52,7 @@ test('buildRowModel for an unchanged quote is flat', () => {
   equal(model.change, '$0.00')
   equal(model.percent, '0.00%')
   equal(model.direction, 'flat')
-  equal(model.tint, 0.12)
+  equal(model.tint, pillTint(0))
 })
 
 test('buildRowModel shows tiny changes with four decimals', () => {
@@ -91,6 +84,11 @@ test('buildRowModel falls back to the change when there is no percent', () => {
   const model = buildRowModel(quote({ ChangePercent: null, Change: -3 }))
   equal(model.direction, 'down')
   equal(model.percent, '--')
+})
+
+test('buildRowModel prefers the percent over the change when their signs disagree', () => {
+  equal(buildRowModel(quote({ ChangePercent: 1, Change: -3 })).direction, 'up')
+  equal(buildRowModel(quote({ ChangePercent: -1, Change: 3 })).direction, 'down')
 })
 
 test('buildRowModel handles alphabetic currency codes', () => {

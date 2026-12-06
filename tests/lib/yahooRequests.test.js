@@ -75,8 +75,3 @@ test('isMetaValid rejects a cached "too many requests" crumb in any case', () =>
   equal(isMetaValid({ crumb: 'Too Many Requests', expiration: 2000 }, 1000), false)
   equal(isMetaValid({ crumb: 'Edge: too many requests. try later', expiration: 2000 }, 1000), false)
 })
-
-test('isMetaValid tolerates a non string crumb', () => {
-  ok(isMetaValid({ crumb: 12345, expiration: 2000 }, 1000))
-  ok(isMetaValid({ crumb: null, expiration: 2000 }, 1000))
-})

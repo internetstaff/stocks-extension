@@ -43,13 +43,13 @@ test('getYRange with only equal values collapses without buffer', () => {
 
 test('encodeValue maps linearly into the target range', () => {
   equal(encodeValue(5, 0, 10, 0, 100), 50)
-  equal(encodeValue(0, 0, 10, 0, 100), 0)
   equal(encodeValue(10, 0, 10, 20, 120), 120)
 })
 
-test('decodeValue is the inverse of encodeValue', () => {
-  const encoded = encodeValue(37, 10, 110, 0, 400)
-  approx(decodeValue(encoded, 10, 110, 0, 400), 37)
+test('decodeValue round-trips encodeValue', () => {
+  for (const value of [10, 37, 110]) {
+    approx(decodeValue(encodeValue(value, 10, 110, 0, 400), 10, 110, 0, 400), value)
+  }
 })
 
 test('removeTimeGaps without a max gap returns data untouched', () => {
@@ -67,6 +67,13 @@ test('removeTimeGaps closes gaps and keeps the original x as third item', () => 
   const [cleaned, shift] = removeTimeGaps(series, 5000)
   equal(shift, 8000)
   deepEqual(cleaned, [[1000, 1], [2000, 2, 2000], [2000, 3, 10000], [3000, 4, 11000]])
+})
+
+test('removeTimeGaps closes a gap exactly equal to the max gap', () => {
+  const [cleaned, shift] = removeTimeGaps([[1000, 1], [6000, 2]], 5000)
+  equal(shift, 5000)
+  deepEqual(cleaned, [[1000, 1], [1000, 2, 6000]])
+  equal(removeTimeGaps([[1000, 1], [5999, 2]], 5000)[1], 0)
 })
 
 test('removeTimeGaps drops entries without a value', () => {

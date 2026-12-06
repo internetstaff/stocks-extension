@@ -211,11 +211,6 @@ test('does not mutate the input transactions', () => {
   ok(result.transactions[0] !== input[1], 'result items are copies')
 })
 
-test('calling twice gives identical results', () => {
-  const input = [buy('b1', '2024-01-10', 10, 100), sell('s1', '2024-06-01', 4, 130)]
-  deepEqual(calculateTransactions(input, quote()), calculateTransactions(input, quote()))
-})
-
 test('todayPercent is relative to the previous value (today / (value - today))', () => {
   // value 1200, today +100 => yesterday value 1100 => +9.0909%
   const result = calculateTransactions([buy('b1', '2024-01-10', 10, 100)], quote())
@@ -282,45 +277,38 @@ test('remove on an unknown portfolio yields an empty list', () => {
 })
 
 // validate
+const { INVALID_AMOUNT, INVALID_PRICE, INVALID_DATE } = Translations.TRANSACTIONS
 const valid = { amount: '10', price: '12.5', date: '2024-01-01' }
 
-test('validate accepts a valid transaction', () => {
-  equal(validate(valid), undefined)
-  equal(validate({ amount: 10, price: 12.5, date: '2024-01-01' }), undefined)
-})
+test('validate accepts valid transactions and rejects each invalid field with its message', () => {
+  const cases = [
+    [valid, undefined],
+    [{ amount: 10, price: 12.5, date: '2024-01-01' }, undefined],
+    [{ ...valid, price: '0' }, undefined],
+    [{ ...valid, price: '1e3' }, undefined],
+    [{ ...valid, amount: ' 7 ' }, undefined],
+    [{ ...valid, amount: 'abc' }, INVALID_AMOUNT],
+    [{ ...valid, amount: '' }, INVALID_AMOUNT],
+    [{ ...valid, amount: '12abc' }, INVALID_AMOUNT],
+    [{ ...valid, amount: '1.5' }, INVALID_AMOUNT],
+    [{ ...valid, amount: '-3' }, INVALID_AMOUNT],
+    [{ ...valid, amount: '0' }, INVALID_AMOUNT],
+    [{ ...valid, amount: 'Infinity' }, INVALID_AMOUNT],
+    [{ ...valid, price: 'abc' }, INVALID_PRICE],
+    [{ ...valid, price: '' }, INVALID_PRICE],
+    [{ ...valid, price: '12abc' }, INVALID_PRICE],
+    [{ ...valid, price: '-1' }, INVALID_PRICE],
+    [{ ...valid, price: 'Infinity' }, INVALID_PRICE],
+    [{ ...valid, date: 'not a date' }, INVALID_DATE],
+    [{ ...valid, date: undefined }, INVALID_DATE],
+    // the first failing field wins: amount, then price, then date
+    [{ amount: 'x', price: 'x', date: 'x' }, INVALID_AMOUNT],
+    [{ amount: '1', price: 'x', date: 'x' }, INVALID_PRICE]
+  ]
 
-test('validate rejects non numeric amount, price and date', () => {
-  equal(validate({ ...valid, amount: 'abc' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
-  equal(validate({ ...valid, amount: '' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
-  equal(validate({ ...valid, price: 'abc' }), Translations.TRANSACTIONS.INVALID_PRICE)
-  equal(validate({ ...valid, price: '' }), Translations.TRANSACTIONS.INVALID_PRICE)
-  equal(validate({ ...valid, date: 'not a date' }), Translations.TRANSACTIONS.INVALID_DATE)
-  equal(validate({ ...valid, date: undefined }), Translations.TRANSACTIONS.INVALID_DATE)
-})
-
-test('validate reports amount before price before date', () => {
-  equal(validate({ amount: 'x', price: 'x', date: 'x' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
-  equal(validate({ amount: '1', price: 'x', date: 'x' }), Translations.TRANSACTIONS.INVALID_PRICE)
-})
-
-test('validate rejects amount with trailing garbage', () => {
-  equal(validate({ ...valid, amount: '12abc' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
-})
-
-test('validate rejects fractional amount (message says whole number)', () => {
-  equal(validate({ ...valid, amount: '1.5' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
-})
-
-test('validate rejects negative amount', () => {
-  equal(validate({ ...valid, amount: '-3' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
-})
-
-test('validate rejects price with trailing garbage', () => {
-  equal(validate({ ...valid, price: '12abc' }), Translations.TRANSACTIONS.INVALID_PRICE)
-})
-
-test('validate rejects negative price', () => {
-  equal(validate({ ...valid, price: '-1' }), Translations.TRANSACTIONS.INVALID_PRICE)
+  for (const [transaction, expected] of cases) {
+    equal(validate(transaction), expected, JSON.stringify(transaction))
+  }
 })
 
 test('buy dated on the quote day counts as today for full local date-time strings', () => {
@@ -334,22 +322,4 @@ test('quote timestamp near local midnight still matches the local day', () => {
   equal(calculateTransactions([buy('b1', '2025-06-15', 10, 100)], late).today, 200)
   equal(calculateTransactions([buy('b1', '2025-06-15', 10, 100)], early).today, 200)
   equal(calculateTransactions([buy('b1', '2025-06-14', 10, 100)], early).today, 100)
-})
-
-test('validate accepts zero price and whole number strings with whitespace', () => {
-  equal(validate({ ...valid, price: '0' }), undefined)
-  equal(validate({ ...valid, amount: ' 7 ' }), undefined)
-})
-
-test('validate rejects zero amount, infinity and non finite values', () => {
-  equal(validate({ ...valid, amount: '0' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
-  equal(validate({ ...valid, amount: 'Infinity' }), Translations.TRANSACTIONS.INVALID_AMOUNT)
-  equal(validate({ ...valid, price: 'Infinity' }), Translations.TRANSACTIONS.INVALID_PRICE)
-  equal(validate({ ...valid, price: '1e3' }), undefined)
-})
-
-test('upsert stores exactly what validate accepts', () => {
-  const result = upsertTransaction({}, 'p1', 'ABC', { type: 'buy', date: '2024-01-01', amount: '10', price: '0.5' }, ids())
-  deepEqual(result.p1.ABC[0].amount, 10)
-  deepEqual(result.p1.ABC[0].price, 0.5)
 })

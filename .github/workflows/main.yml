@@ -41,7 +41,7 @@ jobs:
         run: sudo apt-get update -y && sudo apt-get install -y gjs gir1.2-soup-3.0
 
       - name: Run unit tests
-        run: npm run test:tz
+        run: npm test
 
   build:
     name: Build & Package

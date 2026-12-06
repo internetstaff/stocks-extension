@@ -1,5 +1,7 @@
 // Tiny test harness for gjs (no built-in assert module).
 
+import GLib from 'gi://GLib'
+
 const tests = []
 
 export class AssertionError extends Error {
@@ -10,11 +12,35 @@ export class AssertionError extends Error {
 }
 
 export function test (name, fn) {
-  tests.push({name, fn, pending: false})
+  tests.push({name, fn})
 }
 
-export function pending (name, reason, fn) {
-  tests.push({name, fn, pending: true, reason})
+// console is frozen in gjs, so console.error/warn cannot be stubbed. Both end up in GLib's log writer, so
+// install a writer once that can be muted; unmuted messages still go to stderr.
+let silenced = 0
+let writerInstalled = false
+
+const installLogWriter = () => {
+  if (writerInstalled) return
+  writerInstalled = true
+  GLib.log_set_writer_func((level, fields) => {
+    if (!silenced) {
+      const message = fields.MESSAGE
+      printerr(typeof message === 'string' ? message : new TextDecoder().decode(message))
+    }
+    return GLib.LogWriterOutput.HANDLED
+  })
+}
+
+// Runs fn (sync or async) with console.error/warn output muted, for tests that exercise expected error paths
+export async function withSilencedConsole (fn) {
+  installLogWriter()
+  silenced++
+  try {
+    return await fn()
+  } finally {
+    silenced--
+  }
 }
 
 const show = value => {
@@ -71,7 +97,7 @@ export function approx (actual, expected, eps = 1e-9, message = '') {
 }
 
 export async function runAll (label = '') {
-  const result = {passed: 0, failed: 0, pending: 0, pendingPassing: 0}
+  const result = {passed: 0, failed: 0}
   for (const t of tests) {
     const name = label ? `${label}: ${t.name}` : t.name
     let error = null
@@ -80,15 +106,7 @@ export async function runAll (label = '') {
     } catch (e) {
       error = e
     }
-    if (t.pending) {
-      if (error) {
-        result.pending++
-        print(`  PENDING (still failing) ${name} - ${t.reason}`)
-      } else {
-        result.pendingPassing++
-        print(`  PENDING NOW PASSES - remove pending: ${name}`)
-      }
-    } else if (error) {
+    if (error) {
       result.failed++
       print(`  FAIL ${name}\n    ${error.message}${error instanceof AssertionError ? '' : `\n${error.stack}`}`)
     } else {

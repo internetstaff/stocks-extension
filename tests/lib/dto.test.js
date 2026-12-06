@@ -1,4 +1,4 @@
-import { test, equal, deepEqual, ok, approx } from '../harness.js'
+import { test, equal, deepEqual, ok, approx, withSilencedConsole } from '../harness.js'
 import './setup.js'
 import { loadFixtureJson, loadFixtureText } from '../fixtures.js'
 import { createQuoteSummaryFromYahooData, createQuoteSummaryFromYahooQuoteListData } from '../../stocks@infinicode.de/lib/dto/quoteSummary.js'
@@ -178,13 +178,13 @@ test('news list parses the RSS feed', () => {
   equal(news.Items[0].Date.toISOString(), '2026-12-06T16:36:52.000Z')
 })
 
-test('news list with unparsable input is empty', () => {
+test('news list with unparsable input is empty', () => withSilencedConsole(() => {
   const news = createNewsListFromYahooData('not xml')
   deepEqual(news.Items, [])
-})
+}))
 
-test('news list error from a failed request is kept (as yahooService calls it)', () => {
+test('news list error from a failed request is kept (as yahooService calls it)', () => withSilencedConsole(() => {
   // call site: createNewsListFromYahooData(null, `${response.statusText} - ${response.text()}`)
   const news = createNewsListFromYahooData(null, 'Not Found - missing')
   equal(news.Error, 'Not Found - missing')
-})
+}))

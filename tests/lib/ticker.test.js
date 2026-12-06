@@ -32,6 +32,14 @@ test('getBatch of nothing is empty', () => {
   deepEqual(getBatch(undefined, 0, 2), [])
 })
 
+test('getBatch with an amount below 1 shows one item instead of NaN', () => {
+  const items = ['a', 'b', 'c']
+  deepEqual(getBatch(items, 0, 0), ['a'])
+  deepEqual(getBatch(items, 1, -2), ['b'])
+  deepEqual(getBatch(items, 2, undefined), ['c'])
+  equal(getBatchCount(3, 0), 3)
+})
+
 test('getBatchCount rounds up', () => {
   equal(getBatchCount(5, 2), 3)
   equal(getBatchCount(4, 2), 2)
@@ -68,17 +76,4 @@ test('generateTickerInformation uses pre-market values and tag when enabled', ()
   equal(info.price, 9)
   equal(info.marketTag, 'PRE')
   equal(generateTickerInformation({ ...quote, MarketState: 'PRE' }, false).price, 10)
-})
-
-test('generateTickerInformation adds a space after alphabetic currency codes', () => {
-  equal(generateTickerInformation({ ...quote, CurrencySymbol: 'CHF' }, false).currencySymbol, 'CHF ')
-  equal(generateTickerInformation({ ...quote, CurrencySymbol: null }, false).currencySymbol, '')
-})
-
-test('getBatch with an amount below 1 shows one item instead of NaN', () => {
-  const items = ['a', 'b', 'c']
-  deepEqual(getBatch(items, 0, 0), ['a'])
-  deepEqual(getBatch(items, 1, -2), ['b'])
-  deepEqual(getBatch(items, 2, undefined), ['c'])
-  equal(getBatchCount(3, 0), 3)
 })

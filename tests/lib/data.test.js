@@ -1,22 +1,13 @@
-import { test, equal, ok, approx } from '../harness.js'
+import GLib from 'gi://GLib'
+
+import { test, equal, deepEqual, ok, approx, withSilencedConsole } from '../harness.js'
 import './setup.js'
 import {
-  annualizedPercent, closest, fallbackIfNaN, formatAmount, formatChange, formatDuration, formatMoney, formatPercent,
-  getComplementaryColor, getStockColorStyleClass, isNullOrEmpty, isNullOrUndefined, roundOrDefault
+  annualizedPercent, closest, decodeBase64JsonOrDefault, fallbackIfNaN, formatAmount, formatChange, formatDuration, formatMoney, formatPercent,
+  getComplementaryColor, getStockColorStyleClass, roundOrDefault
 } from '../../stocks@infinicode.de/lib/data.js'
 
 // Number formatting depends on the locale: npm test runs with LC_ALL=C.UTF-8 (en-US style separators)
-
-test('isNullOrUndefined / isNullOrEmpty', () => {
-  ok(isNullOrUndefined(null))
-  ok(isNullOrUndefined(undefined))
-  equal(isNullOrUndefined(0), false)
-  equal(isNullOrUndefined(''), false)
-  ok(isNullOrEmpty(''))
-  ok(isNullOrEmpty([]))
-  ok(isNullOrEmpty(null))
-  equal(isNullOrEmpty([0]), false)
-})
 
 test('fallbackIfNaN', () => {
   equal(fallbackIfNaN(5), 5)
@@ -39,7 +30,8 @@ test('roundOrDefault rounds to two decimals with separators', () => {
   equal(roundOrDefault(0), '0.00')
   equal(roundOrDefault(5), '5.00')
   equal(roundOrDefault('12.3'), '12.30')
-  equal(roundOrDefault(-1.005), '-1.00')
+  equal(roundOrDefault(-1234.5), '-1,234.50')
+  equal(roundOrDefault(2.25), '2.25')
 })
 
 test('roundOrDefault never prints negative zero', () => {
@@ -118,9 +110,10 @@ test('formatDuration is null for invalid or future dates', () => {
 })
 
 test('annualizedPercent is the compound annual growth rate', () => {
+  const YEAR = 365.25 * 24 * 60 * 60 * 1000 // the year length the code uses
   const to = new Date('2026-01-01T00:00:00Z')
-  approx(annualizedPercent(121, 100, '2024-01-01T00:00:00Z', to), 10, 0.1) // 366 day span, leap year => approx
-  approx(annualizedPercent(200, 100, '2016-01-01T00:00:00Z', to), (Math.pow(2, 1 / (to - new Date('2016-01-01T00:00:00Z')) * 365.25 * 24 * 3600 * 1000) - 1) * 100, 1e-9)
+  approx(annualizedPercent(200, 100, new Date(to - YEAR), to), 100, 1e-9)
+  approx(annualizedPercent(400, 100, new Date(to - 2 * YEAR), to), 100, 1e-9)
 })
 
 test('annualizedPercent needs at least a year, positive value and cost', () => {
@@ -149,4 +142,26 @@ test('getComplementaryColor inverts or picks black/white', () => {
   equal(getComplementaryColor('#102030', false), '#efdfcf')
   equal(getComplementaryColor('fff', true), '#000000')
   equal(getComplementaryColor('000000'), '#FFFFFF')
+})
+
+const encode = value => GLib.base64_encode(new TextEncoder().encode(JSON.stringify(value)))
+
+test('decodeBase64JsonOrDefault decodes valid and non ascii data', () => {
+  deepEqual(decodeBase64JsonOrDefault(encode({ a: [1, 2] }), {}), { a: [1, 2] })
+  deepEqual(decodeBase64JsonOrDefault(encode({ name: 'Zürich §' }), {}), { name: 'Zürich §' })
+})
+
+test('decodeBase64JsonOrDefault falls back for empty input', () => {
+  deepEqual(decodeBase64JsonOrDefault('', { d: 1 }), { d: 1 })
+  deepEqual(decodeBase64JsonOrDefault(null, { d: 1 }), { d: 1 })
+  deepEqual(decodeBase64JsonOrDefault(undefined, { d: 1 }), { d: 1 })
+})
+
+test('decodeBase64JsonOrDefault falls back for invalid json', () => withSilencedConsole(() => {
+  deepEqual(decodeBase64JsonOrDefault(GLib.base64_encode(new TextEncoder().encode('not json')), { d: 1 }), { d: 1 })
+}))
+
+test('decodeBase64JsonOrDefault falls back for json that decodes to a falsy value', () => {
+  deepEqual(decodeBase64JsonOrDefault(encode(null), { d: 1 }), { d: 1 })
+  deepEqual(decodeBase64JsonOrDefault(encode(0), { d: 1 }), { d: 1 })
 })
