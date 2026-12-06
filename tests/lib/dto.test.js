@@ -75,6 +75,12 @@ test('market state POST needs a post-market quote newer than the regular one', (
   equal(stateFor({ postMarketPrice: 9, postMarketTime: 500 }), 'POST_WITHOUT_DATA')
 })
 
+test('quoteSummary keeps a zero change and zero percent', () => {
+  const quote = createQuoteSummaryFromYahooData({ symbol: 'X', quoteData: priceFixture({ regularMarketChange: 0, regularMarketChangePercent: 0 }) })
+  equal(quote.Change, 0)
+  equal(quote.ChangePercent, 0)
+})
+
 // quote list
 
 test('quote list maps each requested symbol from a real response', () => {
@@ -91,6 +97,15 @@ test('quote list maps each requested symbol from a real response', () => {
   equal(quotes[1].Close, 450)
   approx(quotes[1].ChangePercent, -3.66295, 1e-9) // list API sends percent, summary API a fraction
   approx(quotes[1].PostMarketChangePercent, -0.7791341, 1e-9)
+})
+
+test('quote list keeps a zero change and zero percent', () => {
+  const quotes = createQuoteSummaryFromYahooQuoteListData({
+    symbolsWithFallbackName: [{ symbol: 'X', fallbackName: 'X' }],
+    quoteListData: { quoteResponse: { result: [{ symbol: 'X', regularMarketPrice: 10, regularMarketChange: 0, regularMarketChangePercent: 0 }] } }
+  })
+  equal(quotes[0].Change, 0)
+  equal(quotes[0].ChangePercent, 0)
 })
 
 test('quote list matches symbols case insensitively', () => {

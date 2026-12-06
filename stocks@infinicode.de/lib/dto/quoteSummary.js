@@ -74,7 +74,7 @@ export const createQuoteSummaryFromYahooQuoteListData = ({ symbolsWithFallbackNa
 
       sanitizedQuoteData[field] = value
 
-      if (value && field?.includes('Percent')) {
+      if (typeof value === 'number' && field?.includes('Percent')) {
         sanitizedQuoteData[field] = value / 100
       }
     })
@@ -105,7 +105,7 @@ export const createQuoteSummaryFromYahooData = ({ symbol, quoteData, error }) =>
         newObject.Timestamp = priceData.regularMarketTime * 1000
       }
 
-      if (priceData.regularMarketChangePercent) {
+      if (!isNullOrUndefined(priceData.regularMarketChangePercent)) {
         newObject.ChangePercent = priceData.regularMarketChangePercent * 100
       }
 
