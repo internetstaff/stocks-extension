@@ -27,6 +27,11 @@ export const PortfolioListPage = GObject.registerClass({
 
         const preferenceGroup = new PortfolioListPreferenceGroup(settings)
         this.add(preferenceGroup)
+        this._preferenceGroup = preferenceGroup
+      }
+
+      disconnectSettings () {
+        this._preferenceGroup.disconnectSettings()
       }
     })
 
@@ -56,6 +61,10 @@ class PortfolioListPreferenceGroup extends Adw.PreferencesGroup {
     })
   }
 
+  disconnectSettings () {
+    this._portfolioModelList.disconnectSettings()
+  }
+
   constructor (settings) {
     super({
       title: Translations.SETTINGS.TITLE_PORTFOLIOS_LIST,
@@ -77,7 +86,12 @@ class PortfolioListPreferenceGroup extends Adw.PreferencesGroup {
     this._list.connect('row-activated', (l, row) => {
       const window = this.get_root()
 
-      const subPage = new SubPage(Translations.SETTINGS.TITLE_PORTFOLIO_SYMBOLS.format(row.item.name || '-'), new SymbolsListPage(row.item, this._settings))
+      const symbolsListPage = new SymbolsListPage(row.item, this._settings)
+      const subPage = new SubPage(Translations.SETTINGS.TITLE_PORTFOLIO_SYMBOLS.format(row.item.name || '-'), symbolsListPage)
+
+      // Each opened sub-page owns its own model; release its settings handler once the sub-page
+      // is closed (or the window is closed, which unmaps it as well).
+      subPage.connect('unmap', () => symbolsListPage.disconnectSettings())
 
       window.present_subpage(subPage)
     })

@@ -10,7 +10,7 @@ export const ScaleLayout = GObject.registerClass({
       }
 
       _connectContainer (container) {
-        if (this._container == container) {
+        if (this._container === container) {
           return
         }
 

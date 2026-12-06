@@ -244,7 +244,8 @@ export const Chart = GObject.registerClass({
 
   _draw_user_lines ({ cairoContext }) {
     this._userLines.forEach(userLine => {
-      let { x1, x2, y1, y2 } = userLine
+      const { x1, y1 } = userLine
+      let { x2, y2 } = userLine
 
       x2 = isNullOrUndefined(x2) ? this._selectedX : x2
       y2 = isNullOrUndefined(y2) ? this._selectedY : y2

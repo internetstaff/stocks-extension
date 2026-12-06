@@ -41,6 +41,13 @@ export const SymbolModelList = GObject.registerClass({
         })
   }
 
+  disconnectSettings () {
+    if (this.#changedId) {
+      this._settings.disconnect(this.#changedId)
+      this.#changedId = null
+    }
+  }
+
   convert_items () {
     return this._settings.symbolsByPortfolio(this._portfolioId).map(item => {
       const stockItem = new StockItem()

@@ -23,6 +23,11 @@ export default class StocksExtensionPreferences extends ExtensionPreferences {
     const portfolioListPage = new PortfolioListPage(settings)
     window.add(portfolioListPage)
 
+    window.connect('close-request', () => {
+      portfolioListPage.disconnectSettings()
+      return false
+    })
+
     const settingsPage = new SettingsPage(settings)
     window.add(settingsPage)
 

@@ -56,7 +56,7 @@ export const SettingsHandler = class SettingsHandler {
   }
 
   set position_in_panel (value) {
-    return this._settings.set_enum(POSITION_IN_PANEL_KEY, value)
+    this._settings.set_enum(POSITION_IN_PANEL_KEY, value)
   }
 
   get symbol_pairs () {
@@ -98,7 +98,7 @@ export const SettingsHandler = class SettingsHandler {
   }
 
   set ticker_interval (value) {
-    return this._settings.set_int(STOCKS_TICKER_INTERVAL, value)
+    this._settings.set_int(STOCKS_TICKER_INTERVAL, value)
   }
 
   get refresh_interval () {
@@ -112,7 +112,7 @@ export const SettingsHandler = class SettingsHandler {
   }
 
   set refresh_interval (value) {
-    return this._settings.set_int(STOCKS_REFRESH_INTERVAL, value)
+    this._settings.set_int(STOCKS_REFRESH_INTERVAL, value)
   }
 
   get ticker_stock_amount () {
@@ -120,7 +120,7 @@ export const SettingsHandler = class SettingsHandler {
   }
 
   set ticker_stock_amount (value) {
-    return this._settings.set_int(STOCKS_TICKER_STOCK_AMOUNT, value)
+    this._settings.set_int(STOCKS_TICKER_STOCK_AMOUNT, value)
   }
 
   get ticker_display_variation () {
@@ -128,7 +128,7 @@ export const SettingsHandler = class SettingsHandler {
   }
 
   set ticker_display_variation (value) {
-    return this._settings.set_enum(STOCKS_TICKER_DISPLAY_VARIATION, value)
+    this._settings.set_enum(STOCKS_TICKER_DISPLAY_VARIATION, value)
   }
 
   get show_ticker_off_market_prices () {
@@ -136,7 +136,7 @@ export const SettingsHandler = class SettingsHandler {
   }
 
   set show_ticker_off_market_prices (value) {
-    return this._settings.set_boolean(STOCKS_SHOW_OFF_MARKET_TICKER_PRICES, value)
+    this._settings.set_boolean(STOCKS_SHOW_OFF_MARKET_TICKER_PRICES, value)
   }
 
   get use_provider_instrument_names () {
@@ -144,7 +144,7 @@ export const SettingsHandler = class SettingsHandler {
   }
 
   set use_provider_instrument_names (value) {
-    return this._settings.set_boolean(STOCKS_USE_PROVIDER_INSTRUMENT_NAMES, value)
+    this._settings.set_boolean(STOCKS_USE_PROVIDER_INSTRUMENT_NAMES, value)
   }
 
   get selected_portfolio () {
@@ -177,12 +177,12 @@ export const SettingsHandler = class SettingsHandler {
   }
 
   symbolsByPortfolio (portfolioId) {
-    return ((this.portfolios || []).find(item => item.id == portfolioId) || {}).symbols || []
+    return ((this.portfolios || []).find(item => item.id === portfolioId) || {}).symbols || []
   }
 
   updatePortfolioById (portfolioId, name = null, symbols = null) {
     const portfolios = this.portfolios
-    const portfolio = portfolios.find(item => item.id == portfolioId)
+    const portfolio = portfolios.find(item => item.id === portfolioId)
     if (portfolio) {
       if (symbols) {
         portfolio.symbols = symbols

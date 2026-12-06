@@ -102,7 +102,7 @@ export const StockOverviewScreen = GObject.registerClass({
   async _createPortfolioButtonGroup () {
     const portfolios = this._settings.portfolios
 
-    if (!portfolios.find(item => item.id == this._settings.selected_portfolio)) {
+    if (!portfolios.find(item => item.id === this._settings.selected_portfolio)) {
       this._settings.selected_portfolio = this._settings.portfolios[0].id
     }
 
@@ -112,7 +112,7 @@ export const StockOverviewScreen = GObject.registerClass({
       buttons = portfolios.map(item => ({
         label: item.name,
         value: item.id,
-        selected: this._settings.selected_portfolio == item.id
+        selected: this._settings.selected_portfolio === item.id
       }))
     }
 
@@ -138,7 +138,7 @@ export const StockOverviewScreen = GObject.registerClass({
     }
 
     const portfolios = this._settings.portfolios
-    const selectedOrFirstPortfolio = portfolios.find(item => item.id == this._settings.selected_portfolio) || portfolios[0]
+    const selectedOrFirstPortfolio = portfolios.find(item => item.id === this._settings.selected_portfolio) || portfolios[0]
 
     const symbols = selectedOrFirstPortfolio.symbols
 

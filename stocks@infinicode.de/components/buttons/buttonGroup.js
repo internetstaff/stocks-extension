@@ -25,7 +25,6 @@ export const ButtonGroup = GObject.registerClass({
       this.set_policy(St.PolicyType.AUTOMATIC, St.PolicyType.AUTOMATIC)
     }
 
-
     this._sync_on_click = sync_on_click
     this._selectedButton = buttons.find(item => item.selected)
     this._buttons = buttons

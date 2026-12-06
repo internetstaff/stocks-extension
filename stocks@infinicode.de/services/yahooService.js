@@ -43,7 +43,6 @@ const ensurePrerequisites = async (settings, cancellable) => {
     cancellable
   })
 
-
   const crumb = (crumbResponse?.ok && crumbResponse?.text()) ? crumbResponse?.text() : null
   const isValid = crumb != null && cookie != null && String(crumb).trim() !== '' && String(cookie).trim() !== '';
   expiration = isValid ? Date.now() + (30 * 24 * 60 * 60 * 1000) : 0
@@ -60,7 +59,6 @@ const ensurePrerequisites = async (settings, cancellable) => {
   if (!isValid) {
     console.warn(`[YahooService] Failed to refresh yahoo_meta:  ${JSON.stringify(settings.yahoo_meta)}`)
   }
-
 
   return newMetaData
 }

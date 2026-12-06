@@ -102,7 +102,7 @@ export const save = ({ portfolioId, symbol, transaction, settings }) => {
   }
 
   if (transaction.id) {
-    const index = transactionsBySymbol.findIndex(item => item.id == transaction.id)
+    const index = transactionsBySymbol.findIndex(item => item.id === transaction.id)
     if (index >= 0) {
       transactionsBySymbol[index] = updatedItem
     }
@@ -122,7 +122,7 @@ export const remove = ({ portfolioId, symbol, transaction, settings }) => {
   const transactionsByPortfolio = transactions[portfolioId] || {}
   const transactionsBySymbol = transactionsByPortfolio[symbol] || []
 
-  transactionsByPortfolio[symbol] = transactionsBySymbol.filter(item => item.id != transaction.id)
+  transactionsByPortfolio[symbol] = transactionsBySymbol.filter(item => item.id !== transaction.id)
   transactions[portfolioId] = transactionsByPortfolio
 
   settings.transactions = transactions

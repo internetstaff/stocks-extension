@@ -25,6 +25,11 @@ export const SymbolsListPage = GObject.registerClass({
 
         const preferenceGroup = new SymbolListPreferenceGroup(portfolioItem, settings)
         this.add(preferenceGroup)
+        this._preferenceGroup = preferenceGroup
+      }
+
+      disconnectSettings () {
+        this._preferenceGroup.disconnectSettings()
       }
     })
 
@@ -52,6 +57,10 @@ class SymbolListPreferenceGroup extends Adw.PreferencesGroup {
 
       self._symbolModelList.edit(...data)
     })
+  }
+
+  disconnectSettings () {
+    this._symbolModelList.disconnectSettings()
   }
 
   constructor (portfolioItem, settings) {

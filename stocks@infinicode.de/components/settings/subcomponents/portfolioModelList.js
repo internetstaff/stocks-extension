@@ -38,6 +38,13 @@ export const PortfolioModelList = GObject.registerClass({
         })
   }
 
+  disconnectSettings () {
+    if (this.#changedId) {
+      this._settings.disconnect(this.#changedId)
+      this.#changedId = null
+    }
+  }
+
   convert_items () {
     return this._settings.portfolios.map(configItem => {
       const item = new PortfolioItem()
