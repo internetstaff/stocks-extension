@@ -2,10 +2,10 @@ import GLib from 'gi://GLib'
 
 import { decodeBase64JsonOrDefault, isNullOrEmpty, isNullOrUndefined } from '../lib/data.js'
 import {
-  DEFAULT_PORTFOLIO_DATA, DEFAULT_SYMBOL_DATA, STOCKS_PORTFOLIOS, STOCKS_REFRESH_INTERVAL, STOCKS_SELECTED_PORTFOLIO,
+  createDefaultPortfolioData, createDefaultSymbolData, STOCKS_PORTFOLIOS, STOCKS_REFRESH_INTERVAL, STOCKS_SELECTED_PORTFOLIO,
   STOCKS_SHOW_OFF_MARKET_TICKER_PRICES, STOCKS_SYMBOL_PAIRS, STOCKS_TICKER_DISPLAY_VARIATION, STOCKS_TICKER_INTERVAL,
   STOCKS_TICKER_STOCK_AMOUNT, STOCKS_TRANSACTIONS, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES, STOCKS_YAHOO_META,
-  POSITION_IN_PANEL_KEY, convertOldSettingsFormat, ensureHealthyStockItemStructure, isOldSettingsFormat, migratePortfolios
+  POSITION_IN_PANEL_KEY, convertOldSettingsFormat, ensureHealthyStockItemStructure, isOldSettingsFormat, migratePortfolios, normalizePortfolios
 } from '../lib/settingsData.js'
 
 export * from '../lib/settingsData.js'
@@ -31,8 +31,8 @@ export const SettingsHandler = class SettingsHandler {
     const stockItems = this._validateStockItems(rawString)
 
     if (isNullOrEmpty(stockItems)) {
-      this._settings.set_string(STOCKS_SYMBOL_PAIRS, GLib.base64_encode(JSON.stringify(DEFAULT_SYMBOL_DATA)))
-      return DEFAULT_SYMBOL_DATA
+      this._settings.set_string(STOCKS_SYMBOL_PAIRS, GLib.base64_encode(JSON.stringify(createDefaultSymbolData())))
+      return createDefaultSymbolData()
     }
 
     return stockItems
@@ -213,7 +213,7 @@ export const SettingsHandler = class SettingsHandler {
     let stockItems = this._migrateStockItemsFromV1Structure(rawString)
 
     if (isNullOrEmpty(stockItems)) {
-      stockItems = decodeBase64JsonOrDefault(rawString, DEFAULT_SYMBOL_DATA)
+      stockItems = decodeBase64JsonOrDefault(rawString, createDefaultSymbolData())
     }
 
     return this._ensureHealthyStockItemStructure(stockItems)
@@ -229,7 +229,7 @@ export const SettingsHandler = class SettingsHandler {
       return migrated
     }
 
-    return decodeBase64JsonOrDefault(rawString, DEFAULT_PORTFOLIO_DATA)
+    return normalizePortfolios(decodeBase64JsonOrDefault(rawString, createDefaultPortfolioData()))
   }
 
   _migrateStockItemsFromV1Structure (rawString) {
@@ -242,14 +242,14 @@ export const SettingsHandler = class SettingsHandler {
         let newData = convertOldSettingsFormat(rawString)
 
         if (!newData) {
-          newData = DEFAULT_SYMBOL_DATA
+          newData = createDefaultSymbolData()
         }
 
         this._settings.set_string(STOCKS_SYMBOL_PAIRS, GLib.base64_encode(JSON.stringify(newData)))
 
         return newData
       } catch (e) {
-        return DEFAULT_SYMBOL_DATA
+        return createDefaultSymbolData()
       }
     }
   }

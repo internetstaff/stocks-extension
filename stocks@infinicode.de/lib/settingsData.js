@@ -14,7 +14,8 @@ export const STOCKS_TICKER_DISPLAY_VARIATION = 'ticker-display-variation'
 export const STOCKS_USE_PROVIDER_INSTRUMENT_NAMES = 'use-provider-instrument-names'
 export const STOCKS_YAHOO_META = 'yahoo-meta'
 
-export const DEFAULT_SYMBOL_DATA = [
+// Factories, so callers can never mutate shared module level defaults
+export const createDefaultSymbolData = () => [
   {
     symbol: 'BABA',
     name: 'Alibaba (NY)',
@@ -23,13 +24,11 @@ export const DEFAULT_SYMBOL_DATA = [
   }
 ]
 
-export const DEFAULT_PORTFOLIO_DATA = [
+export const createDefaultPortfolioData = () => [
   {
     id: 'e3e619c6c567328e22f79bfd647b3003',
     name: 'List 1',
-    symbols: [
-      DEFAULT_SYMBOL_DATA
-    ]
+    symbols: createDefaultSymbolData()
   }
 ]
 
@@ -44,7 +43,7 @@ export const convertOldSettingsFormat = rawString => rawString.split('-&&-').map
 
 export const migratePortfolios = symbols => [
   {
-    ...DEFAULT_PORTFOLIO_DATA[0],
+    ...createDefaultPortfolioData()[0],
     symbols
   }
 ]
@@ -55,3 +54,8 @@ export const ensureHealthyStockItemStructure = stockItems => stockItems.map(item
   showInTicker: isNullOrUndefined(item.showInTicker) ? true : item.showInTicker,
   provider: item.provider || FINANCE_PROVIDER.YAHOO
 }))
+
+// Earlier defaults nested the symbol list inside another array ([[symbol]]), flatten that if it was ever stored
+export const normalizePortfolios = portfolios => Array.isArray(portfolios)
+  ? portfolios.map(portfolio => Array.isArray(portfolio?.symbols) ? { ...portfolio, symbols: portfolio.symbols.flat() } : portfolio)
+  : portfolios
