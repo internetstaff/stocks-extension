@@ -161,7 +161,12 @@ const hasFreshOffMarketQuote = (price, timestamp, regularTimestamp) => {
     return false
   }
 
-  if (!timestamp || !regularTimestamp) {
+  // an off-market price we cannot date might be days old, so it is not shown
+  if (!timestamp) {
+    return false
+  }
+
+  if (!regularTimestamp) {
     return true
   }
 

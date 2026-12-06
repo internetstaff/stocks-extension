@@ -81,6 +81,12 @@ test('quoteSummary keeps a zero change and zero percent', () => {
   equal(quote.ChangePercent, 0)
 })
 
+test('an off-market price without a timestamp is not trusted and the regular price is shown', () => {
+  const stateFor = overrides => createQuoteSummaryFromYahooData({ symbol: 'X', quoteData: priceFixture(overrides) }).MarketState
+  equal(stateFor({ marketState: 'PRE', preMarketPrice: 11 }), 'PRE_WITHOUT_DATA')
+  equal(stateFor({ marketState: 'POST', postMarketPrice: 9 }), 'POST_WITHOUT_DATA')
+})
+
 // quote list
 
 test('quote list maps each requested symbol from a real response', () => {
