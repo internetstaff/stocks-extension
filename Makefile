@@ -19,7 +19,7 @@ LOCALE_DIR := $(SRC_DIR)/locale
 JS_FILES := $(wildcard $(SRC_DIR)/*.js)
 CSS_FILES := $(wildcard $(SRC_DIR)/*.css)
 MEDIA_FILES := $(wildcard $(SRC_DIR)/media)
-JS_COMPONENTS := $(SRC_DIR)/components $(SRC_DIR)/helpers $(SRC_DIR)/services
+JS_COMPONENTS := $(SRC_DIR)/ui $(SRC_DIR)/prefs $(SRC_DIR)/services $(SRC_DIR)/lib
 
 SCHEMA_FILES := $(wildcard $(SCHEMAS_DIR)/*.gschema.xml)
 COMPILED_SCHEMAS := $(SCHEMAS_DIR)/gschemas.compiled
@@ -29,7 +29,7 @@ PO_FILES := $(wildcard $(PO_DIR)/*.po)
 MO_FILES := $(PO_FILES:$(PO_DIR)/%.po=$(LOCALE_DIR)/%/LC_MESSAGES/$(UUID).mo)
 MO_DIR := $(PO_FILES:$(PO_DIR)/%.po=$(LOCALE_DIR)/%/LC_MESSAGES)
 
-TOLOCALIZE := $(JS_FILES) $(SRC_DIR)/helpers/translations.js
+TOLOCALIZE := $(JS_FILES) $(SRC_DIR)/lib/translations.js
 FILES :=  $(JS_FILES) $(JS_COMPONENTS) $(SCHEMAS_DIR) $(CSS_FILES) ${MEDIA_FILES} $(SRC_DIR)/metadata.json $(MO_FILES) README.md
 
 ifeq ($(strip $(DESTDIR)),)

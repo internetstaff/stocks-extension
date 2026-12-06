@@ -3,11 +3,11 @@ import Gtk from 'gi://Gtk'
 
 import { ExtensionPreferences, gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js'
 
-import { initTranslations } from './helpers/translations.js'
+import { initTranslations } from './lib/translations.js'
 
-import { AboutPage } from './components/settings/aboutPage.js'
-import { PortfolioListPage } from './components/settings/portfolioListPage.js'
-import { SettingsPage } from './components/settings/settingsPage.js'
+import { AboutPage } from './prefs/aboutPage.js'
+import { PortfolioListPage } from './prefs/portfolioListPage.js'
+import { SettingsPage } from './prefs/settingsPage.js'
 
 export default class StocksExtensionPreferences extends ExtensionPreferences {
   fillPreferencesWindow (window) {

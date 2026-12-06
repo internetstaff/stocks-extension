@@ -1,8 +1,8 @@
-import { fetch } from '../helpers/fetch.js'
-import { createNewsListFromYahooData } from './dto/newsList.js'
-import { createQuoteHistoricalFromYahooData } from './dto/quoteHistorical.js'
-import { createQuoteSummaryFromYahooData, createQuoteSummaryFromYahooQuoteListData } from './dto/quoteSummary.js'
-import { INTERVAL_MAPPINGS } from './meta/yahoo.js'
+import { fetch } from './fetch.js'
+import { createNewsListFromYahooData } from '../lib/dto/newsList.js'
+import { createQuoteHistoricalFromYahooData } from '../lib/dto/quoteHistorical.js'
+import { createQuoteSummaryFromYahooData, createQuoteSummaryFromYahooQuoteListData } from '../lib/dto/quoteSummary.js'
+import { INTERVAL_MAPPINGS } from '../lib/meta/yahoo.js'
 
 const COOKIE_URL = 'https://fc.yahoo.com/'
 const CRUMB_URL = 'https://query2.finance.yahoo.com/v1/test/getcrumb'

@@ -1,7 +1,7 @@
 import Gio from 'gi://Gio'
 
-import { Translations } from '../helpers/translations.js'
-import { TRANSACTION_TYPES } from './meta/generic.js'
+import { Translations } from '../lib/translations.js'
+import { TRANSACTION_TYPES } from '../lib/meta/generic.js'
 
 export const loadCalculatedTransactionsForSymbol = ({ portfolioId, quoteSummary, settings }) => {
   const transactionsBySymbol = ((settings.transactions[portfolioId] || {})[quoteSummary.Symbol] || []).sort((a, b) => a.date.localeCompare(b.date))

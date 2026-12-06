@@ -1,12 +1,12 @@
-import { cacheOrDefault } from '../helpers/data.js'
-import { Translations } from '../helpers/translations.js'
+import { cacheOrDefault } from '../lib/data.js'
+import { Translations } from '../lib/translations.js'
 
-import { FINANCE_PROVIDER } from './meta/generic.js'
-import { QuoteSummary } from './dto/quoteSummary.js'
-import { QuoteHistorical } from './dto/quoteHistorical.js'
-import { NewsList } from './dto/newsList.js'
+import { FINANCE_PROVIDER } from '../lib/meta/generic.js'
+import { QuoteSummary } from '../lib/dto/quoteSummary.js'
+import { QuoteHistorical } from '../lib/dto/quoteHistorical.js'
+import { NewsList } from '../lib/dto/newsList.js'
 
-import * as yahooService from '../services/yahooService.js'
+import * as yahooService from './yahooService.js'
 
 const services = {
   [FINANCE_PROVIDER.YAHOO]: yahooService

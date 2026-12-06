@@ -28,14 +28,14 @@ import St from 'gi://St'
 import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js'
 import * as Main from 'resource:///org/gnome/shell/ui/main.js'
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js'
-import { ScreenWrapper } from './components/screenWrapper/screenWrapper.js'
+import { ScreenWrapper } from './ui/screenWrapper/screenWrapper.js'
 
-import { MenuStockTicker } from './components/stocks/menuStockTicker.js'
+import { MenuStockTicker } from './ui/stocks/menuStockTicker.js'
 
-import { EventHandler } from './helpers/eventHandler.js'
-import { SettingsHandler } from './helpers/settings.js'
-import { clearCache } from './helpers/data.js'
-import { initTranslations } from './helpers/translations.js'
+import { EventHandler } from './ui/eventHandler.js'
+import { SettingsHandler } from './services/settings.js'
+import { clearCache } from './lib/data.js'
+import { initTranslations } from './lib/translations.js'
 
 
 const MenuPosition = {
