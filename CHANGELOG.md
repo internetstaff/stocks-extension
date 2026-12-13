@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [41] - 2026-12-12
+
 ### Added
 - Move a stock and its transactions to another portfolio from the symbol list in preferences (merges if the target already lists it)
 - Date picker in the transaction form, with typed entry and year paging; new transactions get a fixed midnight time so same-day buys and sells order predictably
