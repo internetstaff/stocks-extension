@@ -52,8 +52,14 @@
 .stocks-extension .screen-wrapper {
     width: 550px;
     max-width: 550px;
-    height: 630px;
     max-height: 630px;
+}
+
+/* the overview shrinks to fit its list; the other screens keep a fixed height,
+ * so the popup doesn't collapse while they load or jump between their tabs */
+.stocks-extension .stock-details-screen,
+.stocks-extension .edit-screen {
+    height: 630px;
 }
 
 /* make position consistent to panel icon */

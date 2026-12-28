@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- The stock overview shrinks to fit its list, up to the previous 630px, instead of always being that tall
+
 ## [41] - 2026-12-12
 
 ### Added
