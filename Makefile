@@ -76,8 +76,11 @@ $(LOCALE_DIR)/%/LC_MESSAGES/$(UUID).mo: $(PO_DIR)/%.po
 build: $(BUILD_DIR) $(MO_FILES)
 	cp -r --parents $(FILES) $<
 
-package: build
-	cd $(BUILD_DIR)/${SRC_DIR} && zip -r ../$(EXTENSION_NAME)-extension.zip *
+# Refresh the .pot/.po files via $(MO_FILES), then let gnome-extensions bundle the
+# extension (it compiles schemas and translations itself).
+package: $(MO_FILES) | $(BUILD_DIR)
+	gnome-extensions pack $(SRC_DIR) --force --out-dir=$(BUILD_DIR) --podir=po $(addprefix --extra-source=,$(notdir $(JS_COMPONENTS)))
+	mv -f $(BUILD_DIR)/$(UUID).shell-extension.zip $(BUILD_DIR)/$(EXTENSION_NAME)-extension.zip
 
 install: build
 	rm -rf $(INSTALL_DIR)
