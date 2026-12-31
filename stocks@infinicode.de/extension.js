@@ -107,7 +107,7 @@ const StocksMenuButton = GObject.registerClass(class StocksMenuButton extends Pa
 
     parent.remove_child(container)
 
-    let children = null
+    let children
 
     switch (this._settings.position_in_panel) {
       case MenuPosition.LEFT:
