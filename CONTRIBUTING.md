@@ -10,7 +10,7 @@ Consider supported Gnome Shell versions currently listed in metadata.json
 
 ## Building
 
-`make install` and `make package` need `make`, `zip`, gettext (`msgfmt`, `msgmerge`, `xgettext`) and `glib-compile-schemas` (from the GLib development tools, e.g. `glib2-devel` on Fedora, `libglib2.0-bin` on Debian/Ubuntu).
+`make install` and `make package` need `make`, gettext (`msgfmt`, `msgmerge`, `xgettext`) and `glib-compile-schemas` (from the GLib development tools, e.g. `glib2-devel` on Fedora, `libglib2.0-bin` on Debian/Ubuntu). `make package` also needs `gnome-extensions`, which ships with GNOME Shell (the `gnome-shell` package).
 
 ## Translations
 
