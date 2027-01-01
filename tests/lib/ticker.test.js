@@ -1,6 +1,6 @@
 import { test, equal, deepEqual } from '../harness.js'
 import './setup.js'
-import { generateTickerInformation, getBatch, getBatchCount, getEnabledSymbols } from '../../stocks@infinicode.de/lib/ticker.js'
+import { generateTickerInformation, getBatch, getBatchCount, getEnabledSymbols, shouldFetchQuotes } from '../../stocks@infinicode.de/lib/ticker.js'
 
 const items = ['A', 'B', 'C', 'D', 'E']
 
@@ -76,4 +76,25 @@ test('generateTickerInformation uses pre-market values and tag when enabled', ()
   equal(info.price, 9)
   equal(info.marketTag, 'PRE')
   equal(generateTickerInformation({ ...quote, MarketState: 'PRE' }, false).price, 10)
+})
+
+const MINUTE = 60 * 1000
+const refreshIntervalMs = 15 * MINUTE
+
+test('shouldFetchQuotes fetches when nothing was loaded yet', () => {
+  equal(shouldFetchQuotes({ quoteSummaries: null, elapsedMs: 0, refreshIntervalMs }), true)
+})
+
+test('shouldFetchQuotes keeps loaded quotes for the refresh interval', () => {
+  // a single unknown symbol without a price is not a failed fetch
+  const quoteSummaries = [quote, { Symbol: 'UNKNOWN', Close: undefined }]
+  equal(shouldFetchQuotes({ quoteSummaries, elapsedMs: 14 * MINUTE, refreshIntervalMs }), false)
+  equal(shouldFetchQuotes({ quoteSummaries, elapsedMs: 15 * MINUTE, refreshIntervalMs }), true)
+})
+
+test('shouldFetchQuotes retries a failed fetch after a minute', () => {
+  for (const quoteSummaries of [[], [{ Symbol: 'ABC', Close: null, Error: 'Unknown Error - ' }]]) {
+    equal(shouldFetchQuotes({ quoteSummaries, elapsedMs: MINUTE - 1, refreshIntervalMs }), false)
+    equal(shouldFetchQuotes({ quoteSummaries, elapsedMs: MINUTE, refreshIntervalMs }), true)
+  }
 })

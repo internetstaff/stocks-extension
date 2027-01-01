@@ -1,4 +1,4 @@
-import { isNullOrEmpty } from './data.js'
+import { isNullOrEmpty, isNullOrUndefined } from './data.js'
 import { currencyPrefix, displayQuote } from './quoteRow.js'
 
 // All ticker enabled symbols over all portfolios
@@ -36,6 +36,19 @@ export const getBatch = (items, index, amount) => {
   }
 
   return batch
+}
+
+const FAILED_FETCH_RETRY_MS = 60 * 1000
+
+// Without a connection the quotes are missing or carry no price at all, retry those early instead of keeping them for the whole refresh interval
+export const shouldFetchQuotes = ({ quoteSummaries, elapsedMs, refreshIntervalMs }) => {
+  if (!quoteSummaries) {
+    return true
+  }
+
+  const fetchFailed = quoteSummaries.every(item => isNullOrUndefined(item.Close))
+
+  return elapsedMs >= (fetchFailed ? Math.min(FAILED_FETCH_RETRY_MS, refreshIntervalMs) : refreshIntervalMs)
 }
 
 export const generateTickerInformation = (quoteSummary, showOffMarketPrices) => {

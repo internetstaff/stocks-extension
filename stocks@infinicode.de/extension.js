@@ -63,7 +63,8 @@ const StocksMenuButton = GObject.registerClass(class StocksMenuButton extends Pa
     super._init(menuAlignment, _('Stocks'))
     this.add_style_class_name('stocks-extension')
 
-    this.add_child(new MenuStockTicker(this._settings))
+    this._ticker = new MenuStockTicker(this._settings)
+    this.add_child(this._ticker)
 
     const bin = new St.Widget({ style_class: 'stocks-extension' })
     bin._delegate = this
@@ -78,6 +79,7 @@ const StocksMenuButton = GObject.registerClass(class StocksMenuButton extends Pa
     // Bind events
     this._mainEventHandler.connectObject(
       'hide-panel', () => this.menu.close(),
+      'refresh-quotes', () => this._ticker.refresh(),
       'open-preferences', () => this._extensionObject.openPreferences(),
       this
     )
