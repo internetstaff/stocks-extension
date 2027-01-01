@@ -23,7 +23,7 @@ export default class StocksExtensionPreferences extends ExtensionPreferences {
     const settingsPage = new SettingsPage(settings)
     window.add(settingsPage)
 
-    const aboutPage = new AboutPage(this.path, this.metadata)
+    const aboutPage = new AboutPage(this.metadata)
     window.add(aboutPage)
 
     window.set_search_enabled(true)
