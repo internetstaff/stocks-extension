@@ -9,6 +9,7 @@
 - Ticker and stock overview recover after starting without an internet connection: the refresh button now also refreshes the ticker, and failed ticker fetches are retried after a minute
 - The stock overview shows "Could not load data" when loading fails, instead of staying on "Loading Data"
 - "Loading Data" no longer replaces an already loaded ticker when two loads overlap
+- News with a single entry is no longer shown as an empty list
 
 ## [41] - 2026-12-12
 

@@ -1,4 +1,4 @@
-import { fromXML } from '../xmlParser.js'
+import { parseRssItems } from '../rss.js'
 
 export const NewsList = class NewsList {
   constructor () {
@@ -21,21 +21,16 @@ export const createNewsListFromYahooData = (responseData, error) => {
 
   newObject.Error = error ?? null
 
-  try {
-    const xmlDataObj = fromXML(responseData)
-    newObject.Items = xmlDataObj.rss.channel.item.map(newsItem => {
-      const previewItem = new NewsPreviewItem()
+  newObject.Items = parseRssItems(responseData).map(item => {
+    const previewItem = new NewsPreviewItem()
 
-      previewItem.Description = newsItem.description
-      previewItem.Title = newsItem.title
-      previewItem.Link = newsItem.link
-      previewItem.Date = new Date(newsItem.pubDate)
+    previewItem.Description = item.description
+    previewItem.Title = item.title
+    previewItem.Link = item.link
+    previewItem.Date = new Date(item.pubDate)
 
-      return previewItem
-    })
-  } catch (e) {
-    console.error(`failed to parse news xml ${e}`)
-  }
+    return previewItem
+  })
 
   return newObject
 }
