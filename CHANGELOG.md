@@ -10,6 +10,11 @@
 - The stock overview shows "Could not load data" when loading fails, instead of staying on "Loading Data"
 - "Loading Data" no longer replaces an already loaded ticker when two loads overlap
 - News with a single entry is no longer shown as an empty list
+- The stock overview and ticker no longer turn empty when Yahoo rejects the login, the affected stocks show an error instead
+- News can be refreshed again after Yahoo rejected a request, and shows "Could not load data" meanwhile
+- The detail screen shows prices in pence and similar subunits as `GBp` instead of `£`, like the overview
+- Transactions show `--` instead of a total loss when the current price could not be loaded
+- All requests share one HTTP session, which is closed when the extension is disabled
 
 ## [41] - 2026-12-12
 

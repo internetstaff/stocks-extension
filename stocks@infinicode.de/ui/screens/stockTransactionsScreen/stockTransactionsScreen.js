@@ -13,7 +13,8 @@ import { SearchBar } from '../../searchBar/searchBar.js'
 import { isNullOrEmpty } from '../../../lib/data.js'
 import { Translations } from '../../../lib/translations.js'
 
-import * as FinanceService from '../../../services/financeService.js'
+import { logUnlessCancelled } from '../../../services/fetch.js'
+import { getQuoteSummary } from '../../../services/yahooService.js'
 import * as TransactionService from '../../../services/transactionService.js'
 
 import {
@@ -43,6 +44,7 @@ export const StockTransactionsScreen = GObject.registerClass({
     this._passedQuoteSummary = quoteSummary
     this._portfolioId = portfolioId
     this._quoteSummary = null
+    this._isDestroyed = false
 
     const searchBar = new SearchBar({
       back_screen_name: 'overview',
@@ -67,7 +69,7 @@ export const StockTransactionsScreen = GObject.registerClass({
     })
 
     searchBar.connect('refresh', () => {
-      this._sync().catch(e => console.error(e))
+      this._sync().catch(logUnlessCancelled)
     })
 
     this._content = new St.BoxLayout({
@@ -89,22 +91,26 @@ export const StockTransactionsScreen = GObject.registerClass({
 
     this._settingsChangedId = this._settings.connect('changed', (value, key) => {
       if (SETTING_KEYS_TO_REFRESH.includes(key)) {
-        this._sync().catch(e => console.error(e))
+        this._sync().catch(logUnlessCancelled)
       }
     })
 
     this.connect('destroy', this._onDestroy.bind(this))
 
-    this._sync().catch(e => console.error(e))
+    this._sync().catch(logUnlessCancelled)
   }
 
   async _sync () {
-    const quoteSummary = await FinanceService.getQuoteSummary({
+    const quoteSummary = await getQuoteSummary({
       symbol: this._passedQuoteSummary.Symbol,
       provider: this._passedQuoteSummary.Provider,
       fallbackName: this._passedQuoteSummary.FullName,
       settings: this._settings
     })
+
+    if (this._isDestroyed) {
+      return
+    }
 
     this._quoteSummary = quoteSummary
     const transactionResult = TransactionService.loadCalculatedTransactionsForSymbol({ portfolioId: this._portfolioId, quoteSummary: this._quoteSummary, settings: this._settings })
@@ -135,6 +141,8 @@ export const StockTransactionsScreen = GObject.registerClass({
   }
 
   _onDestroy () {
+    this._isDestroyed = true
+
     if (this._settingsChangedId) {
       this._settings.disconnect(this._settingsChangedId)
     }

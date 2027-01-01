@@ -1,4 +1,5 @@
 import Gio from 'gi://Gio'
+import GLib from 'gi://GLib'
 import Soup from 'gi://Soup'
 
 import { buildQueryString } from '../lib/url.js'
@@ -6,6 +7,28 @@ import { buildQueryString } from '../lib/url.js'
 const DEFAULT_TIME_OUT_IN_SECONDS = 10
 const DEFAULT_CHROME_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
 
+
+// Shared by all requests, created on first use
+let httpSession = null
+
+const getSession = () => {
+  httpSession ??= new Soup.Session({ timeout: DEFAULT_TIME_OUT_IN_SECONDS })
+
+  return httpSession
+}
+
+// Aborts running requests, they reject as cancelled
+export const closeSession = () => {
+  httpSession?.abort()
+  httpSession = null
+}
+
+// Requests are cancelled when the extension is disabled, that is not worth reporting
+export const logUnlessCancelled = error => {
+  if (!(error instanceof GLib.Error && error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))) {
+    console.error(error)
+  }
+}
 
 const Response = class {
   constructor (message, body) {
@@ -62,13 +85,13 @@ export const fetch = ({ url, method = 'GET', headers, queryParameters, cookies =
       appendCookies(request_message, cookies)
     }
 
-    const httpSession = new Soup.Session({ timeout: DEFAULT_TIME_OUT_IN_SECONDS })
+    const session = getSession()
 
-    httpSession.send_and_read_async(request_message, null, cancellable, (source, response_message) => {
+    session.send_and_read_async(request_message, null, cancellable, (source, response_message) => {
       let body = ''
 
       try {
-        const bytes = httpSession.send_and_read_finish(response_message)
+        const bytes = session.send_and_read_finish(response_message)
         const decoder = new TextDecoder()
         body = decoder.decode(bytes.get_data())
       } catch (e) {

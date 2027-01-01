@@ -10,9 +10,8 @@ import { getStockColorStyleClass, isNullOrEmpty } from '../../lib/data.js'
 import { STOCKS_PORTFOLIOS, STOCKS_SYMBOL_PAIRS, STOCKS_TICKER_INTERVAL, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES } from '../../services/settings.js'
 
 import { Translations } from '../../lib/translations.js'
-import * as FinanceService from '../../services/financeService.js'
-
-import { FINANCE_PROVIDER } from '../../lib/meta/generic.js'
+import { logUnlessCancelled } from '../../services/fetch.js'
+import { getQuoteList } from '../../services/yahooService.js'
 
 export const MenuStockTicker = GObject.registerClass({
   GTypeName: 'StockExtension_MenuStockTicker'
@@ -33,7 +32,7 @@ export const MenuStockTicker = GObject.registerClass({
     this._lastFetchTime = 0
 
     this._settings = settings
-    this._sync().catch(e => console.error(e))
+    this._sync().catch(logUnlessCancelled)
 
     this.connect('destroy', this._onDestroy.bind(this))
     this.connect('button-press-event', this._onPress.bind(this))
@@ -50,7 +49,7 @@ export const MenuStockTicker = GObject.registerClass({
         return
       }
 
-      this._sync().catch(e => console.error(e))
+      this._sync().catch(logUnlessCancelled)
     })
 
     this._registerTimeout(false)
@@ -62,7 +61,7 @@ export const MenuStockTicker = GObject.registerClass({
 
   refresh () {
     this._lastFetchTime = 0
-    this._sync().catch(e => console.error(e))
+    this._sync().catch(logUnlessCancelled)
   }
 
   async _sync () {
@@ -91,25 +90,11 @@ export const MenuStockTicker = GObject.registerClass({
 
       this._showLoadingInfoTimeoutId = setTimeout(this._showInfoMessage.bind(this), 500)
 
-      const [yahooQuoteSummaries, otherQuoteSummaries] = await Promise.all([
-        FinanceService.getQuoteSummaryList({
-          symbolsWithFallbackName: tickerEnabledItems.filter(item => item.provider === FINANCE_PROVIDER.YAHOO).map(symbolData => ({ ...symbolData, fallbackName: symbolData.name })),
-          provider: FINANCE_PROVIDER.YAHOO,
-          settings: this._settings,
-          cancellable: this._cancellable
-        }),
-
-        Promise.all(tickerEnabledItems.filter(item => item.provider !== FINANCE_PROVIDER.YAHOO).map(symbolData => FinanceService.getQuoteSummary({
-          ...symbolData,
-          fallbackName: symbolData.name,
-          settings: this._settings,
-          cancellable: this._cancellable
-        })))
-      ])
+      const quoteSummaries = await getQuoteList({ symbols: tickerEnabledItems, settings: this._settings, cancellable: this._cancellable })
 
       clearTimeout(this._showLoadingInfoTimeoutId)
 
-      this._quoteSummariesCache = [...yahooQuoteSummaries, ...otherQuoteSummaries]
+      this._quoteSummariesCache = quoteSummaries
     }
 
     const tickerBatch = getBatch(tickerEnabledItems, this._visibleStockIndex, this._settings.ticker_stock_amount)
@@ -232,7 +217,7 @@ export const MenuStockTicker = GObject.registerClass({
     const enabled = this._getEnabledSymbols()
     const batchCount = getBatchCount(enabled.length, this._settings.ticker_stock_amount)
     this._visibleStockIndex = (this._visibleStockIndex + 1) % Math.max(batchCount, 1)
-    this._sync().catch(e => console.error(e))
+    this._sync().catch(logUnlessCancelled)
   }
 
   _onDestroy () {

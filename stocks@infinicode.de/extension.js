@@ -33,6 +33,7 @@ import { ScreenWrapper } from './ui/screenWrapper/screenWrapper.js'
 import { MenuStockTicker } from './ui/stocks/menuStockTicker.js'
 
 import { EventHandler } from './ui/eventHandler.js'
+import { closeSession } from './services/fetch.js'
 import { SettingsHandler } from './services/settings.js'
 import { clearCache } from './lib/data.js'
 import { initTranslations } from './lib/translations.js'
@@ -156,6 +157,7 @@ export default class StocksExtension extends Extension {
       this._stocksMenu.destroy()
       this._stocksMenu = null
     }
+    closeSession()
     this._settings = null
   }
 }

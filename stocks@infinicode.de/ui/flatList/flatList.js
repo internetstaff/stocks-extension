@@ -34,8 +34,9 @@ export const FlatList = GObject.registerClass({
     this.add_child(this._content)
   }
 
+  // without the loading and error infos, they are no cards
   get items () {
-    return this._content.get_children().map(i => i.child)
+    return this._content.get_children().map(i => i.child).filter(item => item?.cardItem)
   }
 
   clear_list_items () {

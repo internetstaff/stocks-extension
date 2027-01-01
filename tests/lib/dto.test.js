@@ -1,14 +1,16 @@
 import { test, equal, deepEqual, ok, approx, withSilencedConsole } from '../harness.js'
 import './setup.js'
 import { loadFixtureJson, loadFixtureText } from '../fixtures.js'
-import { createQuoteSummaryFromYahooData, createQuoteSummaryFromYahooQuoteListData } from '../../stocks@infinicode.de/lib/dto/quoteSummary.js'
+import { createQuoteSummariesFromYahooData, createQuoteSummaryFromYahooData } from '../../stocks@infinicode.de/lib/dto/quoteSummary.js'
 import { createQuoteHistoricalFromYahooData } from '../../stocks@infinicode.de/lib/dto/quoteHistorical.js'
 import { createNewsListFromYahooData } from '../../stocks@infinicode.de/lib/dto/newsList.js'
 
 // quoteSummary
 
-test('quoteSummary maps a real Yahoo price module', () => {
-  const quote = createQuoteSummaryFromYahooData({ symbol: 'AAPL', quoteData: loadFixtureJson('yahoo/quoteSummary_AAPL.json') })
+const findQuote = symbol => loadFixtureJson('yahoo/quoteList_AAPL_MSFT.json').quoteResponse.result.find(quote => quote.symbol === symbol)
+
+test('quoteSummary maps a real Yahoo quote', () => {
+  const quote = createQuoteSummaryFromYahooData({ symbol: 'AAPL', quote: findQuote('AAPL') })
   equal(quote.Symbol, 'AAPL')
   equal(quote.Provider, 'yahoo')
   equal(quote.FullName, 'Apple Inc.')
@@ -19,42 +21,30 @@ test('quoteSummary maps a real Yahoo price module', () => {
   equal(quote.Low, 344.27)
   equal(quote.Volume, 33524654)
   equal(quote.Change, -0.980011)
-  approx(quote.ChangePercent, -0.28254602, 1e-9) // fraction * 100
+  equal(quote.ChangePercent, -0.282546)
   equal(quote.Timestamp, 1796418001 * 1000)
   equal(quote.CurrencySymbol, '$')
   equal(quote.ExchangeName, 'NasdaqGS')
   equal(quote.MarketState, 'CLOSED')
   equal(quote.PostMarketPrice, 344.94)
-  approx(quote.PostMarketChangePercent, -0.26888505, 1e-9)
+  equal(quote.PostMarketChangePercent, -0.26888505)
   equal(quote.PostMarketTimestamp, 1796432300 * 1000)
   equal(quote.PreMarketPrice, undefined)
-  equal(quote.PreMarketChangePercent, null)
+  equal(quote.PreMarketChangePercent, undefined)
   equal(quote.Error, undefined)
 })
 
-test('quoteSummary surfaces the Yahoo error description', () => {
-  const quote = createQuoteSummaryFromYahooData({ symbol: 'NOPE_XYZ', quoteData: loadFixtureJson('yahoo/quoteSummary_error.json') })
-  equal(quote.Error, 'Quote not found for symbol: NOPE_XYZ')
-  equal(quote.Close, null)
-  equal(quote.Symbol, 'NOPE_XYZ')
-})
-
-test('quoteSummary keeps the transport error when the body is missing', () => {
-  const quote = createQuoteSummaryFromYahooData({ symbol: 'AAPL', quoteData: null, error: 'Forbidden - nope' })
+test('quoteSummary keeps the transport error when there is no quote', () => {
+  const quote = createQuoteSummaryFromYahooData({ symbol: 'AAPL', error: 'Forbidden - nope' })
   equal(quote.Error, 'Forbidden - nope')
   equal(quote.Close, null)
-})
-
-test('quoteSummary with an empty result does not throw', () => {
-  const quote = createQuoteSummaryFromYahooData({ symbol: 'AAPL', quoteData: { quoteSummary: { result: [] } } })
-  equal(quote.Close, undefined)
   equal(quote.CurrencySymbol, null)
 })
 
-const priceFixture = overrides => ({ quoteSummary: { result: [{ price: { regularMarketTime: 1000, regularMarketPrice: 10, ...overrides } }] } })
+const priceFixture = overrides => ({ regularMarketTime: 1000, regularMarketPrice: 10, ...overrides })
 
 test('currency symbol falls back to the ISO code mapping or raw subunit code', () => {
-  const symbolFor = overrides => createQuoteSummaryFromYahooData({ symbol: 'X', quoteData: priceFixture(overrides) }).CurrencySymbol
+  const symbolFor = overrides => createQuoteSummaryFromYahooData({ symbol: 'X', quote: priceFixture(overrides) }).CurrencySymbol
   equal(symbolFor({ currencySymbol: 'kr', currency: 'SEK' }), 'kr')
   equal(symbolFor({ currency: 'USD' }), '$')
   equal(symbolFor({ currency: 'GBp' }), 'GBp')
@@ -63,26 +53,26 @@ test('currency symbol falls back to the ISO code mapping or raw subunit code', (
 })
 
 test('market state PRE needs a pre-market quote newer than the regular one', () => {
-  const stateFor = overrides => createQuoteSummaryFromYahooData({ symbol: 'X', quoteData: priceFixture({ marketState: 'PRE', ...overrides }) }).MarketState
+  const stateFor = overrides => createQuoteSummaryFromYahooData({ symbol: 'X', quote: priceFixture({ marketState: 'PRE', ...overrides }) }).MarketState
   equal(stateFor({ preMarketPrice: 11, preMarketTime: 2000 }), 'PRE')
   equal(stateFor({ preMarketPrice: 11, preMarketTime: 500 }), 'PRE_WITHOUT_DATA')
   equal(stateFor({}), 'PRE_WITHOUT_DATA')
 })
 
 test('market state POST needs a post-market quote newer than the regular one', () => {
-  const stateFor = overrides => createQuoteSummaryFromYahooData({ symbol: 'X', quoteData: priceFixture({ marketState: 'POST', ...overrides }) }).MarketState
+  const stateFor = overrides => createQuoteSummaryFromYahooData({ symbol: 'X', quote: priceFixture({ marketState: 'POST', ...overrides }) }).MarketState
   equal(stateFor({ postMarketPrice: 9, postMarketTime: 2000 }), 'POST')
   equal(stateFor({ postMarketPrice: 9, postMarketTime: 500 }), 'POST_WITHOUT_DATA')
 })
 
 test('quoteSummary keeps a zero change and zero percent', () => {
-  const quote = createQuoteSummaryFromYahooData({ symbol: 'X', quoteData: priceFixture({ regularMarketChange: 0, regularMarketChangePercent: 0 }) })
+  const quote = createQuoteSummaryFromYahooData({ symbol: 'X', quote: priceFixture({ regularMarketChange: 0, regularMarketChangePercent: 0 }) })
   equal(quote.Change, 0)
   equal(quote.ChangePercent, 0)
 })
 
 test('an off-market price without a timestamp is not trusted and the regular price is shown', () => {
-  const stateFor = overrides => createQuoteSummaryFromYahooData({ symbol: 'X', quoteData: priceFixture(overrides) }).MarketState
+  const stateFor = overrides => createQuoteSummaryFromYahooData({ symbol: 'X', quote: priceFixture(overrides) }).MarketState
   equal(stateFor({ marketState: 'PRE', preMarketPrice: 11 }), 'PRE_WITHOUT_DATA')
   equal(stateFor({ marketState: 'POST', postMarketPrice: 9 }), 'POST_WITHOUT_DATA')
 })
@@ -90,8 +80,8 @@ test('an off-market price without a timestamp is not trusted and the regular pri
 // quote list
 
 test('quote list maps each requested symbol from a real response', () => {
-  const quotes = createQuoteSummaryFromYahooQuoteListData({
-    symbolsWithFallbackName: [{ symbol: 'AAPL', fallbackName: 'Apple' }, { symbol: 'MSFT', fallbackName: 'Msft' }],
+  const quotes = createQuoteSummariesFromYahooData({
+    symbols: [{ symbol: 'AAPL', name: 'Apple' }, { symbol: 'MSFT', name: 'Msft' }],
     quoteListData: loadFixtureJson('yahoo/quoteList_AAPL_MSFT.json')
   })
   equal(quotes.length, 2)
@@ -101,13 +91,13 @@ test('quote list maps each requested symbol from a real response', () => {
   equal(quotes[1].Symbol, 'MSFT')
   equal(quotes[1].FullName, 'Microsoft Corporation')
   equal(quotes[1].Close, 450)
-  approx(quotes[1].ChangePercent, -3.66295, 1e-9) // list API sends percent, summary API a fraction
+  approx(quotes[1].ChangePercent, -3.66295, 1e-9)
   approx(quotes[1].PostMarketChangePercent, -0.7791341, 1e-9)
 })
 
 test('quote list keeps a zero change and zero percent', () => {
-  const quotes = createQuoteSummaryFromYahooQuoteListData({
-    symbolsWithFallbackName: [{ symbol: 'X', fallbackName: 'X' }],
+  const quotes = createQuoteSummariesFromYahooData({
+    symbols: [{ symbol: 'X', name: 'X' }],
     quoteListData: { quoteResponse: { result: [{ symbol: 'X', regularMarketPrice: 10, regularMarketChange: 0, regularMarketChangePercent: 0 }] } }
   })
   equal(quotes[0].Change, 0)
@@ -115,8 +105,8 @@ test('quote list keeps a zero change and zero percent', () => {
 })
 
 test('quote list matches symbols case insensitively', () => {
-  const quotes = createQuoteSummaryFromYahooQuoteListData({
-    symbolsWithFallbackName: [{ symbol: 'aapl', fallbackName: 'Apple' }],
+  const quotes = createQuoteSummariesFromYahooData({
+    symbols: [{ symbol: 'aapl', name: 'Apple' }],
     quoteListData: loadFixtureJson('yahoo/quoteList_AAPL_MSFT.json')
   })
   equal(quotes[0].Close, 345.87)
@@ -124,25 +114,26 @@ test('quote list matches symbols case insensitively', () => {
 })
 
 test('quote list uses the fallback name for unknown symbols', () => {
-  const quotes = createQuoteSummaryFromYahooQuoteListData({
-    symbolsWithFallbackName: [{ symbol: 'NOPE_XYZ', fallbackName: 'My Fallback' }],
+  const quotes = createQuoteSummariesFromYahooData({
+    symbols: [{ symbol: 'NOPE_XYZ', name: 'My Fallback' }],
     quoteListData: loadFixtureJson('yahoo/quoteList_AAPL_MSFT.json')
   })
   equal(quotes[0].FullName, 'My Fallback')
-  equal(quotes[0].Close, undefined)
+  equal(quotes[0].Close, null)
 })
 
-test('quote list forceFallbackName overrides the Yahoo name', () => {
-  const quotes = createQuoteSummaryFromYahooQuoteListData({
-    symbolsWithFallbackName: [{ symbol: 'AAPL', fallbackName: 'Mine', forceFallbackName: true }],
+test('quote list uses the stored name when provider names are turned off', () => {
+  const quotes = createQuoteSummariesFromYahooData({
+    symbols: [{ symbol: 'AAPL', name: 'Mine' }],
+    useProviderNames: false,
     quoteListData: loadFixtureJson('yahoo/quoteList_AAPL_MSFT.json')
   })
   equal(quotes[0].FullName, 'Mine')
 })
 
 test('quote list with a failed request returns fallback quotes carrying the error', () => {
-  const quotes = createQuoteSummaryFromYahooQuoteListData({
-    symbolsWithFallbackName: [{ symbol: 'AAPL', fallbackName: 'Apple' }],
+  const quotes = createQuoteSummariesFromYahooData({
+    symbols: [{ symbol: 'AAPL', name: 'Apple' }],
     quoteListData: null,
     error: 'Too Many Requests - x'
   })
