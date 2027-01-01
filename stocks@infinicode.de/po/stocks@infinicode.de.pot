@@ -42,6 +42,10 @@ msgstr ""
 msgid "Loading Data"
 msgstr ""
 
+#: stocks@infinicode.de/lib/translations.js:12
+msgid "Could not load data"
+msgstr ""
+
 #: stocks@infinicode.de/helpers/translations.js:12
 msgid "No Symbols / Tickers configured."
 msgstr ""

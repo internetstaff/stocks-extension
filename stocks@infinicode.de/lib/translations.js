@@ -9,6 +9,7 @@ export const initTranslations = (_) => {
     BACK: _('back'),
     FILTER_PLACEHOLDER: _('Filter Results'),
     LOADING_DATA: _('Loading Data'),
+    ERROR_LOADING_DATA: _('Could not load data'),
     NO_SYMBOLS_CONFIGURED_ERROR: _('No Symbols / Tickers configured.'),
     EMPTY_TICKER_TEXT: _('stocks'),
     UNKNOWN: _('UNKNOWN'),

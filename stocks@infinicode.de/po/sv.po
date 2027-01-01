@@ -28,8 +28,12 @@ msgid "Stocks Extension"
 msgstr "Aktietillägg"
 
 #: stocks@infinicode.de/helpers/translations.js:7
-msgid "Track stock quotes in your GNOME Shell panel, with portfolios, price charts, news and transaction tracking."
-msgstr "Följ aktiekurser i din GNOME Shell-panel, med portföljer, kursdiagram, nyheter och transaktionsspårning."
+msgid ""
+"Track stock quotes in your GNOME Shell panel, with portfolios, price charts, "
+"news and transaction tracking."
+msgstr ""
+"Följ aktiekurser i din GNOME Shell-panel, med portföljer, kursdiagram, "
+"nyheter och transaktionsspårning."
 
 #: stocks@infinicode.de/helpers/translations.js:9
 msgid "back"
@@ -42,6 +46,10 @@ msgstr "Filtrera resultaten"
 #: stocks@infinicode.de/helpers/translations.js:11
 msgid "Loading Data"
 msgstr "Laddar data"
+
+#: stocks@infinicode.de/lib/translations.js:12
+msgid "Could not load data"
+msgstr ""
 
 #: stocks@infinicode.de/helpers/translations.js:12
 msgid "No Symbols / Tickers configured."

@@ -53,6 +53,7 @@ export const StockOverviewScreen = GObject.registerClass({
 
     this._searchBar.connect('refresh', () => {
       removeCache('summary_')
+      this._mainEventHandler.emit('refresh-quotes')
       this._loadData().catch(e => console.error(e))
       this._createPortfolioButtonGroup()
     })
@@ -150,41 +151,46 @@ export const StockOverviewScreen = GObject.registerClass({
 
     this._showLoadingInfoTimeoutId = setTimeout(() => this._list.show_loading_info(), 500)
 
-    const [yahooQuoteSummaries, otherQuoteSummaries] = await Promise.all([
-      FinanceService.getQuoteSummaryList({
-        symbolsWithFallbackName: symbols.filter(item => item.provider === FINANCE_PROVIDER.YAHOO).map(symbolData => ({ ...symbolData, fallbackName: symbolData.name })),
-        provider: FINANCE_PROVIDER.YAHOO,
-        settings: this._settings
-      }),
+    try {
+      const [yahooQuoteSummaries, otherQuoteSummaries] = await Promise.all([
+        FinanceService.getQuoteSummaryList({
+          symbolsWithFallbackName: symbols.filter(item => item.provider === FINANCE_PROVIDER.YAHOO).map(symbolData => ({ ...symbolData, fallbackName: symbolData.name })),
+          provider: FINANCE_PROVIDER.YAHOO,
+          settings: this._settings
+        }),
 
-      Promise.all(symbols.filter(item => item.provider !== FINANCE_PROVIDER.YAHOO).map(symbolData => FinanceService.getQuoteSummary({
-        ...symbolData,
-        fallbackName: symbolData.name,
-        settings: this._settings
-      })))
-    ])
+        Promise.all(symbols.filter(item => item.provider !== FINANCE_PROVIDER.YAHOO).map(symbolData => FinanceService.getQuoteSummary({
+          ...symbolData,
+          fallbackName: symbolData.name,
+          settings: this._settings
+        })))
+      ])
 
-    this._showLoadingInfoTimeoutId = clearTimeout(this._showLoadingInfoTimeoutId)
+      this._list.clear_list_items()
 
-    this._list.clear_list_items()
+      const wildMixOfQuoteSummaries = [...yahooQuoteSummaries, ...otherQuoteSummaries]
 
-    const wildMixOfQuoteSummaries = [...yahooQuoteSummaries, ...otherQuoteSummaries]
+      symbols.forEach(symbolData => {
+        const { symbol, provider } = symbolData
 
-    symbols.forEach(symbolData => {
-      const { symbol, provider } = symbolData
+        const quoteSummary = wildMixOfQuoteSummaries?.find(item => item.Symbol === symbol && item.Provider === provider)
 
-      const quoteSummary = wildMixOfQuoteSummaries?.find(item => item.Symbol === symbol && item.Provider === provider)
+        if (!quoteSummary) {
+          return
+        }
 
-      if (!quoteSummary) {
-        return
-      }
+        this._list.addItem(new StockRowCard(quoteSummary, this._settings.show_ticker_off_market_prices))
+      })
 
-      this._list.addItem(new StockRowCard(quoteSummary, this._settings.show_ticker_off_market_prices))
-    })
-
-    this._filter_results(this._searchBar.search_text())
-
-    this._isRendering = false
+      this._filter_results(this._searchBar.search_text())
+    } catch (e) {
+      console.error(e)
+      this._list.show_error_info(Translations.ERROR_LOADING_DATA)
+    } finally {
+      // Always reset, otherwise a failed load would block every later refresh
+      this._showLoadingInfoTimeoutId = clearTimeout(this._showLoadingInfoTimeoutId)
+      this._isRendering = false
+    }
   }
 
   _onDestroy () {

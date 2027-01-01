@@ -5,6 +5,11 @@
 ### Changed
 - The stock overview shrinks to fit its list, up to the previous 630px, instead of always being that tall
 
+### Fixed
+- Ticker and stock overview recover after starting without an internet connection: the refresh button now also refreshes the ticker, and failed ticker fetches are retried after a minute
+- The stock overview shows "Could not load data" when loading fails, instead of staying on "Loading Data"
+- "Loading Data" no longer replaces an already loaded ticker when two loads overlap
+
 ## [41] - 2026-12-12
 
 ### Added

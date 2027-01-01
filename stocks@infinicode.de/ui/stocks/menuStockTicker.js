@@ -5,7 +5,7 @@ import Pango from 'gi://Pango'
 import St from 'gi://St'
 import { boxOrientation } from '../compat.js'
 
-import { generateTickerInformation, getBatch, getBatchCount, getEnabledSymbols } from '../../lib/ticker.js'
+import { generateTickerInformation, getBatch, getBatchCount, getEnabledSymbols, shouldFetchQuotes } from '../../lib/ticker.js'
 import { getStockColorStyleClass, isNullOrEmpty, roundOrDefault } from '../../lib/data.js'
 import { STOCKS_PORTFOLIOS, STOCKS_SYMBOL_PAIRS, STOCKS_TICKER_INTERVAL, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES } from '../../services/settings.js'
 
@@ -67,6 +67,11 @@ export const MenuStockTicker = GObject.registerClass({
     return getEnabledSymbols(this._settings.portfolios)
   }
 
+  refresh () {
+    this._lastFetchTime = 0
+    this._sync().catch(e => console.error(e))
+  }
+
   async _sync () {
     const tickerEnabledItems = this._getEnabledSymbols()
 
@@ -77,10 +82,20 @@ export const MenuStockTicker = GObject.registerClass({
 
     const now = Date.now()
     const refreshIntervalMs = (this._settings.refresh_interval || 15) * 60 * 1000
-    const shouldFetch = !this._quoteSummariesCache || (now - this._lastFetchTime) >= refreshIntervalMs
+    const shouldFetch = shouldFetchQuotes({
+      quoteSummaries: this._quoteSummariesCache,
+      elapsedMs: now - this._lastFetchTime,
+      refreshIntervalMs
+    })
 
     if (shouldFetch) {
       this._lastFetchTime = now
+
+      // An overlapping sync would otherwise leave its timer behind, which then replaces the loaded ticker with the loading info
+      if (this._showLoadingInfoTimeoutId) {
+        clearTimeout(this._showLoadingInfoTimeoutId)
+      }
+
       this._showLoadingInfoTimeoutId = setTimeout(this._showInfoMessage.bind(this), 500)
 
       const [yahooQuoteSummaries, otherQuoteSummaries] = await Promise.all([
