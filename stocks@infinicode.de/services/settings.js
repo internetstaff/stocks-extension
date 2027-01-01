@@ -22,10 +22,6 @@ export const SettingsHandler = class SettingsHandler {
     return this._settings.get_enum(POSITION_IN_PANEL_KEY)
   }
 
-  set position_in_panel (value) {
-    this._settings.set_enum(POSITION_IN_PANEL_KEY, value)
-  }
-
   get symbol_pairs () {
     const rawString = this._settings.get_string(STOCKS_SYMBOL_PAIRS)
     const stockItems = this._validateStockItems(rawString)
@@ -36,10 +32,6 @@ export const SettingsHandler = class SettingsHandler {
     }
 
     return stockItems
-  }
-
-  set symbol_pairs (value) {
-    this._settings.set_string(STOCKS_SYMBOL_PAIRS, GLib.base64_encode(JSON.stringify(value)))
   }
 
   get portfolios () {
@@ -64,10 +56,6 @@ export const SettingsHandler = class SettingsHandler {
     return this._settings.get_int(STOCKS_TICKER_INTERVAL)
   }
 
-  set ticker_interval (value) {
-    this._settings.set_int(STOCKS_TICKER_INTERVAL, value)
-  }
-
   get refresh_interval () {
     const valueInMinutes = this._settings.get_int(STOCKS_REFRESH_INTERVAL)
     if (isNullOrUndefined(valueInMinutes) || valueInMinutes < 5) {
@@ -78,40 +66,20 @@ export const SettingsHandler = class SettingsHandler {
     return valueInMinutes
   }
 
-  set refresh_interval (value) {
-    this._settings.set_int(STOCKS_REFRESH_INTERVAL, value)
-  }
-
   get ticker_stock_amount () {
     return this._settings.get_int(STOCKS_TICKER_STOCK_AMOUNT)
-  }
-
-  set ticker_stock_amount (value) {
-    this._settings.set_int(STOCKS_TICKER_STOCK_AMOUNT, value)
   }
 
   get ticker_display_variation () {
     return this._settings.get_enum(STOCKS_TICKER_DISPLAY_VARIATION)
   }
 
-  set ticker_display_variation (value) {
-    this._settings.set_enum(STOCKS_TICKER_DISPLAY_VARIATION, value)
-  }
-
   get show_ticker_off_market_prices () {
     return this._settings.get_boolean(STOCKS_SHOW_OFF_MARKET_TICKER_PRICES)
   }
 
-  set show_ticker_off_market_prices (value) {
-    this._settings.set_boolean(STOCKS_SHOW_OFF_MARKET_TICKER_PRICES, value)
-  }
-
   get use_provider_instrument_names () {
     return this._settings.get_boolean(STOCKS_USE_PROVIDER_INSTRUMENT_NAMES)
-  }
-
-  set use_provider_instrument_names (value) {
-    this._settings.set_boolean(STOCKS_USE_PROVIDER_INSTRUMENT_NAMES, value)
   }
 
   get selected_portfolio () {
@@ -161,6 +129,19 @@ export const SettingsHandler = class SettingsHandler {
     }
 
     this.portfolios = portfolios
+  }
+
+  // Removes the transactions of one symbol, or of the whole portfolio if no symbol is given
+  removeTransactions (portfolioId, symbol = null) {
+    const transactions = this.transactions
+    const [container, key] = symbol === null ? [transactions, portfolioId] : [transactions[portfolioId], symbol]
+
+    if (!container || !(key in container)) {
+      return
+    }
+
+    delete container[key]
+    this.transactions = transactions
   }
 
   // Moves a symbol and its transactions to another portfolio. If the target already

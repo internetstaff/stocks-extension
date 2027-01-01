@@ -14,6 +14,7 @@
 - News can be refreshed again after Yahoo rejected a request, and shows "Could not load data" meanwhile
 - The detail screen shows prices in pence and similar subunits as `GBp` instead of `£`, like the overview
 - Transactions show `--` instead of a total loss when the current price could not be loaded
+- Saving a symbol in preferences no longer scrolls a long list back to the top
 - All requests share one HTTP session, which is closed when the extension is disabled
 
 ## [41] - 2026-12-12

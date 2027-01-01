@@ -1,30 +1,63 @@
-import Adw from 'gi://Adw'
 import GObject from 'gi://GObject'
-import Gdk from 'gi://Gdk'
-import GLib from 'gi://GLib'
 import Gtk from 'gi://Gtk'
-import Pango from 'gi://Pango'
 
 import { FINANCE_PROVIDER } from '../../lib/meta/generic.js'
 import { Translations } from '../../lib/translations.js'
 
+import { ListRow, createRowBox } from './listRow.js'
+
+// Popover listing the other portfolios; picking one moves the symbol and its transactions there
+const createMoveButton = (getOtherPortfolios, onMove) => {
+  const popoverBox = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 2 })
+  const popover = new Gtk.Popover({ child: popoverBox })
+
+  popover.connect('show', () => {
+    let child
+    while ((child = popoverBox.get_first_child())) {
+      popoverBox.remove(child)
+    }
+
+    getOtherPortfolios().forEach(portfolio => {
+      const button = new Gtk.Button({ label: portfolio.name, has_frame: false })
+
+      button.connect('clicked', () => {
+        popover.popdown()
+        onMove(portfolio.id)
+      })
+
+      popoverBox.append(button)
+    })
+  })
+
+  return new Gtk.MenuButton({
+    icon_name: 'send-to-symbolic',
+    tooltip_text: Translations.MISC.MOVE_TO_PORTFOLIO,
+    has_frame: false,
+    popover,
+    visible: getOtherPortfolios().length > 0
+  })
+}
+
 export const SymbolRow = GObject.registerClass({
   GTypeName: 'StockExtension-SymbolRow',
-}, class SymbolRowClass extends Adw.PreferencesRow {
-  constructor (item, symbolModelList) {
-    super({ name: item.name })
+}, class SymbolRow extends ListRow {
+  constructor ({ item, model, getOtherPortfolios, onMove }) {
+    const { name, symbol, showInTicker } = item.data
 
-    this.item = item
-    this.symbolModelList = symbolModelList
+    super({
+      item,
+      model,
+      label: `${name} (${symbol}${showInTicker ? Translations.SETTINGS.SHOW_IN_TICKER_INFO : ''})`,
+      removeAction: 'symbol.remove',
+      extraButtons: [createMoveButton(getOtherPortfolios, targetId => onMove(symbol, targetId))]
+    })
 
-    this._initDragAndDrop()
-
-    this._viewRow = this._renderViewRow()
-    this._editRow = this._renderEditRow()
+    const viewBox = this.child
+    this.child = null
 
     this._stack = new Gtk.Stack()
-    this._stack.add_named(this._viewRow, 'display')
-    this._stack.add_named(this._editRow, 'edit')
+    this._stack.add_named(viewBox, 'display')
+    this._stack.add_named(this._createEditBox(), 'edit')
     this.child = this._stack
   }
 
@@ -33,7 +66,11 @@ export const SymbolRow = GObject.registerClass({
       return
     }
 
-    this._editRow.initForm(this.item)
+    const { name, symbol, showInTicker } = this.item.data
+
+    this._nameEntry.text = name || ''
+    this._symbolEntry.text = symbol || ''
+    this._showInTickerCheckButton.active = Boolean(showInTicker)
 
     this._stack.visible_child_name = 'edit'
   }
@@ -42,161 +79,32 @@ export const SymbolRow = GObject.registerClass({
     this._stack.visible_child_name = 'display'
   }
 
-  _initDragAndDrop () {
-    const dragSource = new Gtk.DragSource()
-    dragSource.set_actions(Gdk.DragAction.MOVE)
+  _save () {
+    const list = this.get_parent()
+    const index = this.get_index()
+    const viewport = this.get_ancestor(Gtk.Viewport)
 
-    dragSource.connect('prepare', () => {
-      return Gdk.ContentProvider.new_for_value(this)
+    // A changed item gets a new row, which takes over the focus. It has no position yet, so scrolling to it
+    // would jump to the top.
+    viewport.scroll_to_focus = false
+    this._stopEdit()
+    this._model.edit(this.item.id, {
+      name: this._nameEntry.text,
+      symbol: this._symbolEntry.text,
+      showInTicker: this._showInTickerCheckButton.active,
+      provider: FINANCE_PROVIDER.YAHOO
     })
-
-    this.add_controller(dragSource)
-
-    const dropTarget = new Gtk.DropTarget()
-    dropTarget.set_gtypes([this.constructor.$gtype])
-    dropTarget.set_actions(Gdk.DragAction.MOVE)
-
-    dropTarget.connect('drop', (target, value) => {
-      if (value === this) {
-        return
-      }
-
-      this.symbolModelList.move(value.item.id, this.item.id)
-    })
-    this.add_controller(dropTarget)
+    list.get_row_at_index(index).grab_focus()
+    viewport.scroll_to_focus = true
   }
 
-  _renderViewRow () {
-    const viewRowBox = new Gtk.Box({
-      orientation: Gtk.Orientation.HORIZONTAL,
-      spacing: 4,
-      margin_top: 4,
-      margin_bottom: 4,
-      margin_start: 8,
-      margin_end: 8,
-    })
+  _createEditBox () {
+    this._nameEntry = new Gtk.Entry({ max_width_chars: 25, placeholder_text: Translations.SETTINGS.QUOTE_NAME })
+    this._symbolEntry = new Gtk.Entry({ max_width_chars: 25, placeholder_text: Translations.SETTINGS.SYMBOL })
+    this._showInTickerCheckButton = new Gtk.CheckButton({ label: Translations.SETTINGS.SHOW_IN_TICKER_LABEL })
 
-    const label = new Gtk.Label({
-      hexpand: true,
-      xalign: 0,
-      max_width_chars: 25,
-      ellipsize: Pango.EllipsizeMode.END,
-    })
-    label.label = `${this.item.name} (${this.item.symbol}${this.item.showInTicker ? Translations.SETTINGS.SHOW_IN_TICKER_INFO : ''})`
-    viewRowBox.append(label)
-
-    viewRowBox.append(this._renderMoveButton())
-
-    const removeButton = new Gtk.Button({
-      action_name: 'symbol.remove',
-      icon_name: 'edit-delete-symbolic',
-      has_frame: false,
-    })
-    viewRowBox.append(removeButton)
-
-    this.item.bind_property_full('id',
-      removeButton, 'action-target',
-      GObject.BindingFlags.SYNC_CREATE,
-      (bind, target) => [true, new GLib.Variant('s', target)],
-      null)
-
-    return viewRowBox
-  }
-
-  // popover listing the other portfolios; picking one moves the symbol and its transactions there
-  _renderMoveButton () {
-    const popoverBox = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 2 })
-    const popover = new Gtk.Popover({ child: popoverBox })
-
-    popover.connect('show', () => {
-      let child
-      while ((child = popoverBox.get_first_child())) {
-        popoverBox.remove(child)
-      }
-
-      this.symbolModelList.otherPortfolios().forEach(portfolio => {
-        const button = new Gtk.Button({ label: portfolio.name, has_frame: false })
-
-        button.connect('clicked', () => {
-          popover.popdown()
-          this.symbolModelList.moveToPortfolio(this.item.id, portfolio.id)
-        })
-
-        popoverBox.append(button)
-      })
-    })
-
-    return new Gtk.MenuButton({
-      icon_name: 'send-to-symbolic',
-      tooltip_text: Translations.MISC.MOVE_TO_PORTFOLIO,
-      has_frame: false,
-      popover,
-      visible: this.symbolModelList.otherPortfolios().length > 0
-    })
-  }
-
-  _renderEditRow () {
-    const editRowBox = new Gtk.Box({
-      orientation: Gtk.Orientation.HORIZONTAL,
-      spacing: 4,
-      margin_top: 4,
-      margin_bottom: 4,
-      margin_start: 8,
-      margin_end: 8,
-    })
-
-    editRowBox.initForm = item => {
-      editRowBox._nameEntry.text = item.name || ''
-      editRowBox._symbolEntry.text = item.symbol || ''
-      editRowBox._providerDropDown.selected = Math.max(Object.values(FINANCE_PROVIDER).indexOf(item.provider), 0)
-      editRowBox._showInTickerCheckButton.active = Boolean(item.showInTicker)
-    }
-
-    editRowBox._nameEntry = new Gtk.Entry({
-      max_width_chars: 25,
-      placeholder_text: Translations.SETTINGS.QUOTE_NAME
-    })
-
-    editRowBox._symbolEntry = new Gtk.Entry({
-      max_width_chars: 25,
-      placeholder_text: Translations.SETTINGS.SYMBOL
-    })
-
-    const providerList = new Gtk.StringList()
-    providerList.append(Translations.PROVIDERS.YAHOO)
-
-    editRowBox._providerDropDown = new Gtk.DropDown({
-      model: providerList,
-      visible: providerList.get_n_items() > 1
-    })
-
-    editRowBox._showInTickerCheckButton = new Gtk.CheckButton({
-      label: Translations.SETTINGS.SHOW_IN_TICKER_LABEL
-    })
-
-    const saveButton = new Gtk.Button({
-      icon_name: 'object-select-symbolic',
-      has_frame: false,
-    })
-
-    saveButton.connect('clicked', () => {
-      const data = [
-        this.item.id,
-        editRowBox._nameEntry.text,
-        editRowBox._symbolEntry.text,
-        editRowBox._showInTickerCheckButton.active,
-        Object.values(FINANCE_PROVIDER)[editRowBox._providerDropDown.selected]
-      ]
-
-      this.activate_action('symbol.edit', new GLib.Variant('(sssbs)', data))
-      this._stopEdit()
-    })
-
-    editRowBox.append(editRowBox._nameEntry)
-    editRowBox.append(editRowBox._symbolEntry)
-    editRowBox.append(editRowBox._providerDropDown)
-    editRowBox.append(editRowBox._showInTickerCheckButton)
-    editRowBox.append(saveButton)
+    const saveButton = new Gtk.Button({ icon_name: 'object-select-symbolic', has_frame: false })
+    saveButton.connect('clicked', () => this._save())
 
     const controller = new Gtk.ShortcutController()
     controller.add_shortcut(new Gtk.Shortcut({
@@ -206,8 +114,12 @@ export const SymbolRow = GObject.registerClass({
         return true
       }),
     }))
-    editRowBox._nameEntry.add_controller(controller)
+    this._nameEntry.add_controller(controller)
 
-    return editRowBox
+    const editBox = createRowBox()
+    const widgets = [this._nameEntry, this._symbolEntry, this._showInTickerCheckButton, saveButton]
+    widgets.forEach(widget => editBox.append(widget))
+
+    return editBox
   }
 })
