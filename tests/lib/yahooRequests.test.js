@@ -1,16 +1,10 @@
 import { test, equal, deepEqual, ok } from '../harness.js'
 import {
-  buildHistoricalRequest, buildNewsListRequest, buildQuoteListRequest, buildQuoteSummaryRequest, isMetaValid
+  buildHistoricalRequest, buildNewsListRequest, buildQuoteListRequest, isMetaValid
 } from '../../stocks@infinicode.de/lib/yahooRequests.js'
 import { buildQueryString } from '../../stocks@infinicode.de/lib/url.js'
 
 const DAY = 24 * 60 * 60 * 1000
-
-test('quote summary request', () => {
-  const { url, params } = buildQuoteSummaryRequest({ symbol: 'AAPL', crumb: 'CR' })
-  equal(url, 'https://query2.finance.yahoo.com/v10/finance/quoteSummary/AAPL')
-  deepEqual(params, { formatted: 'false', lang: 'en-US', region: 'US', crumb: 'CR', modules: 'price' })
-})
 
 test('quote list request joins symbols', () => {
   const { url, params } = buildQuoteListRequest({ symbols: ['AAPL', 'MSFT', '^GSPC'], crumb: 'CR' })
@@ -22,7 +16,8 @@ test('quote list request joins symbols', () => {
 
 test('quote list request asks for the fields the mapper reads', () => {
   const { params } = buildQuoteListRequest({ symbols: ['A'], crumb: 'CR' })
-  for (const field of ['regularMarketPrice', 'regularMarketPreviousClose', 'preMarketPrice', 'postMarketPrice', 'longName', 'currencySymbol']) {
+  for (const field of ['regularMarketPrice', 'regularMarketPreviousClose', 'preMarketPrice', 'postMarketPrice', 'longName', 'currencySymbol',
+    'regularMarketOpen', 'regularMarketDayLow', 'regularMarketDayHigh', 'fullExchangeName']) {
     ok(params.fields.includes(field), field)
   }
 })
@@ -48,10 +43,6 @@ test('historical request interval follows the range', () => {
   equal(intervalFor('5d'), '5m')
   equal(intervalFor('1y'), '1d')
   equal(intervalFor('max'), '1d')
-})
-
-test('historical request without timestamps', () => {
-  equal(buildHistoricalRequest({ symbol: 'A', includeTimestamps: false, crumb: 'c' }).params.includeTimestamps, 'false')
 })
 
 test('news request fills the symbol into the rss url', () => {

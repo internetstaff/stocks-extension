@@ -4,6 +4,7 @@ import St from 'gi://St'
 import { boxOrientation } from '../../compat.js'
 
 import { ButtonGroup } from '../../buttons/buttonGroup.js'
+import { createDetailsTabs } from '../../buttons/detailsTabs.js'
 import { Chart } from '../../chart/chart.js'
 import { StockDetails } from '../../stocks/stockDetails.js'
 import { SearchBar } from '../../searchBar/searchBar.js'
@@ -12,7 +13,8 @@ import { clearCache, formatChange, formatDateTime, formatMoney, formatPercent, g
 import { Translations } from '../../../lib/translations.js'
 
 import { CHART_RANGES, CHART_RANGES_MAX_GAP } from '../../../lib/meta/generic.js'
-import * as FinanceService from '../../../services/financeService.js'
+import { logUnlessCancelled } from '../../../services/fetch.js'
+import { getHistoricalQuotes, getQuoteSummary } from '../../../services/yahooService.js'
 
 export const StockDetailsScreen = GObject.registerClass({
   GTypeName: 'StockExtension_StockDetailsScreen'
@@ -35,18 +37,18 @@ export const StockDetailsScreen = GObject.registerClass({
 
     this.connect('destroy', () => { this._isDestroyed = true })
 
-    this._sync().catch(e => console.error(e))
+    this._sync().catch(logUnlessCancelled)
   }
 
   async _sync () {
     const [quoteSummary, quoteHistorical] = await Promise.all([
-      FinanceService.getQuoteSummary({
+      getQuoteSummary({
         symbol: this._passedQuoteSummary.Symbol,
         provider: this._passedQuoteSummary.Provider,
         fallbackName: this._passedQuoteSummary.FullName,
         settings: this._settings
       }),
-      FinanceService.getHistoricalQuotes({
+      getHistoricalQuotes({
         symbol: this._passedQuoteSummary.Symbol,
         provider: this._passedQuoteSummary.Provider,
         range: this._selectedChartRange,
@@ -72,44 +74,14 @@ export const StockDetailsScreen = GObject.registerClass({
 
     searchBar.connect('refresh', () => {
       clearCache()
-      this._sync().catch(e => console.error(e))
+      this._sync().catch(logUnlessCancelled)
     })
 
-    const stockDetailsTabButtonGroup = new ButtonGroup({
-      style_class: 'stock-details-tab-button-group',
-      enableScrollbar: false,
-      y_expand: false,
-      buttons: [
-        { key: 'KeyData', label: Translations.TABS.KEY_DATA },
-        { key: 'Transactions', label: Translations.TABS.TRANSACTIONS },
-        { key: 'NewsList', label: Translations.TABS.NEWS }
-      ].map(({ key: tabKey, label }) => ({
-        label,
-        value: tabKey,
-        selected: tabKey === 'KeyData'
-      }))
-    })
-
-    stockDetailsTabButtonGroup.connect('clicked', (_, stButton) => {
-      const selectedTab = stButton.buttonData.value
-
-      let screen
-
-      if (selectedTab === 'KeyData') {
-        screen = 'stock-details'
-      } else if (selectedTab === 'Transactions') {
-        screen = 'stock-transactions'
-      } else {
-        screen = 'stock-news-list'
-      }
-
-      this._mainEventHandler.emit('show-screen', {
-        screen,
-        additionalData: {
-          portfolioId: this._portfolioId,
-          item: this._passedQuoteSummary
-        }
-      })
+    const detailsTabs = createDetailsTabs({
+      selected: 'stock-details',
+      portfolioId: this._portfolioId,
+      quoteSummary: this._passedQuoteSummary,
+      mainEventHandler: this._mainEventHandler
     })
 
     const stockDetails = new StockDetails({ quoteSummary })
@@ -129,7 +101,7 @@ export const StockDetailsScreen = GObject.registerClass({
 
       // only swap the chart instead of rebuilding the whole screen (including the clicked button)
       this._updateChartSelection()
-      this._updateChart().catch(e => console.error(e))
+      this._updateChart().catch(logUnlessCancelled)
     })
 
     this._chart = this._createChart(quoteHistorical)
@@ -147,7 +119,7 @@ export const StockDetailsScreen = GObject.registerClass({
 
     this.add_child(searchBar)
 
-    this.add_child(stockDetailsTabButtonGroup)
+    this.add_child(detailsTabs)
     this.add_child(stockDetails)
 
     this.add_child(chartRangeButtonGroup)
@@ -176,8 +148,10 @@ export const StockDetailsScreen = GObject.registerClass({
         return
       }
 
-      const changePercentage = (this._quoteSummary.Close / y * 100) - 100
-      const changeAbsolute = this._quoteSummary.Close - y
+      // without a price the change is unknown (NaN), null would count as a price of 0
+      const close = this._quoteSummary.Close ?? NaN
+      const changePercentage = (close / y * 100) - 100
+      const changeAbsolute = close - y
       const currency = this._quoteSummary.CurrencySymbol
 
       const changeColorStyleClass = getStockColorStyleClass(changePercentage)
@@ -203,7 +177,7 @@ export const StockDetailsScreen = GObject.registerClass({
   async _updateChart () {
     const requestId = ++this._chartRequestId
 
-    const quoteHistorical = await FinanceService.getHistoricalQuotes({
+    const quoteHistorical = await getHistoricalQuotes({
       symbol: this._passedQuoteSummary.Symbol,
       provider: this._passedQuoteSummary.Provider,
       range: this._selectedChartRange,

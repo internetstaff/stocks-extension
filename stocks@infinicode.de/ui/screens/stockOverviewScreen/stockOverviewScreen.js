@@ -8,8 +8,8 @@ import { STOCKS_PORTFOLIOS, STOCKS_SELECTED_PORTFOLIO, STOCKS_SHOW_OFF_MARKET_TI
 
 import { Translations } from '../../../lib/translations.js'
 
-import * as FinanceService from '../../../services/financeService.js'
-import { FINANCE_PROVIDER } from '../../../lib/meta/generic.js'
+import { logUnlessCancelled } from '../../../services/fetch.js'
+import { getQuoteList } from '../../../services/yahooService.js'
 import { ButtonGroup } from '../../buttons/buttonGroup.js'
 import { StockRowCard } from '../../cards/stockRowCard.js'
 import { FlatList } from '../../flatList/flatList.js'
@@ -36,6 +36,7 @@ export const StockOverviewScreen = GObject.registerClass({
     this._settings = settings
 
     this._isRendering = false
+    this._isDestroyed = false
     this._showLoadingInfoTimeoutId = null
     this._autoRefreshTimeoutId = null
 
@@ -43,7 +44,7 @@ export const StockOverviewScreen = GObject.registerClass({
       mainEventHandler: this._mainEventHandler
     })
     this._portfolioGroup = new ButtonGroup({ buttons: [], y_expand: false })
-    this._list = new FlatList({ id: 'stock_overview', persistScrollPosition: false })
+    this._list = new FlatList()
 
     this.add_child(this._searchBar)
     this.add_child(this._portfolioGroup)
@@ -54,7 +55,7 @@ export const StockOverviewScreen = GObject.registerClass({
     this._searchBar.connect('refresh', () => {
       removeCache('summary_')
       this._mainEventHandler.emit('refresh-quotes')
-      this._loadData().catch(e => console.error(e))
+      this._loadData().catch(logUnlessCancelled)
       this._createPortfolioButtonGroup()
     })
 
@@ -62,7 +63,7 @@ export const StockOverviewScreen = GObject.registerClass({
 
     this._settingsChangedId = this._settings.connect('changed', (value, key) => {
       if (SETTING_KEYS_TO_REFRESH.includes(key)) {
-        this._loadData().catch(e => console.error(e))
+        this._loadData().catch(logUnlessCancelled)
         this._createPortfolioButtonGroup()
       }
     })
@@ -77,7 +78,7 @@ export const StockOverviewScreen = GObject.registerClass({
 
     this._createPortfolioButtonGroup()
 
-    this._loadData().catch(e => console.error(e))
+    this._loadData().catch(logUnlessCancelled)
 
     this._registerTimeout()
   }
@@ -152,40 +153,25 @@ export const StockOverviewScreen = GObject.registerClass({
     this._showLoadingInfoTimeoutId = setTimeout(() => this._list.show_loading_info(), 500)
 
     try {
-      const [yahooQuoteSummaries, otherQuoteSummaries] = await Promise.all([
-        FinanceService.getQuoteSummaryList({
-          symbolsWithFallbackName: symbols.filter(item => item.provider === FINANCE_PROVIDER.YAHOO).map(symbolData => ({ ...symbolData, fallbackName: symbolData.name })),
-          provider: FINANCE_PROVIDER.YAHOO,
-          settings: this._settings
-        }),
+      const quoteSummaries = await getQuoteList({ symbols, settings: this._settings })
 
-        Promise.all(symbols.filter(item => item.provider !== FINANCE_PROVIDER.YAHOO).map(symbolData => FinanceService.getQuoteSummary({
-          ...symbolData,
-          fallbackName: symbolData.name,
-          settings: this._settings
-        })))
-      ])
+      if (this._isDestroyed) {
+        return
+      }
 
       this._list.clear_list_items()
 
-      const wildMixOfQuoteSummaries = [...yahooQuoteSummaries, ...otherQuoteSummaries]
-
-      symbols.forEach(symbolData => {
-        const { symbol, provider } = symbolData
-
-        const quoteSummary = wildMixOfQuoteSummaries?.find(item => item.Symbol === symbol && item.Provider === provider)
-
-        if (!quoteSummary) {
-          return
-        }
-
+      quoteSummaries.forEach(quoteSummary => {
         this._list.addItem(new StockRowCard(quoteSummary, this._settings.show_ticker_off_market_prices))
       })
 
       this._filter_results(this._searchBar.search_text())
     } catch (e) {
-      console.error(e)
-      this._list.show_error_info(Translations.ERROR_LOADING_DATA)
+      logUnlessCancelled(e)
+
+      if (!this._isDestroyed) {
+        this._list.show_error_info(Translations.ERROR_LOADING_DATA)
+      }
     } finally {
       // Always reset, otherwise a failed load would block every later refresh
       this._showLoadingInfoTimeoutId = clearTimeout(this._showLoadingInfoTimeoutId)
@@ -194,6 +180,8 @@ export const StockOverviewScreen = GObject.registerClass({
   }
 
   _onDestroy () {
+    this._isDestroyed = true
+
     if (this._showLoadingInfoTimeoutId) {
       clearTimeout(this._showLoadingInfoTimeoutId)
     }

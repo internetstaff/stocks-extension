@@ -14,9 +14,6 @@ export const initTranslations = (_) => {
     EMPTY_TICKER_TEXT: _('stocks'),
     UNKNOWN: _('UNKNOWN'),
     INVALID_PROVIDER: _('Invalid Provider'),
-    PROVIDERS: {
-      YAHOO: _('Yahoo')
-    },
     TRANSACTIONS: {
       INVALID_PRICE: _('Price could not be parsed'),
       INVALID_AMOUNT: _('Amount must be a whole number'),

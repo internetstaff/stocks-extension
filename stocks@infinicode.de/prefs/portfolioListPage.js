@@ -1,108 +1,92 @@
 import Adw from 'gi://Adw'
 import GObject from 'gi://GObject'
-import Gio from 'gi://Gio'
-import Gtk from 'gi://Gtk'
 
-import { Translations } from '../lib/translations.js'
 import { formatString } from '../lib/format.js'
+import { Translations } from '../lib/translations.js'
+import { SettingsHandler } from '../services/settings.js'
 
 import { confirmRemoval } from './subcomponents/confirmRemoval.js'
-import { NewItemModel } from './subcomponents/newItemModel.js'
-import { NewPortfolioRow } from './subcomponents/newPortfolioRow.js'
-import { PortfolioModelList } from './subcomponents/portfolioModelList.js'
-import { PortfolioRow } from './subcomponents/portfolioRow.js'
-
+import { createEditableList } from './subcomponents/editableList.js'
+import { ListRow } from './subcomponents/listRow.js'
+import { SettingsListModel } from './subcomponents/settingsListModel.js'
 import { SymbolsListPage } from './symbolsListPage.js'
-import { SubPage } from './subcomponents/subPage.js'
 
-export const PortfolioListPage = GObject.registerClass({
-  GTypeName: 'StockExtension-PortfolioListPage',
-},
-class PortfoliosListPreferencePage extends Adw.PreferencesPage {
-  _init (settings) {
-    super._init({
+export class PortfolioListPage extends Adw.PreferencesPage {
+  static {
+    GObject.registerClass({ GTypeName: 'StockExtension-PortfolioListPage' }, this)
+
+    this.install_action('portfolio.add', null, self => self._model.append())
+    this.install_action('portfolio.remove', 's', (self, name, param) => self._confirmRemoval(param.unpack()))
+  }
+
+  constructor (settings) {
+    super({
       title: Translations.SETTINGS.TITLE_PORTFOLIOS,
       icon_name: 'view-list-symbolic',
       name: 'PortfolioListPage'
     })
 
-    const preferenceGroup = new PortfolioListPreferenceGroup(settings)
-    this.add(preferenceGroup)
-    this._preferenceGroup = preferenceGroup
+    this._settings = new SettingsHandler(settings)
+    this._model = new SettingsListModel({
+      settings: this._settings,
+      load: () => this._settings.portfolios,
+      save: portfolios => { this._settings.portfolios = portfolios },
+      createDefault: count => ({ name: formatString(Translations.SETTINGS.DEFAULT_PORTFOLIO_NAME, count), symbols: [] })
+    })
+
+    const group = new Adw.PreferencesGroup({ title: Translations.SETTINGS.TITLE_PORTFOLIOS_LIST })
+    group.add(createEditableList({
+      model: this._model,
+      createRow: item => new ListRow({ item, model: this._model, label: item.data.name || '-', removeAction: 'portfolio.remove' }),
+      addAction: 'portfolio.add',
+      addLabel: Translations.SETTINGS.ADD_PORTFOLIO,
+      onRowActivated: row => this._openPortfolio(row.item.data)
+    }))
+    this.add(group)
   }
 
+  // Called when the window is closed, possibly with an open sub-page
   disconnectSettings () {
-    this._preferenceGroup.disconnectSettings()
-  }
-})
-
-class PortfolioListPreferenceGroup extends Adw.PreferencesGroup {
-  static {
-    GObject.registerClass({ GTypeName: 'StockExtension-PortfolioPreferenceGroup' }, this)
-
-    this.install_action('portfolio.add', null, self => self._portfolioModelList.append())
-    this.install_action('portfolio.remove', 's', (self, name, param) => {
-      const id = param.unpack()
-      const item = self._portfolioModelList.find(id)
-
-      if (!item) {
-        return
-      }
-
-      confirmRemoval(
-        self,
-        formatString(Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT, item.name),
-        Translations.SETTINGS.REMOVE_PORTFOLIO_WARNING,
-        () => self._portfolioModelList.remove(id))
-    })
-    this.install_action('portfolio.edit', '(ss)', (self, name, param) => {
-      const data = param.deepUnpack()
-
-      self._portfolioModelList.edit(...data)
-    })
+    this._model.disconnectSettings()
+    this._symbolsListPage?.disconnectSettings()
   }
 
-  disconnectSettings () {
-    this._portfolioModelList.disconnectSettings()
+  _openPortfolio (portfolio) {
+    const symbolsListPage = new SymbolsListPage(portfolio, this._settings)
+    this._symbolsListPage = symbolsListPage
+
+    const toolbarView = new Adw.ToolbarView({ content: symbolsListPage })
+    toolbarView.add_top_bar(new Adw.HeaderBar())
+
+    const subPage = new Adw.NavigationPage({
+      title: formatString(Translations.SETTINGS.TITLE_PORTFOLIO_SYMBOLS, portfolio.name || '-'),
+      child: toolbarView
+    })
+
+    // Each opened sub-page owns its own model; release its settings handler once the sub-page is closed
+    subPage.connect('hidden', () => symbolsListPage.disconnectSettings())
+
+    const window = this.get_root()
+    window.push_subpage(subPage)
+    // otherwise the portfolio name is focused and selected, a stray key press would replace it
+    window.set_focus(null)
   }
 
-  constructor (settings) {
-    super({
-      title: Translations.SETTINGS.TITLE_PORTFOLIOS_LIST,
-    })
+  _confirmRemoval (id) {
+    const portfolio = this._model.find(id)
 
-    this._settings = settings
-    this._portfolioModelList = new PortfolioModelList(settings)
+    if (!portfolio) {
+      return
+    }
 
-    const store = new Gio.ListStore({ item_type: Gio.ListModel })
-    const listModel = new Gtk.FlattenListModel({ model: store })
-    store.append(this._portfolioModelList)
-    store.append(new NewItemModel())
-
-    this._list = new Gtk.ListBox({
-      selection_mode: Gtk.SelectionMode.NONE,
-      css_classes: ['boxed-list'],
-    })
-
-    this._list.connect('row-activated', (l, row) => {
-      const window = this.get_root()
-
-      const symbolsListPage = new SymbolsListPage(row.item, this._settings)
-      const subPage = new SubPage(formatString(Translations.SETTINGS.TITLE_PORTFOLIO_SYMBOLS, row.item.name || '-'), symbolsListPage)
-
-      // Each opened sub-page owns its own model; release its settings handler once the sub-page
-      // is closed (or the window is closed, which unmaps it as well).
-      subPage.connect('unmap', () => symbolsListPage.disconnectSettings())
-
-      window.present_subpage(subPage)
-    })
-
-    this.add(this._list)
-
-    this._list.bind_model(listModel, item => {
-      return !item.id
-        ? new NewPortfolioRow()
-        : new PortfolioRow(item, this._portfolioModelList)
-    })
+    confirmRemoval(
+      this,
+      formatString(Translations.SETTINGS.REMOVE_CONFIRMATION_TEXT, portfolio.name),
+      Translations.SETTINGS.REMOVE_PORTFOLIO_WARNING,
+      () => {
+        if (this._model.remove(id)) {
+          this._settings.removeTransactions(id)
+        }
+      })
   }
 }

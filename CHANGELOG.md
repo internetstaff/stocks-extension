@@ -4,11 +4,21 @@
 
 ### Changed
 - The stock overview shrinks to fit its list, up to the previous 630px, instead of always being that tall
+- Preferences use GNOME's standard number fields and sub-pages
 
 ### Fixed
 - Ticker and stock overview recover after starting without an internet connection: the refresh button now also refreshes the ticker, and failed ticker fetches are retried after a minute
 - The stock overview shows "Could not load data" when loading fails, instead of staying on "Loading Data"
 - "Loading Data" no longer replaces an already loaded ticker when two loads overlap
+- News with a single entry is no longer shown as an empty list
+- The stock overview and ticker no longer turn empty when Yahoo rejects the login, the affected stocks show an error instead
+- News can be refreshed again after Yahoo rejected a request, and shows "Could not load data" meanwhile
+- The detail screen shows prices in pence and similar subunits as `GBp` instead of `£`, like the overview
+- The detail screen shows an error with working navigation when its data can't be loaded, instead of staying blank
+- "Use instrument names from provider" takes effect right away, instead of after the next refresh
+- Transactions show `--` instead of a total loss when the current price could not be loaded
+- Saving a symbol in preferences no longer scrolls a long list back to the top
+- All requests share one HTTP session, which is closed when the extension is disabled
 
 ## [41] - 2026-12-12
 

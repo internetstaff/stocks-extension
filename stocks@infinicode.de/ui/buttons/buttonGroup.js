@@ -47,12 +47,6 @@ export const ButtonGroup = GObject.registerClass({
 
     this.add_child(innerContentBox)
 
-    this.connect('destroy', this._onDestroy.bind(this))
-
-    this._sync()
-  }
-
-  async _sync () {
     this._createButtons()
   }
 
@@ -82,14 +76,11 @@ export const ButtonGroup = GObject.registerClass({
         this.emit('clicked', stButton)
 
         if (this._sync_on_click) {
-          this._sync()
+          this._createButtons()
         }
       })
 
       this._content.add_child(stButton)
     })
-  }
-
-  _onDestroy () {
   }
 })

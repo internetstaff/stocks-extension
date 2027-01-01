@@ -1,13 +1,20 @@
 import { fetch } from './fetch.js'
+import { cacheOrDefault, isNullOrUndefined, removeCache } from '../lib/data.js'
 import { createNewsListFromYahooData } from '../lib/dto/newsList.js'
 import { createQuoteHistoricalFromYahooData } from '../lib/dto/quoteHistorical.js'
-import { createQuoteSummaryFromYahooData, createQuoteSummaryFromYahooQuoteListData } from '../lib/dto/quoteSummary.js'
+import { QuoteSummary, createQuoteSummariesFromYahooData } from '../lib/dto/quoteSummary.js'
+import { FINANCE_PROVIDER } from '../lib/meta/generic.js'
+import { Translations } from '../lib/translations.js'
 import {
-  COOKIE_URL, CRUMB_URL, META_LIFETIME_MILLIS, buildHistoricalRequest, buildNewsListRequest,
-  buildQuoteListRequest, buildQuoteSummaryRequest, isMetaValid
+  COOKIE_URL, CRUMB_URL, META_LIFETIME_MILLIS, buildHistoricalRequest, buildNewsListRequest, buildQuoteListRequest, isMetaValid
 } from '../lib/yahooRequests.js'
 
-const ensurePrerequisites = async (settings, cancellable) => {
+const NEWS_CACHE_MILLIS = 15 * 60 * 1000
+
+// Symbols stored by old versions can still belong to a provider that was removed
+const isYahoo = provider => provider === FINANCE_PROVIDER.YAHOO
+
+const ensurePrerequisites = async ({ settings, cancellable, request }) => {
   const cachedMeta = settings.yahoo_meta || {}
 
   // Old code cached 429 text
@@ -15,18 +22,19 @@ const ensurePrerequisites = async (settings, cancellable) => {
     return cachedMeta
   }
 
-  const cookieResponse = await fetch({
+  const cookieResponse = await request({
     url: COOKIE_URL,
     cancellable
   })
 
   const cookie = cookieResponse.headers.get_one('set-cookie')
 
-  const crumbResponse = await fetch({
+  // without a cookie (e.g. offline) there is no point in asking for a crumb
+  const crumbResponse = cookie ? await request({
     url: CRUMB_URL,
     cookies: [cookie],
     cancellable
-  })
+  }) : null
 
   const crumb = (crumbResponse?.ok && crumbResponse?.text()) ? crumbResponse?.text() : null
   const isValid = crumb != null && cookie != null && String(crumb).trim() !== '' && String(cookie).trim() !== ''
@@ -48,104 +56,100 @@ const ensurePrerequisites = async (settings, cancellable) => {
   return newMetaData
 }
 
-export const getQuoteList = async ({ symbolsWithFallbackName, settings, cancellable = null }) => {
-  const yahooMeta = await ensurePrerequisites(settings, cancellable)
+// Sends an authenticated request, resolves to null when Yahoo does not let us in
+const requestYahoo = async (buildRequest, { settings, cancellable, request }) => {
+  const { isValid, cookie, crumb } = await ensurePrerequisites({ settings, cancellable, request })
 
-  if (!yahooMeta.isValid) {
-    console.warn('[YahooService] Skipping get quote list: yahooMeta is invalid')
-    return []
+  if (!isValid) {
+    console.warn('[YahooService] Skipping request: yahooMeta is invalid')
+    return null
   }
 
-  const { url, params: queryParameters } = buildQuoteListRequest({ symbols: symbolsWithFallbackName.map(item => item.symbol), crumb: yahooMeta.crumb })
+  const { url, params } = buildRequest(crumb)
 
-  const response = await fetch({
-    url,
-    queryParameters,
-    cookies: [yahooMeta.cookie],
-    cancellable
-  })
-
-  const params = {
-    symbolsWithFallbackName,
-    quoteListData: response.json()
-  }
-
-  if (!response.ok) {
-    params.error = `${response.statusText} - ${response.text()}`
-  }
-
-  return createQuoteSummaryFromYahooQuoteListData(params)
+  return request({ url, queryParameters: params, cookies: [cookie], cancellable })
 }
 
-export const getQuoteSummary = async ({ symbol, settings, cancellable = null }) => {
-  const yahooMeta = await ensurePrerequisites(settings, cancellable)
-  if (!yahooMeta.isValid) {
-    console.warn('[YahooService] Skipping get quote summary: yahooMeta is invalid')
-    return {}
+const errorOf = response => {
+  if (!response) {
+    return Translations.ERROR_LOADING_DATA
   }
 
-  const { url, params: queryParameters } = buildQuoteSummaryRequest({ symbol, crumb: yahooMeta.crumb })
-
-  const response = await fetch({
-    url,
-    queryParameters,
-    cookies: [yahooMeta.cookie],
-    cancellable
-  })
-
-  const params = {
-    symbol,
-    quoteData: response.json()
-  }
-
-  if (!response.ok) {
-    params.error = `${response.statusText} - ${response.text()}`
-  }
-
-  return createQuoteSummaryFromYahooData(params)
+  return response.ok ? undefined : `${response.statusText} - ${response.text()}`
 }
 
-export const getHistoricalQuotes = async ({ symbol, range = '1mo', includeTimestamps = true, settings, cancellable = null }) => {
-  const yahooMeta = await ensurePrerequisites(settings, cancellable)
-  if (!yahooMeta.isValid) {
-    console.warn('[YahooService] Skipping get historical quotes: yahooMeta is invalid')
-    return {}
-  }
+// One quote per symbol, they carry the error when loading failed
+const requestQuotes = async (symbols, context) => {
+  const response = await requestYahoo(crumb => buildQuoteListRequest({ symbols: symbols.map(item => item.symbol), crumb }), context)
 
-  const { url, params: queryParameters } = buildHistoricalRequest({ symbol, range, includeTimestamps, crumb: yahooMeta.crumb })
-  const response = await fetch({
-    url,
-    queryParameters,
-    cookies: [yahooMeta.cookie],
-    cancellable
+  return createQuoteSummariesFromYahooData({
+    symbols,
+    quoteListData: response?.json(),
+    useProviderNames: context.settings.use_provider_instrument_names,
+    error: errorOf(response)
   })
-
-  if (response.ok) {
-    return createQuoteHistoricalFromYahooData(response.json())
-  } else {
-    return createQuoteHistoricalFromYahooData(null, `${response.statusText} - ${response.text()}`)
-  }
 }
 
-export const getNewsList = async ({ symbol, settings, cancellable = null }) => {
-  const yahooMeta = await ensurePrerequisites(settings, cancellable)
-  if (!yahooMeta.isValid) {
-    console.warn('[YahooService] Skipping get news list: yahooMeta is invalid')
-    return {}
-  }
+// symbols are the stored items ({ symbol, name, provider })
+export const getQuoteList = ({ symbols, settings, cancellable = null, request = fetch }) => {
+  const cacheKey = `summary_list_${settings.use_provider_instrument_names}_${JSON.stringify(symbols.map(({ symbol, name, provider }) => [symbol, name, provider]))}`
 
-  const { url, params: queryParameters } = buildNewsListRequest({ symbol, crumb: yahooMeta.crumb })
+  return cacheOrDefault(cacheKey, async () => {
+    const yahooSymbols = symbols.filter(item => isYahoo(item.provider))
+    const yahooQuotes = yahooSymbols.length ? await requestQuotes(yahooSymbols, { settings, cancellable, request }) : []
 
-  const response = await fetch({
-    url,
-    queryParameters,
-    cookies: [yahooMeta.cookie],
-    cancellable
+    return symbols.map(({ symbol, name, provider }) => isYahoo(provider)
+      ? yahooQuotes.shift()
+      : new QuoteSummary(symbol, provider, name, Translations.INVALID_PROVIDER))
   })
+}
 
-  if (response.ok) {
-    return createNewsListFromYahooData(response.text())
-  } else {
-    return createNewsListFromYahooData(null, `${response.statusText} - ${response.text()}`)
+export const getQuoteSummary = ({ symbol, provider, fallbackName, settings, cancellable = null, request = fetch }) => {
+  return cacheOrDefault(`summary_${settings.use_provider_instrument_names}_${symbol}_${provider}`, async () => {
+    if (!isYahoo(provider)) {
+      return new QuoteSummary(symbol, provider, fallbackName, Translations.INVALID_PROVIDER)
+    }
+
+    const [quote] = await requestQuotes([{ symbol, name: fallbackName }], { settings, cancellable, request })
+
+    // Yahoo leaves unknown symbols out of its answer instead of reporting an error
+    if (isNullOrUndefined(quote.Close)) {
+      quote.Error ??= Translations.ERROR_LOADING_DATA
+    }
+
+    return quote
+  })
+}
+
+export const getHistoricalQuotes = ({ symbol, provider, range, settings, cancellable = null, request = fetch }) => {
+  return cacheOrDefault(`chart_${symbol}_${provider}_${range}`, async () => {
+    if (!isYahoo(provider)) {
+      return createQuoteHistoricalFromYahooData(null, Translations.INVALID_PROVIDER)
+    }
+
+    const response = await requestYahoo(crumb => buildHistoricalRequest({ symbol, range, crumb }), { settings, cancellable, request })
+
+    return createQuoteHistoricalFromYahooData(response?.ok ? response.json() : null, errorOf(response))
+  })
+}
+
+export const getNewsList = async ({ symbol, provider, settings, cancellable = null, request = fetch }) => {
+  const cacheKey = `news_${provider}_${symbol}`
+
+  const newsList = await cacheOrDefault(cacheKey, async () => {
+    if (!isYahoo(provider)) {
+      return createNewsListFromYahooData(null, Translations.INVALID_PROVIDER)
+    }
+
+    const response = await requestYahoo(crumb => buildNewsListRequest({ symbol, crumb }), { settings, cancellable, request })
+
+    return createNewsListFromYahooData(response?.ok ? response.text() : null, errorOf(response))
+  }, NEWS_CACHE_MILLIS)
+
+  // news is cached for long, so a failed load must not be
+  if (newsList.Error) {
+    removeCache(cacheKey, false)
   }
+
+  return newsList
 }

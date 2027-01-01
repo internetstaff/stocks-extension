@@ -64,6 +64,9 @@ export const calculateTransactions = (transactions, quoteSummary) => {
   let totalCost = null
   let unrealizedCost = null
   const quoteDay = localDay(quoteSummary.Timestamp)
+  // without a price the figures are unknown (NaN), null would count as a price of 0
+  const close = quoteSummary.Close ?? NaN
+  const previousClose = quoteSummary.PreviousClose ?? NaN
 
   buyTransactions.forEach(buy => {
     const restAmount = buy.amount - (buy.soldAmount || 0)
@@ -77,9 +80,9 @@ export const calculateTransactions = (transactions, quoteSummary) => {
       buy.totalPercent = null
     } else {
       buy.unrealizedCost = restAmount * buy.price
-      buy.value = restAmount * quoteSummary.Close
+      buy.value = restAmount * close
 
-      buy.total = restAmount * (quoteSummary.Close - buy.price)
+      buy.total = restAmount * (close - buy.price)
       buy.totalPercent = (buy.total / buy.unrealizedCost) * 100
 
       // TODO: check if timestamp is right or if this should be market start or sth
@@ -87,7 +90,7 @@ export const calculateTransactions = (transactions, quoteSummary) => {
         buy.today = buy.total
         buy.todayPercent = buy.totalPercent
       } else {
-        buy.today = buy.value - (restAmount * quoteSummary.PreviousClose)  // restAmount * quoteSummary.Change
+        buy.today = buy.value - (restAmount * previousClose)  // restAmount * quoteSummary.Change
         buy.todayPercent = quoteSummary.ChangePercent
       }
 

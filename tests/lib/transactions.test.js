@@ -353,3 +353,11 @@ test('quote timestamp near local midnight still matches the local day', () => {
   equal(calculateTransactions([buy('b1', '2025-06-15', 10, 100)], early).today, 200)
   equal(calculateTransactions([buy('b1', '2025-06-14', 10, 100)], early).today, 100)
 })
+
+test('without a price the value and gain are unknown instead of a total loss', () => {
+  const result = calculateTransactions([buy('b1', '2024-01-10', 10, 50)], quote({ Close: null, PreviousClose: null, Change: null, ChangePercent: null }))
+  ok(Number.isNaN(result.value))
+  ok(Number.isNaN(result.total))
+  ok(Number.isNaN(result.today))
+  equal(result.cost, 500)
+})

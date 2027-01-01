@@ -60,95 +60,59 @@ export const QuoteSummary = class QuoteSummary {
   }
 }
 
-export const createQuoteSummaryFromYahooQuoteListData = ({ symbolsWithFallbackName, quoteListData, error }) => {
-  const quotes = []
+// One quote per requested symbol, in the same order. Symbols missing in the answer get an empty quote.
+export const createQuoteSummariesFromYahooData = ({ symbols, quoteListData, useProviderNames = true, error }) => symbols.map(({ symbol, name }) => {
+  const quote = quoteListData?.quoteResponse?.result?.find(item => item.symbol?.toUpperCase() === symbol?.toUpperCase())
+  const quoteSummary = createQuoteSummaryFromYahooData({ symbol, quote, error })
 
-  symbolsWithFallbackName.forEach(symbolWithFallbackName => {
-    const { symbol, fallbackName, forceFallbackName } = symbolWithFallbackName
-    const quoteData = quoteListData?.quoteResponse?.result?.find(quoteResult => quoteResult.symbol?.toUpperCase() === symbol?.toUpperCase())
+  if (!quoteSummary.FullName || !useProviderNames) {
+    quoteSummary.FullName = name
+  }
 
-    const sanitizedQuoteData = {}
+  return quoteSummary
+})
 
-    Object.keys(quoteData || {}).forEach(field => {
-      const value = quoteData[field]
+const toMillis = seconds => seconds ? seconds * 1000 : null
 
-      sanitizedQuoteData[field] = value
-
-      if (typeof value === 'number' && field?.includes('Percent')) {
-        sanitizedQuoteData[field] = value / 100
-      }
-    })
-
-    const quoteSummary = createQuoteSummaryFromYahooData({ symbol, quoteData: { quoteSummary: { result: [{ price: sanitizedQuoteData }] } }, error })
-
-    if (!quoteSummary.FullName || forceFallbackName) {
-      quoteSummary.FullName = fallbackName
-    }
-
-    quotes.push(quoteSummary)
-  })
-
-  return quotes
-}
-
-export const createQuoteSummaryFromYahooData = ({ symbol, quoteData, error }) => {
+// quote is an entry of Yahoo's quote list
+export const createQuoteSummaryFromYahooData = ({ symbol, quote, error }) => {
   const newObject = new QuoteSummary(symbol, FINANCE_PROVIDER.YAHOO)
   newObject.Error = error
 
-  if (quoteData?.quoteSummary) {
-    if (quoteData.quoteSummary.result) {
-      const priceData = (quoteData.quoteSummary.result[0] || {}).price || {}
+  if (!quote) {
+    return newObject
+  }
 
-      newObject.FullName = priceData.longName
+  newObject.FullName = quote.longName
+  newObject.Timestamp = toMillis(quote.regularMarketTime)
+  newObject.Change = quote.regularMarketChange
+  newObject.ChangePercent = quote.regularMarketChangePercent
+  newObject.PreviousClose = quote.regularMarketPreviousClose
+  newObject.Close = quote.regularMarketPrice
+  newObject.Open = quote.regularMarketOpen
+  newObject.Low = quote.regularMarketDayLow
+  newObject.High = quote.regularMarketDayHigh
+  newObject.Volume = quote.regularMarketVolume
+  newObject.CurrencySymbol = currencySymbolFor(quote)
+  newObject.ExchangeName = quote.exchangeName || quote.fullExchangeName
+  newObject.MarketState = quote.marketState
 
-      if (priceData.regularMarketTime) {
-        newObject.Timestamp = priceData.regularMarketTime * 1000
-      }
+  newObject.PreMarketPrice = quote.preMarketPrice
+  newObject.PreMarketChange = quote.preMarketChange
+  newObject.PreMarketChangePercent = quote.preMarketChangePercent
+  newObject.PreMarketTimestamp = toMillis(quote.preMarketTime)
 
-      if (!isNullOrUndefined(priceData.regularMarketChangePercent)) {
-        newObject.ChangePercent = priceData.regularMarketChangePercent * 100
-      }
+  newObject.PostMarketPrice = quote.postMarketPrice
+  newObject.PostMarketChange = quote.postMarketChange
+  newObject.PostMarketChangePercent = quote.postMarketChangePercent
+  newObject.PostMarketTimestamp = toMillis(quote.postMarketTime)
 
-      newObject.Change = priceData.regularMarketChange
-      newObject.PreviousClose = priceData.regularMarketPreviousClose
-      newObject.Close = priceData.regularMarketPrice
-      newObject.Open = priceData.regularMarketOpen
-      newObject.Low = priceData.regularMarketDayLow
-      newObject.High = priceData.regularMarketDayHigh
-      newObject.Volume = priceData.regularMarketVolume
-      newObject.CurrencySymbol = currencySymbolFor(priceData)
-      newObject.ExchangeName = priceData.exchangeName || priceData.fullExchangeName
+  if (newObject.MarketState === MARKET_STATES.PRE && !hasFreshOffMarketQuote(newObject.PreMarketPrice, newObject.PreMarketTimestamp, newObject.Timestamp)) {
+    newObject.MarketState = MARKET_STATES.PRE_WITHOUT_DATA
+  }
 
-      newObject.MarketState = priceData.marketState
-
-      newObject.PreMarketPrice = priceData.preMarketPrice
-      newObject.PreMarketChange = priceData.preMarketChange
-      newObject.PreMarketChangePercent = isNullOrUndefined(priceData.preMarketChangePercent) ? null : priceData.preMarketChangePercent * 100
-
-      if (priceData.preMarketTime) {
-        newObject.PreMarketTimestamp = priceData.preMarketTime * 1000
-      }
-
-      newObject.PostMarketPrice = priceData.postMarketPrice
-      newObject.PostMarketChange = priceData.postMarketChange
-      newObject.PostMarketChangePercent = isNullOrUndefined(priceData.postMarketChangePercent) ? null : priceData.postMarketChangePercent * 100
-
-      if (priceData.postMarketTime) {
-        newObject.PostMarketTimestamp = priceData.postMarketTime * 1000
-      }
-
-      if (newObject.MarketState === MARKET_STATES.PRE && !hasFreshOffMarketQuote(newObject.PreMarketPrice, newObject.PreMarketTimestamp, newObject.Timestamp)) {
-        newObject.MarketState = MARKET_STATES.PRE_WITHOUT_DATA
-      }
-
-      if (newObject.MarketState === MARKET_STATES.POST && !hasFreshOffMarketQuote(newObject.PostMarketPrice, newObject.PostMarketTimestamp, newObject.Timestamp)) {
-        newObject.MarketState = MARKET_STATES.POST_WITHOUT_DATA
-      }
-    }
-
-    if (quoteData.quoteSummary.error && quoteData.quoteSummary.error.description) {
-      newObject.Error = quoteData.quoteSummary.error.description
-    }
+  if (newObject.MarketState === MARKET_STATES.POST && !hasFreshOffMarketQuote(newObject.PostMarketPrice, newObject.PostMarketTimestamp, newObject.Timestamp)) {
+    newObject.MarketState = MARKET_STATES.POST_WITHOUT_DATA
   }
 
   return newObject

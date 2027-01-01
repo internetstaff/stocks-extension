@@ -45,9 +45,6 @@ export const NewsCard = GObject.registerClass({
     const newsContent = this._createNewsContent()
 
     vContentBox.add_child(newsContent)
-
-    this.connect('destroy', this._onDestroy.bind(this))
-    this._sync()
   }
 
   _createNewsContent () {
@@ -101,11 +98,5 @@ export const NewsCard = GObject.registerClass({
     }
 
     return newsContentBox
-  }
-
-  _sync () {
-  }
-
-  _onDestroy () {
   }
 })

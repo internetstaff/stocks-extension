@@ -1,6 +1,6 @@
 import { test, equal, deepEqual } from '../harness.js'
 import './setup.js'
-import { generateTickerInformation, getBatch, getBatchCount, getEnabledSymbols, shouldFetchQuotes } from '../../stocks@infinicode.de/lib/ticker.js'
+import { TICKER_VARIATION, buildTickerModel, generateTickerInformation, getBatch, getBatchCount, getEnabledSymbols, shouldFetchQuotes } from '../../stocks@infinicode.de/lib/ticker.js'
 
 const items = ['A', 'B', 'C', 'D', 'E']
 
@@ -97,4 +97,29 @@ test('shouldFetchQuotes retries a failed fetch after a minute', () => {
     equal(shouldFetchQuotes({ quoteSummaries, elapsedMs: MINUTE - 1, refreshIntervalMs }), false)
     equal(shouldFetchQuotes({ quoteSummaries, elapsedMs: MINUTE, refreshIntervalMs }), true)
   }
+})
+
+const tickerQuote = { Symbol: 'AAPL', FullName: 'Apple Inc.', CurrencySymbol: '$', Close: 10, Change: -1.5, ChangePercent: -2 }
+
+test('buildTickerModel keeps the text of each variation', () => {
+  const model = variation => buildTickerModel(tickerQuote, variation, false)
+  const regular = { styleClass: 'regular', twoLines: false, nested: true, name: 'Apple Inc.', price: '$10.00', change: '($-1.50 | -2.00%)', direction: -1.5, marketTag: null }
+
+  deepEqual(model(TICKER_VARIATION.COMPACT), { ...regular, styleClass: 'compact', nested: false, change: '-1.50  -2.00%' })
+  deepEqual(model(TICKER_VARIATION.REGULAR), regular)
+  deepEqual(model(TICKER_VARIATION.TREMENDOUS), { ...regular, styleClass: 'tremendous', twoLines: true })
+  deepEqual(model(TICKER_VARIATION.MINIMAL), { ...regular, styleClass: 'compact', nested: false, name: 'AAPL', change: null })
+})
+
+test('buildTickerModel falls back to regular and to a placeholder name', () => {
+  const model = buildTickerModel({ ...tickerQuote, FullName: null }, 99, false)
+  equal(model.styleClass, 'regular')
+  equal(model.name, 'UNKNOWN')
+})
+
+test('buildTickerModel shows the pre-market quote with its tag only when enabled', () => {
+  const quote = { ...tickerQuote, MarketState: 'PRE', PreMarketPrice: 11, PreMarketChange: 1, PreMarketChangePercent: 10 }
+  const shown = buildTickerModel(quote, TICKER_VARIATION.COMPACT, true)
+  deepEqual([shown.price, shown.change, shown.direction, shown.marketTag], ['$11.00', '1.00  10.00%', 1, 'PRE'])
+  equal(buildTickerModel(quote, TICKER_VARIATION.COMPACT, false).marketTag, null)
 })

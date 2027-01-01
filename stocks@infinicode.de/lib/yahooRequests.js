@@ -4,7 +4,6 @@ export const COOKIE_URL = 'https://fc.yahoo.com/'
 export const CRUMB_URL = 'https://query2.finance.yahoo.com/v1/test/getcrumb'
 
 const API_ENDPOINT = 'https://query2.finance.yahoo.com'
-const API_VERSION_SUMMARY = 'v10/finance'
 const API_VERSION_CHART = 'v8/finance'
 const API_VERSION_QUOTE_LIST = 'v7/finance'
 const RSS_NEWS_ENDPOINT = 'https://feeds.finance.yahoo.com/rss/2.0/headline?s={SYMBOL}&region=US&lang=en-US'
@@ -32,21 +31,12 @@ export const buildQuoteListRequest = ({ symbols, crumb }) => ({
   params: {
     ...defaultQueryParameters,
     crumb,
-    fields: 'currencySymbol,currency,fromCurrency,toCurrency,exchangeTimezoneName,exchangeTimezoneShortName,preMarketPrice,preMarketChange,preMarketChangePercent,gmtOffSetMilliseconds,regularMarketChange,regularMarketPreviousClose,regularMarketChangePercent,regularMarketVolume,regularMarketPrice,regularMarketTime,preMarketTime,postMarketTime,postMarketPrice,postMarketChange,postMarketChangePercent,exchangeName,longName,extendedMarketTime',
+    fields: 'currencySymbol,currency,fromCurrency,toCurrency,exchangeTimezoneName,exchangeTimezoneShortName,preMarketPrice,preMarketChange,preMarketChangePercent,gmtOffSetMilliseconds,regularMarketChange,regularMarketPreviousClose,regularMarketChangePercent,regularMarketVolume,regularMarketPrice,regularMarketTime,regularMarketOpen,regularMarketDayLow,regularMarketDayHigh,preMarketTime,postMarketTime,postMarketPrice,postMarketChange,postMarketChangePercent,exchangeName,fullExchangeName,longName,extendedMarketTime',
     symbols: symbols.join()
   }
 })
 
-export const buildQuoteSummaryRequest = ({ symbol, crumb }) => ({
-  url: `${API_ENDPOINT}/${API_VERSION_SUMMARY}/quoteSummary/${symbol}`,
-  params: {
-    ...defaultQueryParameters,
-    crumb,
-    modules: 'price'
-  }
-})
-
-export const buildHistoricalRequest = ({ symbol, range = '1mo', includeTimestamps = true, crumb }) => ({
+export const buildHistoricalRequest = ({ symbol, range = '1mo', crumb }) => ({
   url: `${API_ENDPOINT}/${API_VERSION_CHART}/chart/${symbol}`,
   params: {
     ...defaultQueryParameters,
@@ -54,7 +44,7 @@ export const buildHistoricalRequest = ({ symbol, range = '1mo', includeTimestamp
     range,
     includePrePost: false,
     interval: INTERVAL_MAPPINGS[range],
-    includeTimestamps: includeTimestamps ? 'true' : 'false'
+    includeTimestamps: 'true'
   }
 })
 
