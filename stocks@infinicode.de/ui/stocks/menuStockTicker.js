@@ -5,21 +5,14 @@ import Pango from 'gi://Pango'
 import St from 'gi://St'
 import { boxOrientation } from '../compat.js'
 
-import { generateTickerInformation, getBatch, getBatchCount, getEnabledSymbols, shouldFetchQuotes } from '../../lib/ticker.js'
-import { getStockColorStyleClass, isNullOrEmpty, roundOrDefault } from '../../lib/data.js'
+import { buildTickerModel, getBatch, getBatchCount, getEnabledSymbols, shouldFetchQuotes } from '../../lib/ticker.js'
+import { getStockColorStyleClass, isNullOrEmpty } from '../../lib/data.js'
 import { STOCKS_PORTFOLIOS, STOCKS_SYMBOL_PAIRS, STOCKS_TICKER_INTERVAL, STOCKS_USE_PROVIDER_INSTRUMENT_NAMES } from '../../services/settings.js'
 
 import { Translations } from '../../lib/translations.js'
 import * as FinanceService from '../../services/financeService.js'
 
 import { FINANCE_PROVIDER } from '../../lib/meta/generic.js'
-
-const TICKER_ITEM_VARIATION = {
-  COMPACT: 0,
-  REGULAR: 1,
-  TREMENDOUS: 2,
-  MINIMAL: 3
-}
 
 export const MenuStockTicker = GObject.registerClass({
   GTypeName: 'StockExtension_MenuStockTicker'
@@ -126,8 +119,6 @@ export const MenuStockTicker = GObject.registerClass({
   _createMenuTicker ({ tickerBatch, quoteSummaries }) {
     this.destroy_all_children()
 
-    const tickerItemCreationFn = this._getTickerItemCreationFunction()
-
     tickerBatch.forEach((symbolData) => {
       const { symbol, provider } = symbolData
 
@@ -137,138 +128,60 @@ export const MenuStockTicker = GObject.registerClass({
         return
       }
 
-      const stockTickerItemBox = tickerItemCreationFn.call(this, quoteSummary)
-      this.add_child(stockTickerItemBox)
+      this.add_child(this._createTickerItemBox(quoteSummary))
     })
   }
 
-  _createCompactTickerItemBox (quoteSummary) {
-    const { name, currencySymbol, price, change, changePercent, marketTag } = this._generateTickerInformation(quoteSummary)
-    const quoteColorStyleClass = getStockColorStyleClass(change)
+  _createTickerItemBox (quoteSummary) {
+    const model = buildTickerModel(quoteSummary, this._settings.ticker_display_variation, this._settings.show_ticker_off_market_prices)
+    const { styleClass, twoLines, nested, name, price, change, direction, marketTag } = model
+    const quoteColorStyleClass = getStockColorStyleClass(direction)
+    const yAlign = twoLines ? Clutter.ActorAlign.START : Clutter.ActorAlign.CENTER
 
     const stockInfoBox = new St.BoxLayout({
-      style_class: 'stock-info-box compact',
-      ...boxOrientation(Clutter.Orientation.HORIZONTAL),
-      y_align: Clutter.ActorAlign.CENTER,
+      style_class: `stock-info-box ${styleClass}`,
+      ...boxOrientation(twoLines ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL),
+      y_align: yAlign,
+      y_expand: !nested
+    })
+
+    stockInfoBox.add_child(this._createLabel({ style_class: 'ticker-stock-name-label', text: name, y_align: yAlign, y_expand: !nested }))
+
+    let quoteBox = stockInfoBox
+
+    if (nested) {
+      quoteBox = new St.BoxLayout({ style_class: 'stock-quote-box', y_align: Clutter.ActorAlign.START })
+      stockInfoBox.add_child(quoteBox)
+    }
+
+    quoteBox.add_child(this._createLabel({
+      style_class: `ticker-stock-quote-label fwb ${quoteColorStyleClass}`,
+      text: price,
+      y_align: yAlign,
       y_expand: true
-    })
+    }))
 
-    const stockNameLabel = new St.Label({
-      y_align: Clutter.ActorAlign.CENTER,
-      y_expand: true,
-      style_class: 'ticker-stock-name-label',
-      text: name
-    })
+    if (change !== null) {
+      quoteBox.add_child(this._createLabel({
+        style_class: `ticker-stock-quote-change-label fwb ${quoteColorStyleClass}`,
+        text: change,
+        y_align: yAlign,
+        y_expand: true
+      }))
+    }
 
-    const stockQuoteLabel = new St.Label({
-      y_align: Clutter.ActorAlign.CENTER,
-      y_expand: true,
-      style_class: `ticker-stock-quote-label fwb ${quoteColorStyleClass}`,
-      text: `${currencySymbol}${roundOrDefault(price)}`
-    })
-
-    const changeLabel = new St.Label({
-      y_align: Clutter.ActorAlign.CENTER,
-      y_expand: true,
-      style_class: `ticker-stock-quote-change-label fwb ${quoteColorStyleClass}`,
-      text: `${roundOrDefault(change)}  ${roundOrDefault(changePercent)}%`
-    })
-
-    stockNameLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
-    stockQuoteLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
-    changeLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
-
-    stockInfoBox.add_child(stockNameLabel)
-    stockInfoBox.add_child(stockQuoteLabel)
-    stockInfoBox.add_child(changeLabel)
-    this._addMarketTag(stockInfoBox, marketTag)
+    if (marketTag) {
+      quoteBox.add_child(this._createLabel({ style_class: 'ticker-market-tag', text: marketTag, y_align: Clutter.ActorAlign.CENTER }))
+    }
 
     return stockInfoBox
   }
 
-  _createTremendousTickerItemBox (quoteSummary, regular) {
-    const { name, currencySymbol, price, change, changePercent, marketTag } = this._generateTickerInformation(quoteSummary)
-    const quoteColorStyleClass = getStockColorStyleClass(change)
+  _createLabel (props) {
+    const label = new St.Label(props)
+    label.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
 
-    const stockInfoBox = new St.BoxLayout({
-      style_class: `stock-info-box ${regular ? 'regular' : 'tremendous'}`,
-      ...boxOrientation(regular ? Clutter.Orientation.HORIZONTAL : Clutter.Orientation.VERTICAL),
-      y_align: regular ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START
-    })
-
-    const stockNameLabel = new St.Label({
-      style_class: 'ticker-stock-name-label',
-      text: name || Translations.UNKNOWN,
-      y_align: regular ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START
-    })
-    stockNameLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
-
-    stockInfoBox.add_child(stockNameLabel)
-
-    const stockQuoteBox = new St.BoxLayout({
-      style_class: 'stock-quote-box',
-      y_align: Clutter.ActorAlign.START
-    })
-
-    const stockQuoteLabel = new St.Label({
-      y_align: regular ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START,
-      y_expand: true,
-      style_class: `ticker-stock-quote-label fwb ${quoteColorStyleClass}`,
-      text: `${currencySymbol}${roundOrDefault(price)}`
-    })
-
-    const stockQuoteChangeLabel = new St.Label({
-      y_align: regular ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START,
-      y_expand: true,
-      style_class: `ticker-stock-quote-change-label fwb ${quoteColorStyleClass}`,
-      text: `(${currencySymbol}${roundOrDefault(change)} | ${roundOrDefault(changePercent)}%)`
-    })
-
-    stockQuoteLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
-    stockQuoteChangeLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
-
-    stockQuoteBox.add_child(stockQuoteLabel)
-    stockQuoteBox.add_child(stockQuoteChangeLabel)
-    this._addMarketTag(stockQuoteBox, marketTag)
-
-    stockInfoBox.add_child(stockQuoteBox)
-
-    return stockInfoBox
-  }
-
-  _createMinimalTickerItemBox (quoteSummary) {
-    const { symbol, currencySymbol, price, change, marketTag } = this._generateTickerInformation(quoteSummary)
-    const quoteColorStyleClass = getStockColorStyleClass(change)
-
-    const stockInfoBox = new St.BoxLayout({
-      style_class: 'stock-info-box compact',
-      ...boxOrientation(Clutter.Orientation.HORIZONTAL),
-      y_align: Clutter.ActorAlign.CENTER,
-      y_expand: true
-    })
-
-    const stockNameLabel = new St.Label({
-      y_align: Clutter.ActorAlign.CENTER,
-      y_expand: true,
-      style_class: 'ticker-stock-name-label',
-      text: symbol
-    })
-
-    const stockQuoteLabel = new St.Label({
-      y_align: Clutter.ActorAlign.CENTER,
-      y_expand: true,
-      style_class: `ticker-stock-quote-label fwb ${quoteColorStyleClass}`,
-      text: `${currencySymbol}${roundOrDefault(price)}`
-    })
-
-    stockNameLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
-    stockQuoteLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
-
-    stockInfoBox.add_child(stockNameLabel)
-    stockInfoBox.add_child(stockQuoteLabel)
-    this._addMarketTag(stockInfoBox, marketTag)
-
-    return stockInfoBox
+    return label
   }
 
   _showInfoMessage (message) {
@@ -336,41 +249,5 @@ export const MenuStockTicker = GObject.registerClass({
     if (this._showLoadingInfoTimeoutId) {
       clearTimeout(this._showLoadingInfoTimeoutId)
     }
-  }
-
-  _getTickerItemCreationFunction () {
-    switch (this._settings.ticker_display_variation) {
-      case TICKER_ITEM_VARIATION.COMPACT:
-        return this._createCompactTickerItemBox
-
-      case TICKER_ITEM_VARIATION.TREMENDOUS:
-        return this._createTremendousTickerItemBox
-
-      case TICKER_ITEM_VARIATION.MINIMAL:
-        return this._createMinimalTickerItemBox
-
-      default:
-      case TICKER_ITEM_VARIATION.REGULAR:
-        return quoteSummary => this._createTremendousTickerItemBox(quoteSummary, true)
-    }
-  }
-
-  _generateTickerInformation (quoteSummary) {
-    return generateTickerInformation(quoteSummary, this._settings.show_ticker_off_market_prices)
-  }
-
-  _addMarketTag (box, marketTag) {
-    if (!marketTag) {
-      return
-    }
-
-    const tagLabel = new St.Label({
-      y_align: Clutter.ActorAlign.CENTER,
-      style_class: 'ticker-market-tag',
-      text: marketTag
-    })
-    tagLabel.get_clutter_text().set_ellipsize(Pango.EllipsizeMode.NONE)
-
-    box.add_child(tagLabel)
   }
 })
