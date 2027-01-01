@@ -55,11 +55,6 @@ class PortfolioListPreferenceGroup extends Adw.PreferencesGroup {
         Translations.SETTINGS.REMOVE_PORTFOLIO_WARNING,
         () => self._portfolioModelList.remove(id))
     })
-    this.install_action('portfolio.edit', '(ss)', (self, name, param) => {
-      const data = param.deepUnpack()
-
-      self._portfolioModelList.edit(...data)
-    })
   }
 
   disconnectSettings () {

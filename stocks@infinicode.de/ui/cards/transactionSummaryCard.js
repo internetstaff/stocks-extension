@@ -32,9 +32,6 @@ export const TransactionSummaryCard = GObject.registerClass({
 
     vContentBox.add_child(cardHeaderBox)
     vContentBox.add_child(detailBox)
-
-    this.connect('destroy', this._onDestroy.bind(this))
-    this._sync()
   }
 
   _createCardHeader () {
@@ -146,11 +143,5 @@ export const TransactionSummaryCard = GObject.registerClass({
         { label: Translations.STOCKS.REALIZED, change: transactionResult.realized, percent: transactionResult.realizedPercent }
       ]
     })
-  }
-
-  _sync () {
-  }
-
-  _onDestroy () {
   }
 })

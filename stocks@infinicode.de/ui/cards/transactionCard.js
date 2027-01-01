@@ -41,9 +41,6 @@ export const TransactionCard = GObject.registerClass({
       const detailBox = this._createDetailBox({ transaction, quoteSummary })
       vContentBox.add_child(detailBox)
     }
-
-    this.connect('destroy', this._onDestroy.bind(this))
-    this._sync()
   }
 
   _createCardHeader () {
@@ -213,11 +210,5 @@ export const TransactionCard = GObject.registerClass({
 
   _removeItem () {
     TransactionService.remove({ portfolioId: this._portfolioId, transaction: this.cardItem, symbol: this._quoteSummary.Symbol, settings: this._settings })
-  }
-
-  _sync () {
-  }
-
-  _onDestroy () {
   }
 })

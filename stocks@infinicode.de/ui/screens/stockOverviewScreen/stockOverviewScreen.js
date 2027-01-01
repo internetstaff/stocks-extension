@@ -43,7 +43,7 @@ export const StockOverviewScreen = GObject.registerClass({
       mainEventHandler: this._mainEventHandler
     })
     this._portfolioGroup = new ButtonGroup({ buttons: [], y_expand: false })
-    this._list = new FlatList({ id: 'stock_overview', persistScrollPosition: false })
+    this._list = new FlatList()
 
     this.add_child(this._searchBar)
     this.add_child(this._portfolioGroup)

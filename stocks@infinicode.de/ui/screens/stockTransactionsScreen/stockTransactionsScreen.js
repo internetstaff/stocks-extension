@@ -142,7 +142,7 @@ export const StockTransactionsScreen = GObject.registerClass({
     this._content.destroy_all_children()
 
     const summaryCard = new TransactionSummaryCard(quoteSummary, transactionResult)
-    this._list = new FlatList({ id: 'transactions', persistScrollPosition: false })
+    this._list = new FlatList()
 
     this._content.add_child(summaryCard)
     this._content.add_child(this._list)

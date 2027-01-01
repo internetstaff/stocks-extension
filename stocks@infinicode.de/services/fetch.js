@@ -45,7 +45,7 @@ const appendCookies = (message, rawCookies) => {
   Soup.cookies_to_request(cookies, message)
 }
 
-export const fetch = ({ url, method = 'GET', headers, queryParameters, customHttpSession, cookies = null, cancellable = null }) => {
+export const fetch = ({ url, method = 'GET', headers, queryParameters, cookies = null, cancellable = null }) => {
   return new Promise((resolve, reject) => {
     url = url + buildQueryString(queryParameters)
 
@@ -62,7 +62,7 @@ export const fetch = ({ url, method = 'GET', headers, queryParameters, customHtt
       appendCookies(request_message, cookies)
     }
 
-    const httpSession = customHttpSession || new Soup.Session({ timeout: DEFAULT_TIME_OUT_IN_SECONDS })
+    const httpSession = new Soup.Session({ timeout: DEFAULT_TIME_OUT_IN_SECONDS })
 
     httpSession.send_and_read_async(request_message, null, cancellable, (source, response_message) => {
       let body = ''

@@ -103,23 +103,6 @@ export const PortfolioModelList = GObject.registerClass({
     return findById(this.#items, id)
   }
 
-  edit (id) {
-    const pos = findIndexById(this.#items, id)
-
-    if (pos === -1) {
-      return
-    }
-
-    const [modifiedItem] = this.#items.splice(pos, 1)
-    this.items_changed(pos, 1, 0)
-
-    this.#items.splice(pos, 0, modifiedItem)
-
-    this.items_changed(pos, 0, 1)
-
-    this.save_items()
-  }
-
   move (movingItemId, targetId) {
     const movingItemPos = findIndexById(this.#items, movingItemId)
     const targetPos = findIndexById(this.#items, targetId)
