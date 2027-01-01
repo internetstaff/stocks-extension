@@ -26,11 +26,18 @@ Since GNOME 49, nested sessions use `--devkit`, which needs the Mutter devkit vi
 (e.g. `sudo dnf install mutter-devkit` on Fedora). Without it the shell starts headless and no window appears.
 
 ```sh
-make install
-dbus-run-session -- gnome-shell --devkit --wayland
+make run
 ```
 
-The extension must be enabled (`gnome-extensions enable stocks@infinicode.de`). Re-run `make install` and restart the nested session after each change.
+This builds the extension and starts a nested shell with a copy of your current stocks settings, so nothing you change there affects your real ones. Close it and run `make run` again after each change. It also needs `dconf`.
+
+Avoid testing unpublished versions with `make install`: GNOME Shell checks per-user extensions against extensions.gnome.org and replaces a version it does not know with the latest release at the next start. `make run` is not affected, because it installs the extension as a system extension inside the nested shell. To test in your real session anyway, turn off all extension updates while you do:
+
+```sh
+gsettings set org.gnome.shell allow-extension-installation false
+# when done
+gsettings reset org.gnome.shell allow-extension-installation
+```
 
 ## Releasing (maintainers)
 

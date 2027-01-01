@@ -3,7 +3,7 @@
 # Copyright (C) 2020 Florijan Hamzic <fh[at]infinicode.de>
 # This file is distributed under the same license as the stocks-extension package.
 
-.PHONY: clean mrproper
+.PHONY: build clean install mrproper package run
 
 EXTENSION_NAME := stocks
 UUID := $(EXTENSION_NAME)@infinicode.de
@@ -30,7 +30,7 @@ MO_FILES := $(PO_FILES:$(PO_DIR)/%.po=$(LOCALE_DIR)/%/LC_MESSAGES/$(UUID).mo)
 MO_DIR := $(PO_FILES:$(PO_DIR)/%.po=$(LOCALE_DIR)/%/LC_MESSAGES)
 
 TOLOCALIZE := $(JS_FILES) $(SRC_DIR)/lib/translations.js
-FILES :=  $(JS_FILES) $(JS_COMPONENTS) $(SCHEMAS_DIR) $(CSS_FILES) ${MEDIA_FILES} $(SRC_DIR)/metadata.json $(MO_FILES) README.md
+FILES :=  $(JS_FILES) $(JS_COMPONENTS) $(SCHEMAS_DIR) $(CSS_FILES) ${MEDIA_FILES} $(SRC_DIR)/metadata.json $(MO_FILES)
 
 ifeq ($(strip $(DESTDIR)),)
 	INSTALLBASE := $(HOME)/.local
@@ -40,6 +40,13 @@ endif
 
 INSTALLBASE := $(INSTALLBASE)/share/gnome-shell/extensions
 INSTALL_DIR := $(INSTALLBASE)/$(UUID)
+
+# Everything `make run` needs lives here and is recreated on every run
+RUN_DIR := $(abspath $(BUILD_DIR))/run
+RUN_EXTENSION_DIR := $(RUN_DIR)/system/gnome-shell/extensions/$(UUID)
+DCONF_PATH := /org/gnome/shell/extensions/$(EXTENSION_NAME)/
+# GNOME 49 replaced --nested with --devkit
+SHELL_ARGS ?= $(if $(shell gnome-shell --help 2>/dev/null | grep -e --devkit),--devkit,--nested) --wayland
 
 default: build
 
@@ -74,7 +81,9 @@ $(LOCALE_DIR)/%/LC_MESSAGES/$(UUID).mo: $(PO_DIR)/%.po
 	msgfmt -c $< -o $@
 
 build: $(BUILD_DIR) $(MO_FILES)
+	rm -rf $(BUILD_DIR)/$(SRC_DIR)
 	cp -r --parents $(FILES) $<
+	cp README.md $<
 
 # Refresh the .pot/.po files via $(MO_FILES), then let gnome-extensions bundle the
 # extension (it compiles schemas and translations itself).
@@ -87,6 +96,23 @@ install: build
 	mkdir -p $(INSTALL_DIR)
 	cp -r $(BUILD_DIR)/${SRC_DIR}/* $(INSTALL_DIR)
 	glib-compile-schemas $(INSTALL_DIR)/schemas
+
+# Runs the extension in a nested shell, with a copy of the current stocks settings.
+# It is installed there as a system extension: GNOME Shell replaces per-user extensions that have an
+# unpublished version with the latest release from extensions.gnome.org.
+run: build
+	rm -rf $(RUN_DIR)
+	mkdir -p $(RUN_EXTENSION_DIR) $(RUN_DIR)/data $(RUN_DIR)/config
+	cp -r $(BUILD_DIR)/$(SRC_DIR)/* $(RUN_EXTENSION_DIR)
+	glib-compile-schemas $(RUN_EXTENSION_DIR)/schemas
+	dconf dump $(DCONF_PATH) > $(RUN_DIR)/settings.ini
+	XDG_DATA_HOME=$(RUN_DIR)/data XDG_CONFIG_HOME=$(RUN_DIR)/config \
+	XDG_DATA_DIRS=$(RUN_DIR)/system:$${XDG_DATA_DIRS:-/usr/local/share:/usr/share} \
+	dbus-run-session -- sh -c '\
+		dconf load $(DCONF_PATH) < $(RUN_DIR)/settings.ini && \
+		gsettings set org.gnome.shell enabled-extensions "[\"$(UUID)\"]" && \
+		gsettings set org.gnome.shell welcome-dialog-last-shown-version 999 && \
+		exec gnome-shell $(SHELL_ARGS)'
 
 clean:
 	rm -f $(MO_FILES)
