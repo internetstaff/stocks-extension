@@ -4,13 +4,12 @@ import St from 'gi://St'
 import { boxOrientation } from '../../compat.js'
 import Gio from 'gi://Gio'
 
-import { ButtonGroup } from '../../buttons/buttonGroup.js'
+import { createDetailsTabs } from '../../buttons/detailsTabs.js'
 import { NewsCard } from '../../cards/newsCard.js'
 import { FlatList } from '../../flatList/flatList.js'
 import { SearchBar } from '../../searchBar/searchBar.js'
 
 import { removeCache } from '../../../lib/data.js'
-import { Translations } from '../../../lib/translations.js'
 
 import * as FinanceService from '../../../services/financeService.js'
 
@@ -34,45 +33,15 @@ export const StockNewsListScreen = GObject.registerClass({
     this._searchBar = new SearchBar({ back_screen_name: 'overview', mainEventHandler: this._mainEventHandler })
     this._list = new FlatList()
 
-    const stockDetailsTabButtonGroup = new ButtonGroup({
-      style_class: 'stock-details-tab-button-group',
-      enableScrollbar: false,
-      y_expand: false,
-      buttons: [
-        { key: 'KeyData', label: Translations.TABS.KEY_DATA },
-        { key: 'Transactions', label: Translations.TABS.TRANSACTIONS },
-        { key: 'NewsList', label: Translations.TABS.NEWS }
-      ].map(({ key: tabKey, label }) => ({
-        label,
-        value: tabKey,
-        selected: tabKey === 'NewsList'
-      }))
-    })
-
-    stockDetailsTabButtonGroup.connect('clicked', (_, stButton) => {
-      const selectedTab = stButton.buttonData.value
-
-      let screen
-
-      if (selectedTab === 'KeyData') {
-        screen = 'stock-details'
-      } else if (selectedTab === 'Transactions') {
-        screen = 'stock-transactions'
-      } else {
-        screen = 'stock-news-list'
-      }
-
-      this._mainEventHandler.emit('show-screen', {
-        screen,
-        additionalData: {
-          portfolioId: this._portfolioId,
-          item: this._passedQuoteSummary
-        }
-      })
+    const detailsTabs = createDetailsTabs({
+      selected: 'stock-news-list',
+      portfolioId: this._portfolioId,
+      quoteSummary: this._passedQuoteSummary,
+      mainEventHandler: this._mainEventHandler
     })
 
     this.add_child(this._searchBar)
-    this.add_child(stockDetailsTabButtonGroup)
+    this.add_child(detailsTabs)
     this.add_child(this._list)
 
     this.connect('destroy', this._onDestroy.bind(this))

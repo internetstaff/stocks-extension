@@ -4,6 +4,7 @@ import St from 'gi://St'
 import { boxOrientation } from '../../compat.js'
 
 import { ButtonGroup } from '../../buttons/buttonGroup.js'
+import { createDetailsTabs } from '../../buttons/detailsTabs.js'
 import { Chart } from '../../chart/chart.js'
 import { StockDetails } from '../../stocks/stockDetails.js'
 import { SearchBar } from '../../searchBar/searchBar.js'
@@ -75,41 +76,11 @@ export const StockDetailsScreen = GObject.registerClass({
       this._sync().catch(e => console.error(e))
     })
 
-    const stockDetailsTabButtonGroup = new ButtonGroup({
-      style_class: 'stock-details-tab-button-group',
-      enableScrollbar: false,
-      y_expand: false,
-      buttons: [
-        { key: 'KeyData', label: Translations.TABS.KEY_DATA },
-        { key: 'Transactions', label: Translations.TABS.TRANSACTIONS },
-        { key: 'NewsList', label: Translations.TABS.NEWS }
-      ].map(({ key: tabKey, label }) => ({
-        label,
-        value: tabKey,
-        selected: tabKey === 'KeyData'
-      }))
-    })
-
-    stockDetailsTabButtonGroup.connect('clicked', (_, stButton) => {
-      const selectedTab = stButton.buttonData.value
-
-      let screen
-
-      if (selectedTab === 'KeyData') {
-        screen = 'stock-details'
-      } else if (selectedTab === 'Transactions') {
-        screen = 'stock-transactions'
-      } else {
-        screen = 'stock-news-list'
-      }
-
-      this._mainEventHandler.emit('show-screen', {
-        screen,
-        additionalData: {
-          portfolioId: this._portfolioId,
-          item: this._passedQuoteSummary
-        }
-      })
+    const detailsTabs = createDetailsTabs({
+      selected: 'stock-details',
+      portfolioId: this._portfolioId,
+      quoteSummary: this._passedQuoteSummary,
+      mainEventHandler: this._mainEventHandler
     })
 
     const stockDetails = new StockDetails({ quoteSummary })
@@ -147,7 +118,7 @@ export const StockDetailsScreen = GObject.registerClass({
 
     this.add_child(searchBar)
 
-    this.add_child(stockDetailsTabButtonGroup)
+    this.add_child(detailsTabs)
     this.add_child(stockDetails)
 
     this.add_child(chartRangeButtonGroup)

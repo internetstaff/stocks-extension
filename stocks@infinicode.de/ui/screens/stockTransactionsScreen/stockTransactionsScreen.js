@@ -4,7 +4,7 @@ import St from 'gi://St'
 import { boxOrientation } from '../../compat.js'
 
 import { IconButton } from '../../buttons/iconButton.js'
-import { ButtonGroup } from '../../buttons/buttonGroup.js'
+import { createDetailsTabs } from '../../buttons/detailsTabs.js'
 import { FlatList } from '../../flatList/flatList.js'
 import { TransactionCard } from '../../cards/transactionCard.js'
 import { TransactionSummaryCard } from '../../cards/transactionSummaryCard.js'
@@ -76,45 +76,15 @@ export const StockTransactionsScreen = GObject.registerClass({
       ...boxOrientation(Clutter.Orientation.VERTICAL)
     })
 
-    const stockDetailsTabButtonGroup = new ButtonGroup({
-      style_class: 'stock-details-tab-button-group',
-      enableScrollbar: false,
-      y_expand: false,
-      buttons: [
-        { key: 'KeyData', label: Translations.TABS.KEY_DATA },
-        { key: 'Transactions', label: Translations.TABS.TRANSACTIONS },
-        { key: 'NewsList', label: Translations.TABS.NEWS }
-      ].map(({ key: tabKey, label }) => ({
-        label,
-        value: tabKey,
-        selected: tabKey === 'Transactions'
-      }))
-    })
-
-    stockDetailsTabButtonGroup.connect('clicked', (_, stButton) => {
-      const selectedTab = stButton.buttonData.value
-
-      let screen
-
-      if (selectedTab === 'KeyData') {
-        screen = 'stock-details'
-      } else if (selectedTab === 'Transactions') {
-        screen = 'stock-transactions'
-      } else {
-        screen = 'stock-news-list'
-      }
-
-      this._mainEventHandler.emit('show-screen', {
-        screen,
-        additionalData: {
-          item: this._passedQuoteSummary,
-          portfolioId: this._portfolioId
-        }
-      })
+    const detailsTabs = createDetailsTabs({
+      selected: 'stock-transactions',
+      portfolioId: this._portfolioId,
+      quoteSummary: this._passedQuoteSummary,
+      mainEventHandler: this._mainEventHandler
     })
 
     this.add_child(searchBar)
-    this.add_child(stockDetailsTabButtonGroup)
+    this.add_child(detailsTabs)
     this.add_child(this._content)
 
     this._settingsChangedId = this._settings.connect('changed', (value, key) => {
